@@ -227,7 +227,6 @@ const vehicle=new THREE.Group();
 scene.add(vehicle);
 
 // PROCEDURAL BACKUP CAR
-// It remains available if the GLB model cannot be loaded.
 const car=new THREE.Group();
 vehicle.add(car);
 
@@ -339,6 +338,7 @@ for(const side of [-1,1]){
 
 // WHEELS
 const wheels=[];
+const frontWheels=[];
 
 for(const x of [-1.12,1.12]){
  for(const z of [-1.28,1.28]){
@@ -374,6 +374,7 @@ for(const x of [-1.12,1.12]){
   }
 
   wheels.push(wheelGroup);
+  if(z<0)frontWheels.push(wheelGroup);
  }
 }
 
@@ -420,11 +421,8 @@ loader.load(
  modelURL,
  function(gltf){
   const model=gltf.scene;
-
-  // Face the car toward the road.
   model.rotation.y=Math.PI;
 
-  // Calculate dimensions and fit the model to the scene.
   const bounds=new THREE.Box3().setFromObject(model);
   const size=bounds.getSize(new THREE.Vector3());
   const center=bounds.getCenter(new THREE.Vector3());
@@ -438,7 +436,6 @@ loader.load(
   const scale=4.2/largestDimension;
   model.scale.setScalar(scale);
 
-  // Center the model horizontally and place its wheels on the ground.
   model.position.x=-center.x*scale;
   model.position.z=-center.z*scale;
   model.position.y=-bounds.min.y*scale;
@@ -451,8 +448,6 @@ loader.load(
   });
 
   vehicle.add(model);
-
-  // Hide the backup car after the real model loads.
   car.visible=false;
 
   console.log("ELVAROX: Porsche 911 Turbo S loaded");
@@ -476,6 +471,8 @@ scene.add(shadow);
 // CONTROLS
 let speed=0;
 let steer=0;
+let steerInput=0;
+let lateralVelocity=0;
 let started=false;
 let gas=false;
 let left=false;
@@ -504,43 +501,122 @@ document.getElementById('start').onclick=()=>{
  document.getElementById('message').style.display='none';
 };
 
-// GAME LOOP
+// REALISTIC DRIVING SETTINGS
+const maxSpeed=220;
+const acceleration=34;
+const braking=58;
+const naturalDrag=10;
+const steeringResponse=3.8;
+const steeringReturn=2.8;
+const maxSteering=.48;
+const grip=3.2;
+const bodyRollAmount=.075;
+
 let lastTime=performance.now();
+let distanceTravelled=0;
 
 function animate(now){
  requestAnimationFrame(animate);
 
- const delta=Math.min((now-lastTime)/16.67,2);
+ const dt=Math.min((now-lastTime)/1000,.05);
  lastTime=now;
 
  if(started){
-  speed+=(gas?0.34:-.19)*delta;
-  speed=Math.max(0,Math.min(speed,220));
+  // ACCELERATION AND BRAKING
+  if(gas){
+   speed+=acceleration*dt;
+  }else{
+   speed-=naturalDrag*dt;
+  }
 
-  if(left)steer-=.055*delta;
-  if(right)steer+=.055*delta;
-  steer*=Math.pow(.96,delta);
+  speed=Math.max(0,Math.min(speed,maxSpeed));
 
-  vehicle.position.x+=steer*(speed/100)*delta;
-  vehicle.position.x=Math.max(-5,Math.min(5,vehicle.position.x));
-  vehicle.rotation.y=steer*1.25;
+  // STEERING INPUT
+  let targetSteer=0;
+  if(left)targetSteer=-1;
+  if(right)targetSteer=1;
 
-  wheels.forEach(w=>{
-   w.rotation.x+=speed*.001*delta;
+  const steeringSpeed=targetSteer===0
+   ?steeringReturn
+   :steeringResponse;
+
+  steerInput+=(targetSteer-steerInput)*
+   Math.min(1,steeringSpeed*dt);
+
+  // STEERING REDUCES AT HIGH SPEED
+  const speedFactor=.35+.65*(1-speed/maxSpeed);
+  const steeringLimit=maxSteering*(1-speedFactor*.35);
+  const targetAngle=steerInput*steeringLimit;
+
+  steer+=(targetAngle-steer)*
+   Math.min(1,(targetSteer===0?steeringReturn:steeringResponse)*dt);
+
+  // REALISTIC LATERAL MOVEMENT
+  const speedMS=speed/3.6;
+  const turnStrength=steer*speedMS*.72;
+
+  lateralVelocity+=turnStrength*dt;
+  lateralVelocity*=Math.exp(-grip*dt);
+
+  vehicle.position.x+=lateralVelocity*dt*1.7;
+
+  // ROAD LIMITS
+  if(vehicle.position.x>5){
+   vehicle.position.x=5;
+   lateralVelocity=Math.min(0,lateralVelocity)*.35;
+  }
+  if(vehicle.position.x< -5){
+   vehicle.position.x=-5;
+   lateralVelocity=Math.max(0,lateralVelocity)*.35;
+  }
+
+  // BODY ROTATION AND SUSPENSION FEEL
+  const targetYaw=-steer*1.05;
+  vehicle.rotation.y+=(targetYaw-vehicle.rotation.y)*
+   Math.min(1,3.5*dt);
+
+  const targetRoll=-steer*bodyRollAmount;
+  vehicle.rotation.z+=(targetRoll-vehicle.rotation.z)*
+   Math.min(1,4.5*dt);
+
+  const suspension=Math.sin(now*.012)*.008*(speed/100);
+  vehicle.position.y+=(suspension-vehicle.position.y)*
+   Math.min(1,3*dt);
+
+  // FRONT WHEEL STEERING
+  frontWheels.forEach(w=>{
+   w.rotation.y=steer*.8;
   });
 
+  // WHEEL ROTATION
+  wheels.forEach(w=>{
+   w.rotation.x+=speedMS*.12*dt;
+  });
+
+  // ROAD MOVEMENT
+  const roadSpeed=speedMS*.8;
+  distanceTravelled+=roadSpeed*dt;
+
   laneLines.forEach(line=>{
-   line.position.z+=speed*.055*delta;
-   if(line.position.z>12)line.position.z=-350;
+   line.position.z+=roadSpeed*dt;
+   if(line.position.z>12)line.position.z-=390;
   });
 
   document.getElementById('speed').textContent=
    String(Math.round(speed)).padStart(3,'0');
  }
 
- camera.position.x+=(vehicle.position.x*.48-camera.position.x)*.045*delta;
- camera.position.y+=(4.3-camera.position.y)*.04*delta;
- camera.position.z+=(10.5-camera.position.z)*.04*delta;
+ // CAMERA FOLLOW
+ const cameraTargetX=vehicle.position.x*.48;
+ camera.position.x+=(cameraTargetX-camera.position.x)*
+  Math.min(1,2.2*dt);
+
+ camera.position.y+=(4.3-camera.position.y)*
+  Math.min(1,2*dt);
+
+ camera.position.z+=(10.5-camera.position.z)*
+  Math.min(1,2*dt);
+
  camera.lookAt(vehicle.position.x,.95,-2.3);
 
  shadow.position.x=vehicle.position.x;
