@@ -566,8 +566,8 @@ function animate(now){
   speed+=(gas?0.34:-.19)*delta;
   speed=Math.max(0,Math.min(speed,220));
 
-  if(left)steer+=.055*delta;
-  if(right)steer-=.055*delta;
+  if(left)steer-=.055*delta;
+  if(right)steer+=.055*delta;
   steer*=Math.pow(.96,delta);
 
   car.position.x+=steer*(speed/100)*delta;
