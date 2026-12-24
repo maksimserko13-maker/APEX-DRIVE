@@ -4,31 +4,191 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>APEX DRIVE</title>
+<title>ELVAROX — Racing Experience</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;overflow:hidden;background:#080b12;font-family:Arial,sans-serif;color:white;touch-action:none}
+
+body{
+ margin:0;
+ overflow:hidden;
+ background:#08090c;
+ font-family:Arial,sans-serif;
+ color:white;
+ touch-action:none;
+}
+
 canvas{display:block}
-#hud{position:absolute;inset:0;pointer-events:none}
-.logo{position:absolute;top:22px;left:20px;font-size:23px;font-weight:900;letter-spacing:3px;text-shadow:0 2px 12px #000}
-.logo span{color:#ff3939}
-.speed{position:absolute;right:22px;bottom:115px;text-align:right;text-shadow:0 2px 12px #000}
-.speed strong{font-size:48px}
-.speed small{display:block;color:#ddd;letter-spacing:3px}
-#controls{position:absolute;bottom:25px;left:0;right:0;display:flex;justify-content:space-between;padding:0 25px;pointer-events:auto}
-.control{width:75px;height:75px;border:2px solid #ffffff80;border-radius:50%;background:#151c2acc;color:white;font-size:30px;touch-action:none}
-#gas{border-color:#ff3939;background:#a71919cc}
-#message{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;width:90%;text-shadow:0 3px 20px #000}
-#message button{pointer-events:auto;background:#ed3030;color:white;border:0;padding:16px 35px;border-radius:8px;font-weight:bold;font-size:16px}
-#message h1{font-size:35px;letter-spacing:5px;margin-bottom:8px}
-#message p{color:#ddd;letter-spacing:2px;font-size:12px}
+
+#hud{
+ position:absolute;
+ inset:0;
+ pointer-events:none;
+}
+
+.logo{
+ position:absolute;
+ top:24px;
+ left:22px;
+ font-size:25px;
+ font-weight:900;
+ letter-spacing:5px;
+ color:#e7e9ed;
+ text-shadow:0 2px 18px #000;
+}
+
+.logo span{color:#e32636}
+
+.logo-sub{
+ display:block;
+ margin-top:5px;
+ font-size:8px;
+ letter-spacing:4px;
+ color:#aeb3bd;
+ font-weight:500;
+}
+
+.speed{
+ position:absolute;
+ right:22px;
+ bottom:115px;
+ text-align:right;
+ text-shadow:0 2px 12px #000;
+}
+
+.speed strong{
+ font-size:48px;
+ font-weight:800;
+ letter-spacing:2px;
+}
+
+.speed small{
+ display:block;
+ color:#ddd;
+ letter-spacing:4px;
+ font-size:10px;
+}
+
+#controls{
+ position:absolute;
+ bottom:25px;
+ left:0;
+ right:0;
+ display:flex;
+ justify-content:space-between;
+ padding:0 25px;
+ pointer-events:auto;
+}
+
+.control{
+ width:75px;
+ height:75px;
+ border:1px solid #b9bec780;
+ border-radius:50%;
+ background:#101318cc;
+ color:white;
+ font-size:30px;
+ touch-action:none;
+ backdrop-filter:blur(8px);
+}
+
+#gas{
+ border:1px solid #e32636;
+ background:#8d101dcc;
+ box-shadow:0 0 20px #e3263630;
+}
+
+#message{
+ position:absolute;
+ inset:0;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ text-align:center;
+ pointer-events:none;
+ width:100%;
+ padding:20px;
+ background:
+ radial-gradient(ellipse at center,transparent 0%,#05060855 55%,#050608b8 100%);
+ text-shadow:0 3px 25px #000;
+}
+
+#message .brand{
+ font-size:clamp(38px,10vw,62px);
+ font-weight:900;
+ letter-spacing:clamp(5px,1.5vw,11px);
+ color:#e7e9ed;
+ margin:0;
+}
+
+#message .brand span{color:#e32636}
+
+#message .line{
+ width:75px;
+ height:2px;
+ background:#e32636;
+ margin:17px auto;
+ box-shadow:0 0 15px #e32636;
+}
+
+#message p{
+ color:#c2c5cb;
+ letter-spacing:5px;
+ font-size:10px;
+ margin:0 0 34px;
+}
+
+#message .studio{
+ position:absolute;
+ bottom:32px;
+ color:#777d87;
+ font-size:9px;
+ letter-spacing:3px;
+}
+
+#message button{
+ pointer-events:auto;
+ background:linear-gradient(135deg,#ed303b,#a90e1b);
+ color:white;
+ border:1px solid #ff6470;
+ padding:17px 42px;
+ border-radius:2px;
+ font-weight:bold;
+ font-size:13px;
+ letter-spacing:3px;
+ box-shadow:0 0 28px #e3263640;
+}
+
+#message button:active{
+ transform:scale(.97);
+}
+
+@media(max-height:500px){
+ #message .brand{font-size:38px}
+ #message .line{margin:8px auto}
+ #message p{margin-bottom:15px}
+ #message .studio{bottom:12px}
+ #controls{bottom:12px}
+ .control{width:60px;height:60px}
+ .speed{bottom:85px}
+}
 </style>
 </head>
+
 <body>
 
 <div id="hud">
- <div class="logo">APEX <span>DRIVE</span></div>
- <div class="speed"><strong id="speed">000</strong><small>KM/H</small></div>
+ <div class="logo">
+  ELVARO<span>X</span>
+  <span class="logo-sub">RACING EXPERIENCE</span>
+ </div>
+
+ <div class="speed">
+  <strong id="speed">000</strong>
+  <small>KM/H</small>
+ </div>
+
  <div id="controls">
   <button class="control" id="left">←</button>
   <button class="control" id="gas">↑</button>
@@ -37,12 +197,15 @@ canvas{display:block}
 </div>
 
 <div id="message">
- <h1>APEX DRIVE</h1>
- <p>OPEN ROAD EXPERIENCE</p>
+ <h1 class="brand">ELVARO<span>X</span></h1>
+ <div class="line"></div>
+ <p>RACING EXPERIENCE</p>
  <button id="start">START ENGINE</button>
+ <div class="studio">AN XROS GAMES STUDIO PROJECT</div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
 <script>
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x8999a8);
@@ -133,9 +296,8 @@ for(let i=0;i<65;i++){
  const w=5+Math.random()*7;
  const d=6+Math.random()*9;
 
- const building=box(w,h,d,buildingMats[i%3],x,h/2-.2,z);
+ box(w,h,d,buildingMats[i%3],x,h/2-.2,z);
 
- // Windows
  const windowMat=new THREE.MeshStandardMaterial({
   color:0x9bb7ca,
   emissive:0x283e50,
@@ -155,7 +317,6 @@ for(let i=0;i<65;i++){
 const car=new THREE.Group();
 scene.add(car);
 
-// Custom rounded sports-car body
 function makeBody(){
  const sections=[
   {z:-2.05,w:.72,h:.30,y:.75},
@@ -205,14 +366,14 @@ function makeBody(){
 
 makeBody();
 
-// Lower front and rear bumpers
+// BUMPERS
 box(1.85,.22,.28,blackMat,0,.59,-1.96,car);
 box(1.95,.25,.28,blackMat,0,.57,1.94,car);
 
-// Hood details
+// HOOD
 box(1.35,.035,1.05,paintMat,0,1.04,-1.22,car);
 
-// Cabin
+// CABIN
 const cabin=new THREE.Group();
 car.add(cabin);
 
@@ -257,20 +418,20 @@ const cabinMesh=new THREE.Mesh(cabinGeo,glassMat);
 cabinMesh.castShadow=true;
 cabin.add(cabinMesh);
 
-// Black roof
-const roof=box(1.35,.09,1.0,blackMat,0,1.83,-.02,car);
+// ROOF
+box(1.35,.09,1.0,blackMat,0,1.83,-.02,car);
 
-// Rear window
+// REAR WINDOW
 const rearWindow=box(1.38,.035,.65,glassMat,0,1.45,.82,car);
 rearWindow.rotation.x=-.3;
 
-// Side mirrors
+// MIRRORS
 for(const side of [-1,1]){
  const mirror=box(.24,.13,.22,paintMat,side*1.04,1.35,-.65,car);
  mirror.rotation.z=side*.15;
 }
 
-// WHEELS AND RIMS
+// WHEELS
 const wheels=[];
 
 for(const x of [-1.12,1.12]){
@@ -301,7 +462,6 @@ for(const x of [-1.12,1.12]){
   center.rotation.z=Math.PI/2;
   wheelGroup.add(center);
 
-  // Five alloy spokes
   for(let k=0;k<5;k++){
    const spoke=box(.035,.36,.055,chromeMat,0,0,0,wheelGroup);
    spoke.position.set(0,Math.sin(k*Math.PI*2/5)*.16,
@@ -318,10 +478,10 @@ box(1.65,.10,.045,redLightMat,0,1.03,2.015,car);
 box(.48,.12,.06,redLightMat,-.72,1.04,2.03,car);
 box(.48,.12,.06,redLightMat,.72,1.04,2.03,car);
 
-// Rear grille
+// REAR GRILLE
 box(1.15,.22,.045,blackMat,0,.78,2.03,car);
 
-// Exhaust pipes
+// EXHAUST
 for(const x of [-.67,.67]){
  const exhaust=new THREE.Mesh(
   new THREE.CylinderGeometry(.105,.105,.18,20),
@@ -332,8 +492,9 @@ for(const x of [-.67,.67]){
  car.add(exhaust);
 }
 
-// Subtle rear spoiler
+// SPOILER
 box(1.55,.09,.27,blackMat,0,1.25,1.68,car);
+
 for(const x of [-.58,.58]){
  box(.07,.22,.08,chromeMat,x,1.14,1.68,car);
 }
@@ -348,10 +509,10 @@ for(const x of [-.7,.7]){
  });
 }
 
-// Car position
+// CAR POSITION
 car.position.set(0,0,2.5);
 
-// SHADOW UNDER CAR
+// SHADOW
 const shadow=new THREE.Mesh(
  new THREE.CircleGeometry(1.65,32),
  new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.35})
@@ -417,7 +578,6 @@ function animate(now){
    w.rotation.x+=speed*.001*delta;
   });
 
-  // Road markings move toward the player
   laneLines.forEach(line=>{
    line.position.z+=speed*.055*delta;
    if(line.position.z>12)line.position.z=-350;
@@ -447,5 +607,6 @@ addEventListener('resize',()=>{
  renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
 });
 </script>
+
 </body>
 </html>
