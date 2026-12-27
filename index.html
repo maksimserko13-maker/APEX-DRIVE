@@ -445,7 +445,7 @@ body.game-active #cameraControls{display:flex}
 #cameraControls button:active{transform:scale(.94);background:#424d5b}
 
 #raceReward{margin-top:12px;color:#75d7ff;font-weight:900;letter-spacing:2px}#raceWallet,#raceWalletHud{color:#d8e3f0;font-size:11px;letter-spacing:2px}#raceWalletHud{position:fixed;top:calc(env(safe-area-inset-top) + 52px);right:18px;z-index:12;pointer-events:none;background:#07111dcc;border:1px solid #ffffff2a;padding:8px 12px;border-radius:4px}#raceWalletHud b{color:#75d7ff}#upgradePanel{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:#03070bdc;padding:22px}#upgradePanel.open{display:flex}#upgradePanel section{width:min(390px,92vw);padding:26px;background:#0b121d;border:1px solid #75bfff66;border-top:3px solid #55bfff;color:#fff}#upgradePanel h2{letter-spacing:3px}#upgradePanel p{color:#b9c5d3;font-size:12px;line-height:1.6}#upgradePanel button{display:block;width:100%;margin-top:10px;padding:14px;background:#142b43;color:white;border:1px solid #7abfff77;font-weight:800;letter-spacing:1.5px}
-</style>
+\n#menuPanel{width:min(390px,44vw);max-height:76vh;overflow-y:auto}#panelText{max-height:60vh;overflow-y:auto}.garage-preview{height:92px;margin:10px 0 12px;padding:13px;background:linear-gradient(120deg,#14263a,#070b12 72%);border:1px solid #6abaff55;display:flex;flex-direction:column;justify-content:flex-end;gap:4px}.garage-preview span,.event-card span{font-size:8px;letter-spacing:2px;color:#75c9ff}.garage-preview strong{font-size:13px;letter-spacing:1.5px;color:#fff}.garage-preview small,.event-card small{font-size:8px;color:#9daaba;letter-spacing:1px}.garage-balance{padding:9px 0;color:#aab8c9;font-size:10px;letter-spacing:1.5px}.garage-balance b{color:#75d7ff}.upgrade-list{display:flex;flex-direction:column;gap:7px}.upgrade-row{display:flex;align-items:center;justify-content:space-between;gap:7px;padding:9px;background:#111b29;border:1px solid #ffffff16}.upgrade-row div{display:flex;flex-direction:column;gap:4px}.upgrade-row b{font-size:9px;letter-spacing:1px;color:#fff}.upgrade-row small{font-size:8px;color:#9eafbf}.upgrade-row button,.event-card button{border:1px solid #75bfff66;background:#17334d;color:#fff;padding:9px 8px;font-size:8px;font-weight:900;letter-spacing:.6px}.upgrade-row button:disabled{opacity:.5}.garage-notice,.event-lock{font-size:8px;line-height:1.5;color:#8da0b5;margin-top:12px;letter-spacing:1px}.event-card{padding:15px;background:linear-gradient(130deg,#14263a,#080d15);border:1px solid #6abaff55;display:flex;flex-direction:column;gap:9px}.event-card b{font-size:17px;letter-spacing:2px}.event-card button{margin-top:7px;padding:13px;background:#c51f31;border-color:#ef4757;font-size:10px}@media(max-width:650px){#menuPanel{width:min(340px,88vw);right:6vw;top:auto;bottom:calc(env(safe-area-inset-bottom) + 10px);transform:translateY(12px);max-height:68vh;padding:20px 16px}#menuPanel.open{transform:translateY(0)}#panelText{max-height:53vh}.upgrade-row{padding:7px}.upgrade-row button{font-size:7px;padding:8px 6px}}\n</style>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js"}}
 </script>
@@ -913,7 +913,7 @@ vehicle.visible=false;
 // STREET RACE — three AI rivals, live position, distance and finish.
 const RACE_LENGTH=1200;
 let campaignStage=Number(localStorage.getItem("elvarox_campaign_stage")||1),campaignCoins=Number(localStorage.getItem("elvarox_coins")||0),upgradeLevel=Number(localStorage.getItem("elvarox_upgrade")||0),raceReward=0;
-let maxSpeed=220+upgradeLevel*12,acceleration=34+upgradeLevel*3,braking=68+upgradeLevel*2;
+let maxSpeed=220+upgradeLevel*12,acceleration=34+upgradeLevel*3,braking=68+upgradeLevel*2,lateralGrip=1.9;
 let raceActive=false,raceFinished=false,raceDistance=0,raceElapsed=0,raceStartAt=0;
 const rivals=[];
 function makeRivalCar(color,style){
@@ -1401,22 +1401,40 @@ document.getElementById("start").addEventListener("click",()=>{if(!startTransiti
 document.getElementById("modeRace").addEventListener("click",()=>launchDrivingMode("race"));
 document.getElementById("modeFree").addEventListener("click",()=>launchDrivingMode("free"));
 document.getElementById("modeBack").addEventListener("click",()=>document.getElementById("modeSelect").classList.remove("open"));
-const panelContent={
- garage:["01","GARAGE","Your current Porsche is ready to drive. A full multi-car garage and vehicle selection are planned for a future update."],
- dealership:["02","DEALERSHIP","Discover and purchase new cars here. The dealership and car collection are in development."],
- races:["03","RACES","Race events, challenges and new routes will be added as the open world expands."],
- profile:["04","PROFILE","Driver profile, progress and statistics are planned for a future update."],
- settings:["05","SETTINGS","Driving controls: use the left and right buttons to steer, GAS to accelerate and BRAKE to slow down. Menu music: “Negative (Phonk House)” by Alexi Action x Dedpled — CC BY 3.0."]
-};
 const menuPanel=document.getElementById("menuPanel");
+const panelText=document.getElementById("panelText");
+const partNames={engine:"ENGINE",turbo:"TURBO",tires:"TIRES",brakes:"BRAKES",handling:"HANDLING"};
+let partLevels=JSON.parse(localStorage.getItem("elvarox_parts")||'{"engine":0,"turbo":0,"tires":0,"brakes":0,"handling":0}');
+function applyPartStats(){
+ const total=Object.values(partLevels).reduce((a,b)=>a+b,0);
+ maxSpeed=220+partLevels.engine*9+partLevels.turbo*13;
+ acceleration=34+partLevels.engine*2+partLevels.turbo*4;
+ braking=68+partLevels.brakes*12;
+ lateralGrip=1.9+partLevels.tires*.12+partLevels.handling*.18;
+ upgradeLevel=total;localStorage.setItem("elvarox_upgrade",String(total));
+}
+function renderGarage(){
+ applyPartStats();
+ panelText.innerHTML='<div class="garage-preview"><span>YOUR CAR</span><strong>PORSCHE 911 TURBO S</strong><small>ELVAROX PERFORMANCE DIVISION</small></div><div class="garage-balance">CREDITS: <b>'+campaignCoins+'</b></div><div class="upgrade-list">'+Object.keys(partNames).map(key=>{const level=partLevels[key]||0,cost=350+level*275;return '<div class="upgrade-row"><div><b>'+partNames[key]+'</b><small>LEVEL '+level+' / 5</small></div><button data-upgrade="'+key+'" '+(level>=5?'disabled':'')+'>'+(level>=5?'MAX':'UPGRADE · '+cost)+'</button></div>';}).join("")+'</div>';
+ panelText.querySelectorAll("[data-upgrade]").forEach(btn=>btn.addEventListener("click",()=>{const key=btn.dataset.upgrade,level=partLevels[key]||0,cost=350+level*275;if(level>=5)return;if(campaignCoins<cost){document.getElementById("garageNotice").textContent="NOT ENOUGH CREDITS — FINISH RACES TO EARN MORE.";return;}campaignCoins-=cost;partLevels[key]=level+1;localStorage.setItem("elvarox_coins",String(campaignCoins));localStorage.setItem("elvarox_parts",JSON.stringify(partLevels));renderGarage();}));
+ panelText.insertAdjacentHTML("beforeend",'<div id="garageNotice" class="garage-notice">UPGRADE YOUR CAR TO WIN MORE RACES</div>');
+}
+function renderRaces(){
+ const boss=campaignStage%4===0;
+ panelText.innerHTML='<p>CAMPAIGN · EVENT '+campaignStage+'</p><div class="event-card"><span>EVENT '+String(campaignStage).padStart(2,"0")+'</span><b>'+(boss?'BOSS CHALLENGE':'STREET SPRINT')+'</b><small>'+(boss?'ONE RIVAL · BOSS RACE':'TWO RIVALS · 1,200 M')+'</small><button id="selectCampaignRace">START THIS RACE ↗</button></div><div class="event-lock">NEXT EVENT UNLOCKS AFTER YOU FINISH THIS RACE</div><div class="garage-balance">CREDITS: <b>'+campaignCoins+'</b></div>';
+ document.getElementById("selectCampaignRace").addEventListener("click",()=>launchDrivingMode("race"));
+}
+const panelContent={
+ garage:["01","GARAGE","garage"],dealership:["02","DEALERSHIP","Your next cars will be available here as the campaign expands."],
+ races:["03","RACES","races"],profile:["04","PROFILE","Driver profile and statistics will arrive in a future update."],
+ settings:["05","SETTINGS","Driving controls: LEFT / RIGHT to steer, GAS to accelerate, BRAKE to slow down."]
+};
 document.querySelectorAll(".nav-tile").forEach(button=>{
  button.addEventListener("click",()=>{
-  const item=panelContent[button.dataset.panel];
-  if(!item)return;
+  const item=panelContent[button.dataset.panel];if(!item)return;
   document.querySelectorAll(".nav-tile").forEach(el=>el.classList.toggle("active",el===button));
-  document.getElementById("panelIndex").textContent=item[0];
-  document.getElementById("panelTitle").textContent=item[1];
-  document.getElementById("panelText").textContent=item[2];
+  document.getElementById("panelIndex").textContent=item[0];document.getElementById("panelTitle").textContent=item[1];
+  if(item[2]==="garage")renderGarage();else if(item[2]==="races")renderRaces();else panelText.textContent=item[2];
   menuPanel.classList.add("open");
  });
 });
@@ -1548,7 +1566,7 @@ function animate(now){
    rivals.forEach(r=>{
     if(!r.mesh.visible)return;
     const gap=raceDistance-r.distance;
-    const targetKmh=Math.max(78,Math.min(224,speed+(gap>95?34:gap>35?18:gap< -35?-10:5)+(r.speed-60)));
+    const pace=campaignStage<=2?0:Math.min(12,(campaignStage-2)*1.5);\n    const targetKmh=Math.max(68,Math.min(208,speed+(gap>95?12:gap>35?6:gap< -35?-7:0)+(r.speed-60)*.28+pace));
     const rivalSpeed=targetKmh/3.6;
     r.distance+=rivalSpeed*dt;
     r.mesh.position.x=r.lane+Math.sin(now*.00042+r.phase)*.08;
