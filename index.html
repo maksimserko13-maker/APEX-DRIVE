@@ -138,6 +138,18 @@ body:not(.game-active) #hud .speed,body:not(.game-active) #hud #controls,body:no
  .nav-tile{height:42px}
  .menu-brand{letter-spacing:3px}
 }
+/* Short cinematic transition while the local Porsche and first city assets finish loading. */
+#loadingScreen{position:fixed;inset:0;z-index:25;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 72% 45%,#152b43 0%,#090f19 48%,#05070b 100%);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .35s ease,visibility .35s}
+#loadingScreen.active{opacity:1;visibility:visible;pointer-events:auto}
+#loadingScreen.leaving{opacity:0;visibility:hidden}
+.loading-content{width:min(310px,72vw);text-align:left}
+.loading-kicker{font-size:9px;letter-spacing:4px;color:#e32636;font-weight:800}
+.loading-title{margin:12px 0 7px;font-size:clamp(22px,5vw,32px);font-weight:900;letter-spacing:2px}
+.loading-subtitle{font-size:9px;letter-spacing:2px;color:#aab6c5}
+.loading-track{height:3px;margin-top:24px;background:#ffffff20;overflow:hidden}
+.loading-track span{display:block;width:38%;height:100%;background:linear-gradient(90deg,#e32636,#57bfff);box-shadow:0 0 14px #4baeff;animation:loadingSweep 1.15s ease-in-out infinite alternate}
+@keyframes loadingSweep{from{transform:translateX(-8%)}to{transform:translateX(170%)}}
+
 body.game-active #message{display:none}
 
 
@@ -481,6 +493,15 @@ body.game-active #pauseButton{
  </div>
 </div>
 
+<div id="loadingScreen" aria-live="polite" aria-label="Preparing the race">
+ <div class="loading-content">
+  <div class="loading-kicker">ELVAROX / XROS GAMES STUDIO</div>
+  <div class="loading-title">PREPARING YOUR DRIVE</div>
+  <div class="loading-subtitle">LOADING VEHICLE · CITY · LIGHTING</div>
+  <div class="loading-track"><span></span></div>
+ </div>
+</div>
+
 <div id="portraitNotice">
  <strong>ROTATE YOUR DEVICE</strong>
  <span>ELVAROX is designed for landscape mode.<br>Поверни телефон горизонтально.</span>
@@ -611,25 +632,45 @@ for(let row=0;row<8;row++){
   cityAssetSlots.push({slot,side,assetIndex,height:cityAssetDefs[assetIndex].height*(row%4===0?1.12:1)});
  }
 }
-// Second and third city rows: fill the space behind the roadside buildings.
-const innerBackgroundSlots=[];
-for(let row=0;row<8;row++){
- for(const side of [-1,1]){
-  const assetIndex=(row*3+(side<0?1:3))%cityAssetDefs.length;
-  const slot=makeScenery(-52-row*43,side*(48+(row%3)*13));
-  innerBackgroundSlots.push({slot,side,assetIndex,height:cityAssetDefs[assetIndex].height*(row%3===0?1.05:.88)});
+// Lightweight panoramic city backdrop: a high-resolution canvas image repeated
+// as two moving billboards behind the real roadside buildings.
+function createDistantCityTexture(){
+ const canvas=document.createElement("canvas");
+ canvas.width=2048;canvas.height=512;
+ const ctx=canvas.getContext("2d");
+ const sky=ctx.createLinearGradient(0,0,0,512);
+ sky.addColorStop(0,"#101d34");sky.addColorStop(.48,"#243b59");sky.addColorStop(.78,"#52657a");sky.addColorStop(1,"#172536");
+ ctx.fillStyle=sky;ctx.fillRect(0,0,2048,512);
+ const haze=ctx.createLinearGradient(0,260,0,512);
+ haze.addColorStop(0,"rgba(125,157,184,0)");haze.addColorStop(1,"rgba(91,119,145,.30)");
+ ctx.fillStyle=haze;ctx.fillRect(0,240,2048,272);
+ let seed=93271;
+ const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
+ let x=-12;
+ while(x<2060){
+  const w=24+rand()*43,h=105+rand()*210,top=512-h;
+  ctx.fillStyle=rand()>.72?"#18283c":"#1a2c43";ctx.fillRect(x,top,w,h);
+  ctx.fillStyle="rgba(123,158,190,.18)";ctx.fillRect(x+2,top+3,Math.max(2,w-4),2);
+  if(w>42&&rand()>.45){ctx.fillStyle="#14243a";ctx.fillRect(x+w*.28,top-12,w*.44,12);ctx.fillStyle="rgba(115,150,185,.24)";ctx.fillRect(x+w*.28,top-12,w*.44,2);}
+  const cols=Math.max(2,Math.floor(w/8));
+  for(let col=0;col<cols;col++)for(let row=0;row<Math.floor(h/13);row++)if(rand()>.36){ctx.fillStyle=rand()>.72?"rgba(255,205,133,.78)":"rgba(133,190,224,.56)";ctx.fillRect(x+4+col*7,top+10+row*13,2.4,4.2);}
+  if(rand()>.78){ctx.fillStyle="#263b54";ctx.fillRect(x+w*.48,top-22,2,22);ctx.fillStyle="rgba(227,38,54,.7)";ctx.fillRect(x+w*.48-1,top-24,4,2);}
+  x+=w+3+rand()*8;
  }
+ const glow=ctx.createRadialGradient(1024,365,8,1024,365,650);
+ glow.addColorStop(0,"rgba(151,183,208,.18)");glow.addColorStop(1,"rgba(151,183,208,0)");
+ ctx.fillStyle=glow;ctx.fillRect(300,170,1448,342);
+ const texture=new THREE.CanvasTexture(canvas);
+ texture.colorSpace=THREE.SRGBColorSpace;
+ texture.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
+ texture.generateMipmaps=true;texture.minFilter=THREE.LinearMipmapLinearFilter;texture.magFilter=THREE.LinearFilter;
+ return texture;
 }
-
-// A continuous distant skyline on both sides of the boulevard, not isolated towers.
-const skylineSlots=[];
-for(let i=0;i<14;i++){
- const side=i%2===0?-1:1;
- const row=Math.floor(i/2);
- const x=side*(88+(row%4)*27);
- const z=-285-(row%3)*34;
- const slot=makeScenery(z,x);
- skylineSlots.push({slot,side,assetIndex:(i*3+1)%cityAssetDefs.length,height:32+(row%4)*9});
+const distantCityTexture=createDistantCityTexture();
+const distantCityMaterial=new THREE.MeshBasicMaterial({map:distantCityTexture,side:THREE.DoubleSide,depthWrite:false,fog:false});
+for(const z of [-150,-540]){
+ const panel=new THREE.Mesh(new THREE.PlaneGeometry(360,90),distantCityMaterial);
+ panel.position.set(0,39,z);panel.renderOrder=-2;worldGroup.add(panel);sceneryObjects.push(panel);
 }
 function addCityModel(gltf,slot,side,targetHeight){
  const model=gltf.scene.clone(true);
@@ -645,7 +686,7 @@ function addCityModel(gltf,slot,side,targetHeight){
    object.castShadow=false;object.receiveShadow=false;object.frustumCulled=true;
    const mats=Array.isArray(object.material)?object.material:[object.material];
    mats.forEach(material=>{
-    if(material&&material.map)material.map.anisotropy=Math.min(2,renderer.capabilities.getMaxAnisotropy());
+    if(material&&material.map)material.map.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
    });
   }
  });
@@ -665,8 +706,6 @@ cityAssetDefs.forEach((asset,index)=>{
  cityLoader.load(asset.url,gltf=>{
   cityAssetsLoaded++;
   cityAssetSlots.filter(slot=>slot.assetIndex===index).forEach(slot=>addCityModel(gltf,slot.slot,slot.side,slot.height));
-  innerBackgroundSlots.filter(slot=>slot.assetIndex===index).forEach(slot=>addCityModel(gltf,slot.slot,slot.side,slot.height));
-  skylineSlots.filter(slot=>slot.assetIndex===index).forEach(slot=>addCityModel(gltf,slot.slot,slot.side,slot.height));
   if(cityAssetsLoaded===2||cityAssetsLoaded===cityAssetDefs.length)warmCityShaders();
  },undefined,error=>console.warn("ELVAROX: city asset unavailable:",asset.id,error));
 });
@@ -1031,17 +1070,35 @@ hold("brake",v=>brake=v);
 hold("left",v=>left=v);
 hold("right",v=>right=v);
 
+const loadingScreen=document.getElementById("loadingScreen");
+let startTransitionActive=false;
 document.getElementById("start").addEventListener("click",()=>{
+ if(startTransitionActive||started)return;
+ startTransitionActive=true;
  stopMenuMusic();
- started=true;
- worldGroup.visible=true;
- menuStage.visible=false;
- vehicle.visible=true;
- vehicle.scale.setScalar(1);
- scene.background=new THREE.Color(0x172b43);
- scene.fog=new THREE.Fog(0x172b43,145,390);
- document.body.classList.add("game-active");
- startEngineAudio();
+ loadingScreen.classList.add("active");
+ const startRequestedAt=performance.now();
+ const minimumTransitionMs=950;
+ const maximumTransitionMs=2450;
+ const finishStart=()=>{
+  started=true;
+  worldGroup.visible=true;
+  menuStage.visible=false;
+  vehicle.visible=true;
+  vehicle.scale.setScalar(1);
+  scene.background=new THREE.Color(0x172b43);
+  scene.fog=new THREE.Fog(0x172b43,155,470);
+  document.body.classList.add("game-active");
+  startEngineAudio();
+  loadingScreen.classList.add("leaving");
+  window.setTimeout(()=>loadingScreen.classList.remove("active","leaving"),420);
+ };
+ const checkReady=()=>{
+  const elapsed=performance.now()-startRequestedAt;
+  if((activeCarModel&&elapsed>=minimumTransitionMs)||elapsed>=maximumTransitionMs)finishStart();
+  else window.setTimeout(checkReady,70);
+ };
+ checkReady();
 });
 const panelContent={
  garage:["01","GARAGE","Your current Porsche is ready to drive. A full multi-car garage and vehicle selection are planned for a future update."],
