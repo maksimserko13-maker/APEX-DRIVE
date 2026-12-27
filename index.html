@@ -235,13 +235,30 @@ function prepareCarModel(gltf){
    object.frustumCulled=false;
    const mats=Array.isArray(object.material)?object.material:[object.material];
    mats.forEach(material=>{
-    if(material&&"envMapIntensity" in material)material.envMapIntensity=1.35;
+    if(material&&"envMapIntensity" in material)material.envMapIntensity=1.15;
     if(material&&material.map){
      material.map.anisotropy=renderer.capabilities.getMaxAnisotropy();
-     // The bundled Porsche has one textured body-paint material. Tint it black without removing its texture.
-     material.color.set(0x080a0e);
-     material.metalness=.72;
-     material.roughness=.24;
+     // Recolor only rusty orange/brown pixels in the shared atlas.
+     // Red tail lamps, glass, plate lettering and neutral details keep their original pixels.
+     material.color.set(0xffffff);
+     material.onBeforeCompile=shader=>{
+      shader.fragmentShader=shader.fragmentShader.replace(
+       "#include <map_fragment>",
+       `#include <map_fragment>
+        vec3 elvaroxPaint = diffuseColor.rgb;
+        float elvaroxLuma = dot(elvaroxPaint, vec3(0.299, 0.587, 0.114));
+        bool elvaroxRust = elvaroxPaint.r > elvaroxPaint.g * 1.16 &&
+                           elvaroxPaint.g > elvaroxPaint.b * 1.12 &&
+                           elvaroxPaint.r > 0.12 && elvaroxPaint.g > 0.055;
+        if (elvaroxRust) {
+         vec3 elvaroxGraphite = vec3(elvaroxLuma * 0.30,
+                                     elvaroxLuma * 0.39,
+                                     elvaroxLuma * 0.52);
+         diffuseColor.rgb = mix(elvaroxPaint, elvaroxGraphite, 0.92);
+        }`
+      );
+     };
+     material.customProgramCacheKey=()=>"elvarox-rust-to-graphite-v1";
      material.needsUpdate=true;
     }
    });
