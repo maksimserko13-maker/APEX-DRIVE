@@ -282,6 +282,89 @@ body.game-active #message{display:none}
  .menu-panel{top:40%;max-height:52vh;padding:16px}
 }
 
+
+/* PAUSE MENU + PRECISE MENU TILE ALIGNMENT */
+.menu-nav{
+ grid-auto-flow:row;
+ grid-template-columns:repeat(5,minmax(0,1fr));
+ align-items:stretch;
+}
+.nav-tile{
+ width:100%;
+ height:56px;
+ display:flex;
+ flex-direction:column;
+ justify-content:center;
+ align-items:center;
+ gap:4px;
+ padding:5px 3px!important;
+ text-align:center;
+}
+.nav-tile:after{left:18%;right:18%}
+.nav-number{height:20px;line-height:20px;display:block}
+.nav-number:before{display:block;line-height:20px}
+.nav-name{display:block;width:100%;text-align:center;font-size:clamp(6px,.82vw,8px);letter-spacing:.8px}
+.nav-arrow{display:none}
+.nav-tile:hover,.nav-tile.active{transform:translateY(-3px);padding:5px 3px!important}
+#pauseButton{
+ position:absolute;
+ top:calc(env(safe-area-inset-top) + 14px);
+ right:calc(env(safe-area-inset-right) + 16px);
+ width:48px;height:42px;
+ display:none;align-items:center;justify-content:center;gap:7px;
+ border:1px solid #ffffff65;border-radius:9px;
+ background:linear-gradient(145deg,#293443eF,#0c1119ed);
+ color:#fff;font-size:17px;font-weight:800;
+ box-shadow:0 6px 22px #0008,inset 0 1px 0 #ffffff25;
+ pointer-events:auto;cursor:pointer;
+}
+#pauseButton span{font-size:7px;letter-spacing:1px}
+body.game-active #pauseButton{display:flex}
+#pauseButton:active{transform:scale(.95)}
+#pauseOverlay{
+ position:fixed;inset:0;z-index:25;
+ display:none;align-items:center;justify-content:center;
+ padding:24px;
+ background:linear-gradient(120deg,rgba(3,6,11,.88),rgba(7,12,20,.78));
+ backdrop-filter:blur(13px);
+}
+#pauseOverlay.open{display:flex}
+.pause-card{
+ width:min(390px,92vw);
+ padding:clamp(22px,5vh,38px);
+ border:1px solid #ffffff35;border-top:2px solid #e32636;
+ border-radius:14px;
+ background:linear-gradient(145deg,rgba(18,26,38,.97),rgba(6,10,16,.98));
+ box-shadow:0 24px 70px #000b,0 0 34px #e3263620;
+ text-align:center;
+}
+.pause-kicker{font-size:8px;letter-spacing:3px;color:#aab4c1}
+.pause-card h2{margin:12px 0 7px;font-size:clamp(26px,5vw,36px);letter-spacing:5px}
+.pause-card p{margin:0 auto 22px;max-width:290px;color:#aeb8c5;font-size:10px;line-height:1.7;letter-spacing:.5px}
+.pause-actions{display:grid;gap:9px}
+.pause-action{
+ min-height:46px;width:100%;padding:0 16px;
+ display:flex;align-items:center;justify-content:space-between;
+ border:1px solid #ffffff28;border-radius:7px;
+ background:linear-gradient(100deg,#ffffff12,#ffffff05);
+ color:#f4f6fa;font-size:9px;font-weight:800;letter-spacing:2px;
+ cursor:pointer;
+}
+.pause-action b{font-size:15px;color:#e32636}
+.pause-action.primary{border-color:#ff596b;background:linear-gradient(110deg,#e32636,#9c173e)}
+.pause-action.primary b{color:#fff}
+.pause-action:active{transform:scale(.985)}
+.pause-secondary{display:none}
+#pauseOverlay.settings-view .pause-main{display:none}
+#pauseOverlay.settings-view .pause-secondary{display:grid}
+@media (max-width:760px) and (orientation:landscape){
+ .menu-nav{width:calc(100vw - 34px);gap:5px;padding:7px}
+ .nav-tile{height:51px;gap:3px}
+ .nav-number{height:17px;line-height:17px}
+ .nav-number:before{line-height:17px;font-size:13px}
+ .nav-name{font-size:6.5px;letter-spacing:.55px}
+}
+
 </style>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js"}}
@@ -302,6 +385,25 @@ body.game-active #message{display:none}
    <button class="control" id="gas"><span class="control-content">▲<span class="control-label">GAS</span></span></button>
   </div>
  </div>
+</div>
+ <button id="pauseButton" type="button" aria-label="Pause game">Ⅱ <span>PAUSE</span></button>
+</div>
+
+<div id="pauseOverlay" aria-live="polite">
+ <section class="pause-card">
+  <div class="pause-kicker">ELVAROX / RACING EXPERIENCE</div>
+  <h2 id="pauseTitle">PAUSED</h2>
+  <p id="pauseDescription">Гра призупинена. Обери, що робити далі.</p>
+  <div class="pause-actions pause-main">
+   <button class="pause-action primary" id="resumeGame"><span>ПОВЕРНУТИСЯ ДО ГРИ</span><b>▶</b></button>
+   <button class="pause-action" id="openPauseSettings"><span>НАЛАШТУВАННЯ</span><b>⚙</b></button>
+   <button class="pause-action" id="exitToMenu"><span>ГОЛОВНЕ МЕНЮ</span><b>↗</b></button>
+  </div>
+  <div class="pause-actions pause-secondary">
+   <button class="pause-action" id="backFromSettings"><span>НАЗАД ДО ПАУЗИ</span><b>←</b></button>
+   <button class="pause-action" id="settingsResume"><span>ПОВЕРНУТИСЯ ДО ГРИ</span><b>▶</b></button>
+  </div>
+ </section>
 </div>
 
 <div id="message" aria-label="ELVAROX main menu">
@@ -623,7 +725,7 @@ scene.add(shadow);
 
 // DRIVING STATE
 let speed=0,steer=0,steerInput=0,lateralVelocity=0;
-let started=false,gas=false,brake=false,left=false,right=false;
+let started=false,paused=false,gas=false,brake=false,left=false,right=false;
 
 // ENGINE AUDIO
 let audioContext=null,engineMaster=null,engineOsc1=null,engineOsc2=null,engineFilter=null,engineStarted=false;
@@ -665,7 +767,9 @@ function startEngineAudio(){
 
 function updateEngineAudio(){
  if(!engineStarted||!audioContext)return;
- const now=audioContext.currentTime,ratio=speed/220,throttle=gas?1:0;
+ const now=audioContext.currentTime;
+ if(paused){engineMaster.gain.setTargetAtTime(0,now,.06);return;}
+ const ratio=speed/220,throttle=gas?1:0;
  const rpm=1+ratio*2.7+throttle*.65;
  const baseFrequency=42+rpm*18;
  engineOsc1.frequency.setTargetAtTime(baseFrequency,now,.08);
@@ -722,6 +826,47 @@ document.querySelectorAll(".nav-tile").forEach(button=>{
 });
 document.getElementById("closePanel").addEventListener("click",()=>menuPanel.classList.remove("open"));
 
+const pauseOverlay=document.getElementById("pauseOverlay");
+const pauseTitle=document.getElementById("pauseTitle");
+const pauseDescription=document.getElementById("pauseDescription");
+function setPaused(value){
+ paused=value;
+ gas=false;brake=false;left=false;right=false;
+ pauseOverlay.classList.toggle("open",paused);
+ pauseOverlay.classList.remove("settings-view");
+ pauseTitle.textContent="PAUSED";
+ pauseDescription.textContent="Гра призупинена. Обери, що робити далі.";
+}
+function resumeGame(){
+ setPaused(false);
+}
+document.getElementById("pauseButton").addEventListener("click",()=>{if(started&&!paused)setPaused(true)});
+document.getElementById("resumeGame").addEventListener("click",resumeGame);
+document.getElementById("settingsResume").addEventListener("click",resumeGame);
+document.getElementById("openPauseSettings").addEventListener("click",()=>{
+ pauseOverlay.classList.add("settings-view");
+ pauseTitle.textContent="SETTINGS";
+ pauseDescription.textContent="КЕРУВАННЯ: ← / → — поворот автомобіля. GAS — прискорення. BRAKE — гальмування. Повернися назад або продовж гру.";
+});
+document.getElementById("backFromSettings").addEventListener("click",()=>{
+ pauseOverlay.classList.remove("settings-view");
+ pauseTitle.textContent="PAUSED";
+ pauseDescription.textContent="Гра призупинена. Обери, що робити далі.";
+});
+document.getElementById("exitToMenu").addEventListener("click",()=>{
+ setPaused(false);
+ started=false;speed=0;steer=0;steerInput=0;lateralVelocity=0;
+ gas=false;brake=false;left=false;right=false;
+ vehicle.visible=false;
+ worldGroup.visible=false;
+ menuStage.visible=false;
+ document.getElementById("speed").textContent="000";
+ document.body.classList.remove("game-active");
+ if(engineStarted&&audioContext){
+  engineMaster.gain.setTargetAtTime(0,audioContext.currentTime,.08);
+ }
+});
+
 // DRIVING PHYSICS
 const maxSpeed=220,acceleration=34,braking=68,naturalDrag=3.5;
 const steeringResponse=5.0,steeringReturn=3.5;
@@ -734,7 +879,7 @@ function animate(now){
  const dt=Math.min((now-lastTime)/1000,.035);
  lastTime=now;
 
- if(started){
+ if(started&&!paused){
   const speedRatio=speed/maxSpeed;
   if(brake)speed-=braking*dt;
   else if(gas)speed+=acceleration*(1-speedRatio*.48)*dt;
