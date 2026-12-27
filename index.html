@@ -193,68 +193,89 @@ for(let i=0;i<34;i++){
  for(let floor=0;floor<Math.floor(h/5);floor++)box(.8,.8,.05,windowMat,x,.9+floor*4.5,z+d/2+.03);
 }
 
-// VEHICLE — full Porsche 911 Carrera 4S GLB, with a second host as backup.
+// VEHICLE — always load the bundled car first; replace it only if the detailed external Porsche loads.
 const vehicle=new THREE.Group();
 scene.add(vehicle);
 const wheels=[],frontWheels=[];
 vehicle.position.set(0,0,2.5);
 
+const loader=new GLTFLoader();
+const dracoLoader=new DRACOLoader();
+dracoLoader.setDecoderPath("https://www.gstatic.com/draco/v1/decoders/");
+loader.setDRACOLoader(dracoLoader);
+
+let activeCarModel=null;
+let activeCarPriority=0;
+
+function prepareCarModel(gltf){
+ const model=gltf.scene;
+ model.rotation.y=Math.PI;
+ model.updateMatrixWorld(true);
+
+ const bounds=new THREE.Box3().setFromObject(model);
+ const size=bounds.getSize(new THREE.Vector3());
+ const center=bounds.getCenter(new THREE.Vector3());
+ const largest=Math.max(size.x,size.z);
+
+ if(bounds.isEmpty()||!largest||!Number.isFinite(largest)){
+  console.error("ELVAROX: invalid Porsche model dimensions",size);
+  return null;
+ }
+
+ const scale=4.2/largest;
+ model.scale.setScalar(scale);
+ model.position.x=-center.x*scale;
+ model.position.z=-center.z*scale;
+ model.position.y=-bounds.min.y*scale;
+
+ model.traverse(object=>{
+  if(object.isMesh){
+   object.castShadow=true;
+   object.receiveShadow=true;
+   object.frustumCulled=false;
+   const mats=Array.isArray(object.material)?object.material:[object.material];
+   mats.forEach(material=>{
+    if(material&&"envMapIntensity" in material)material.envMapIntensity=1.35;
+    if(material&&material.map)material.map.anisotropy=renderer.capabilities.getMaxAnisotropy();
+   });
+  }
+ });
+ return model;
+}
+
+function installCar(gltf,priority,source){
+ if(priority<=activeCarPriority)return;
+ const model=prepareCarModel(gltf);
+ if(!model)return;
+ if(activeCarModel)vehicle.remove(activeCarModel);
+ vehicle.add(model);
+ activeCarModel=model;
+ activeCarPriority=priority;
+ console.log("ELVAROX: vehicle loaded:",source);
+}
+
+// Local bundled fallback starts immediately, so the scene is not left empty while the internet model loads.
+loader.load("/models/porsche_911_turbo_s_optimized.glb",gltf=>{
+ installCar(gltf,1,"bundled Porsche fallback");
+},undefined,error=>{
+ console.error("ELVAROX: bundled Porsche fallback failed:",error);
+});
+
+// Try the higher-detail external Porsche. If it fails, the bundled car stays visible.
 const modelURLs=[
  "https://cdn.jsdelivr.net/gh/supercar3d/supercar_3D_asssets@main/basic/porsche/nine11/nine11.glb",
  "https://raw.githubusercontent.com/supercar3d/supercar_3D_asssets/main/basic/porsche/nine11/nine11.glb"
 ];
-const loader=new GLTFLoader();
-let porscheLoaded=false;
-let modelAttempt=0;
-
-function loadPorsche(){
- const url=modelURLs[modelAttempt];
- loader.load(url,function(gltf){
-  const model=gltf.scene;
-  model.rotation.y=Math.PI;
-  model.updateMatrixWorld(true);
-
-  const bounds=new THREE.Box3().setFromObject(model);
-  const size=bounds.getSize(new THREE.Vector3());
-  const center=bounds.getCenter(new THREE.Vector3());
-  const largest=Math.max(size.x,size.z);
-
-  if(bounds.isEmpty()||!largest||!Number.isFinite(largest)){
-   console.error("Porsche 911 model has invalid dimensions",size);
-   return;
-  }
-
-  const scale=4.2/largest;
-  model.scale.setScalar(scale);
-  model.position.x=-center.x*scale;
-  model.position.z=-center.z*scale;
-  model.position.y=-bounds.min.y*scale;
-
-  model.traverse(object=>{
-   if(object.isMesh){
-    object.castShadow=true;
-    object.receiveShadow=true;
-    object.frustumCulled=false;
-    const mats=Array.isArray(object.material)?object.material:[object.material];
-    mats.forEach(material=>{
-     if(material&&"envMapIntensity" in material)material.envMapIntensity=1.35;
-     if(material&&material.map)material.map.anisotropy=renderer.capabilities.getMaxAnisotropy();
-    });
-   }
-  });
-
-  vehicle.add(model);
-  porscheLoaded=true;
-  console.log("ELVAROX: full Porsche 911 Carrera 4S loaded from",url,size);
+function loadExternalPorsche(attempt=0){
+ const url=modelURLs[attempt];
+ loader.load(url,gltf=>{
+  installCar(gltf,2,"external Porsche 911 Carrera 4S");
  },undefined,error=>{
-  console.error("Porsche 911 model loading error:",url,error);
-  if(modelAttempt<modelURLs.length-1){
-   modelAttempt++;
-   loadPorsche();
-  }
+  console.error("ELVAROX: external Porsche load failed:",url,error);
+  if(attempt<modelURLs.length-1)loadExternalPorsche(attempt+1);
  });
 }
-loadPorsche();
+loadExternalPorsche();
 
 // GROUND SHADOW
 const shadow=new THREE.Mesh(
