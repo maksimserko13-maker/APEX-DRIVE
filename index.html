@@ -447,9 +447,42 @@ body.game-active #cameraControls{display:flex}
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js"}}
 </script>
-</head>
+<style>
+#raceHud{position:fixed;z-index:12;top:calc(env(safe-area-inset-top) + 16px);left:50%;transform:translateX(-50%);width:min(310px,42vw);padding:10px 14px;background:linear-gradient(120deg,#080d16dc,#111c2cba);border:1px solid #9fc9f044;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .25s}
+body.game-active #raceHud{opacity:1}
+.race-top,.race-meta{display:flex;justify-content:space-between;align-items:center;font-size:10px;letter-spacing:2px;color:#b8c7d8}
+.race-top strong{font-size:23px;color:#fff;letter-spacing:0}.race-top strong small{font-size:10px;color:#91a5ba}
+.race-progress{height:4px;background:#ffffff20;margin:7px 0;overflow:hidden;border-radius:4px}
+#raceProgressFill{display:block;width:0;height:100%;background:linear-gradient(90deg,#48aaff,#e32636);transition:width .12s}
+.race-meta{font-size:9px;letter-spacing:1px;color:#d4deeb}
+#raceCallout{position:fixed;z-index:30;inset:0;display:grid;place-items:center;background:#02050a44;opacity:0;pointer-events:none;transition:opacity .18s}
+#raceCallout.show{opacity:1}
+#raceCalloutText{font-size:clamp(72px,18vw,150px);font-weight:900;font-style:italic;color:white;text-shadow:0 0 32px #4baaff99,0 5px 25px #000;letter-spacing:-5px}
+#raceResult{position:fixed;z-index:40;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:radial-gradient(ellipse at center,#182a40f5,#03060df7 72%);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s}
+#raceResult.show{opacity:1;visibility:visible;pointer-events:auto}
+.result-kicker{font-size:10px;letter-spacing:4px;color:#9eb8d4}.result-place{font-size:clamp(27px,6vw,48px);font-weight:900;letter-spacing:2px}.result-time{font-size:25px;font-variant-numeric:tabular-nums;color:#a8c9ec}
+#raceResult h2{margin:8px 0 0;font-size:clamp(42px,10vw,76px);letter-spacing:5px}
+#raceAgain,#raceToMenu{width:min(260px,72vw);padding:14px 18px;border:1px solid #9cb7d666;background:#13243a;color:white;font-weight:800;letter-spacing:2px;border-radius:5px}
+#raceAgain{background:#e32636;border-color:#e32636}
+#raceAgain b,#raceToMenu b{float:right}
+@media(max-width:600px){#raceHud{top:calc(env(safe-area-inset-top) + 9px);width:145px;padding:7px 9px}.race-top{font-size:8px}.race-top strong{font-size:19px}.race-meta{font-size:7px}}
+</style></head>
 <body>
 
+<div id="raceHud" aria-live="polite">
+ <div class="race-top"><span>STREET RACE</span><strong id="racePosition">4<small> / 4</small></strong></div>
+ <div class="race-progress"><span id="raceProgressFill"></span></div>
+ <div class="race-meta"><span id="raceDistance">0 / 1,200 M</span><span id="raceClock">00:00.0</span></div>
+</div>
+<div id="raceCallout" aria-live="assertive"><span id="raceCalloutText">3</span></div>
+<div id="raceResult">
+ <div class="result-kicker">ELVAROX / STREET RACE</div>
+ <h2 id="raceResultTitle">FINISH</h2>
+ <div class="result-place" id="raceResultPlace">1ST PLACE</div>
+ <div class="result-time" id="raceResultTime">00:00.0</div>
+ <button id="raceAgain">RACE AGAIN <b>↻</b></button>
+ <button id="raceToMenu">MAIN MENU <b>↗</b></button>
+</div>
 <div id="hud">
  <div class="logo">ELVARO<span>X</span><span class="logo-sub">RACING EXPERIENCE</span></div>
  <div class="speed"><strong id="speed">000</strong><small>KM/H</small></div>
@@ -587,15 +620,15 @@ renderer.domElement.style.pointerEvents="none";
 document.body.appendChild(renderer.domElement);
 
 // Night lighting, kept deliberately light for mobile GPUs.
-scene.add(new THREE.HemisphereLight(0xb9d2f2,0x26313b,.92));
-scene.add(new THREE.AmbientLight(0x8ca4c2,.34));
-const moonLight=new THREE.DirectionalLight(0xc5d9ff,.9);
+scene.add(new THREE.HemisphereLight(0xc8dcf5,0x303b49,1.12));
+scene.add(new THREE.AmbientLight(0x9db5d4,.48));
+const moonLight=new THREE.DirectionalLight(0xc5d9ff,1.08);
 moonLight.position.set(0,56,-205);scene.add(moonLight);
-const frontFill=new THREE.DirectionalLight(0x9fbce8,.38);
+const frontFill=new THREE.DirectionalLight(0x9fbce8,.52);
 frontFill.position.set(5,12,25);scene.add(frontFill);
-const sideFill=new THREE.PointLight(0x2879bd,.55,100);
+const sideFill=new THREE.PointLight(0x2879bd,.78,115);
 sideFill.position.set(12,8,5);scene.add(sideFill);
-const rearFill=new THREE.PointLight(0xff3344,.4,38);
+const rearFill=new THREE.PointLight(0xff3344,.5,44);
 rearFill.position.set(-4,5,-5);scene.add(rearFill);
 
 // Street surface and markings. Buildings and street furniture below are real downloaded GLB assets.
@@ -841,7 +874,7 @@ cityLoader.load(lampUrl,gltf=>{
 },undefined,error=>console.warn("ELVAROX: street lamp unavailable",error));
 
 // Premium night lighting accents, without generating fake building facades.
-const roadGlow=new THREE.PointLight(0x397bb5,.32,44);
+const roadGlow=new THREE.PointLight(0x397bb5,.48,54);
 roadGlow.position.set(0,3,-42);worldGroup.add(roadGlow);
 // VEHICLE — always load the bundled car first; replace it only if the detailed external Porsche loads.
 const vehicle=new THREE.Group();
@@ -849,6 +882,76 @@ scene.add(vehicle);
 const wheels=[],frontWheels=[];
 vehicle.position.set(0,0,2.5);
 vehicle.visible=false;
+
+// STREET RACE — three AI rivals, live position, distance and finish.
+const RACE_LENGTH=1200;
+let raceActive=false,raceFinished=false,raceDistance=0,raceElapsed=0,raceStartAt=0;
+const rivals=[];
+function makeRivalCar(color){
+ const car=new THREE.Group();
+ const bodyMat=new THREE.MeshStandardMaterial({color,metalness:.62,roughness:.27});
+ const glass=new THREE.MeshStandardMaterial({color:0x101d2a,metalness:.35,roughness:.16});
+ const tire=new THREE.MeshStandardMaterial({color:0x080a0d,roughness:.9});
+ const body=new THREE.Mesh(new THREE.BoxGeometry(1.72,.52,3.45),bodyMat);body.position.y=.54;car.add(body);
+ const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.32,.62,1.65),glass);cabin.position.set(0,1.02,.08);car.add(cabin);
+ const hood=new THREE.Mesh(new THREE.BoxGeometry(1.55,.16,.92),bodyMat);hood.position.set(0,.82,-1.13);car.add(hood);
+ const lampMat=new THREE.MeshBasicMaterial({color:0xe9f4ff});
+ for(const x of [-.57,.57]){const lamp=new THREE.Mesh(new THREE.BoxGeometry(.32,.12,.035),lampMat);lamp.position.set(x,.62,-1.74);car.add(lamp);}
+ const tailMat=new THREE.MeshBasicMaterial({color:0xff2436});
+ for(const x of [-.58,.58]){const lamp=new THREE.Mesh(new THREE.BoxGeometry(.32,.12,.035),tailMat);lamp.position.set(x,.62,1.74);car.add(lamp);}
+ for(const x of [-.91,.91])for(const z of [-1.12,1.12]){
+  const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.19,12),tire);wheel.rotation.z=Math.PI/2;wheel.position.set(x,.34,z);car.add(wheel);
+ }
+ car.visible=false;scene.add(car);return car;
+}
+const rivalColors=[0xd52b3c,0xdddddf,0x236eb0];
+const rivalCruise=[48,51,54];
+for(let i=0;i<3;i++)rivals.push({mesh:makeRivalCar(rivalColors[i]),speed:rivalCruise[i],distance:0,lane:[-3.1,3.1,0][i],phase:i*1.7});
+function formatRaceTime(t){const m=Math.floor(t/60),sec=t%60;return String(m).padStart(2,"0")+":"+sec.toFixed(1).padStart(4,"0");}
+function updateRaceHud(){
+ const sorted=[{distance:raceDistance},...rivals].sort((a,b)=>b.distance-a.distance);
+ const position=sorted.findIndex(x=>x.distance===raceDistance)+1;
+ document.getElementById("racePosition").innerHTML=position+'<small> / 4</small>';
+ document.getElementById("raceProgressFill").style.width=Math.min(100,raceDistance/RACE_LENGTH*100)+"%";
+ document.getElementById("raceDistance").textContent=Math.floor(raceDistance).toLocaleString("en-US")+" / 1,200 M";
+ document.getElementById("raceClock").textContent=formatRaceTime(raceElapsed);
+}
+function startRaceCountdown(){
+ raceActive=false;raceFinished=false;raceDistance=0;raceElapsed=0;
+ rivals.forEach((r,i)=>{r.distance=0;r.mesh.position.set(r.lane,.02,-24-i*15);r.mesh.visible=true;});
+ const callout=document.getElementById("raceCallout"),label=document.getElementById("raceCalloutText");
+ callout.classList.add("show");
+ let count=3;label.textContent="3";
+ const tick=()=>{
+  if(!started){callout.classList.remove("show");return;}
+  if(count>1){count--;label.textContent=String(count);window.setTimeout(tick,850);}
+  else if(count===1){count=0;label.textContent="GO!";raceActive=true;raceStartAt=performance.now();window.setTimeout(()=>callout.classList.remove("show"),650);}
+ };
+ window.setTimeout(tick,850);
+}
+function finishRace(){
+ raceActive=false;raceFinished=true;
+ rivals.forEach(r=>r.mesh.visible=false);
+ const order=[{distance:raceDistance},...rivals].sort((a,b)=>b.distance-a.distance);
+ const place=order.findIndex(x=>x.distance===raceDistance)+1;
+ const suffix=place===1?"ST":place===2?"ND":place===3?"RD":"TH";
+ document.getElementById("raceResultTitle").textContent="FINISH";
+ document.getElementById("raceResultPlace").textContent=place+suffix+" PLACE";
+ document.getElementById("raceResultTime").textContent=formatRaceTime(raceElapsed);
+ document.getElementById("raceResult").classList.add("show");
+}
+function resetRace(){
+ document.getElementById("raceResult").classList.remove("show");
+ speed=0;steer=0;steerInput=0;lateralVelocity=0;vehicle.position.set(0,0,2.5);
+ rivals.forEach(r=>r.mesh.visible=true);
+ startRaceCountdown();
+}
+document.getElementById("raceAgain").addEventListener("click",resetRace);
+document.getElementById("raceToMenu").addEventListener("click",()=>{
+ document.getElementById("raceResult").classList.remove("show");
+ document.getElementById("exitToMenu").click();
+});
+
 
 // Exactly two compact front LED lamps; no extra side light bars or visible beam cones.
 const headlightMat=new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xe6f3ff,emissiveIntensity:4.2,roughness:.16,metalness:.08});
@@ -1071,19 +1174,22 @@ function startEngineAudio(){
  engineMaster.connect(audioContext.destination);
  engineFilter=audioContext.createBiquadFilter();
  engineFilter.type="lowpass";
- engineFilter.frequency.value=500;
- engineFilter.Q.value=1.1;
+ engineFilter.frequency.value=720;
+ engineFilter.Q.value=.55;
  engineFilter.connect(engineMaster);
  engineOsc1=audioContext.createOscillator();
- engineOsc1.type="sawtooth";
- engineOsc1.frequency.value=48;
- engineOsc1.connect(engineFilter);
+ engineOsc1.type="triangle";
+ engineOsc1.frequency.value=62;
+ const engineToneGain=audioContext.createGain();
+ engineToneGain.gain.value=.72;
+ engineOsc1.connect(engineToneGain);
+ engineToneGain.connect(engineFilter);
  engineOsc1.start();
  engineOsc2=audioContext.createOscillator();
- engineOsc2.type="triangle";
- engineOsc2.frequency.value=24;
+ engineOsc2.type="sine";
+ engineOsc2.frequency.value=31;
  const secondGain=audioContext.createGain();
- secondGain.gain.value=.45;
+ secondGain.gain.value=.34;
  engineOsc2.connect(secondGain);
  secondGain.connect(engineFilter);
  engineOsc2.start();
@@ -1092,8 +1198,8 @@ function startEngineAudio(){
  const now=audioContext.currentTime;
  engineMaster.gain.cancelScheduledValues(now);
  engineMaster.gain.setValueAtTime(0,now);
- engineMaster.gain.linearRampToValueAtTime(.13,now+.18);
- engineMaster.gain.linearRampToValueAtTime(.045,now+1.1);
+ engineMaster.gain.linearRampToValueAtTime(.075,now+.28);
+ engineMaster.gain.linearRampToValueAtTime(.035,now+1.25);
 }
 
 // MENU MUSIC — "Negative (Phonk House)" by Alexi Action x Dedpled.
@@ -1150,11 +1256,11 @@ function updateEngineAudio(){
  if(!started||paused){engineMaster.gain.setTargetAtTime(0,now,.08);return;}
  const ratio=speed/220,throttle=gas?1:0;
  const rpm=1+ratio*2.7+throttle*.65;
- const baseFrequency=42+rpm*18;
- engineOsc1.frequency.setTargetAtTime(baseFrequency,now,.08);
- engineOsc2.frequency.setTargetAtTime(baseFrequency*.48,now,.1);
- engineMaster.gain.setTargetAtTime(.035+ratio*.085+throttle*.035,now,.12);
- engineFilter.frequency.setTargetAtTime(380+ratio*1250+throttle*450,now,.1);
+ const baseFrequency=54+rpm*15;
+ engineOsc1.frequency.setTargetAtTime(baseFrequency,now,.16);
+ engineOsc2.frequency.setTargetAtTime(baseFrequency*.5,now,.2);
+ engineMaster.gain.setTargetAtTime(.028+ratio*.038+throttle*.012,now,.2);
+ engineFilter.frequency.setTargetAtTime(520+ratio*780+throttle*220,now,.18);
 }
 
 // Browsers require a user gesture before audio can start on mobile.
@@ -1202,6 +1308,7 @@ document.getElementById("start").addEventListener("click",()=>{
   scene.fog=new THREE.Fog(0x050a16,185,470);
   document.body.classList.add("game-active");
   startEngineAudio();
+  startRaceCountdown();
   loadingScreen.classList.add("leaving");
   window.setTimeout(()=>loadingScreen.classList.remove("active","leaving"),420);
  };
@@ -1273,7 +1380,7 @@ document.getElementById("backFromSettings").addEventListener("click",()=>{
 });
 document.getElementById("exitToMenu").addEventListener("click",()=>{
  setPaused(false);
- started=false;speed=0;steer=0;steerInput=0;lateralVelocity=0;
+ started=false;raceActive=false;raceFinished=false;rivals.forEach(r=>r.mesh.visible=false);document.getElementById("raceCallout").classList.remove("show");speed=0;steer=0;steerInput=0;lateralVelocity=0;
  gas=false;brake=false;left=false;right=false;
  vehicle.visible=false;
  worldGroup.visible=false;
@@ -1351,6 +1458,18 @@ function animate(now){
   wheels.forEach(w=>{w.rotation.x+=speedMS*.12*dt});
 
   const roadSpeed=speedMS*.8;
+  if(raceActive){
+   raceDistance+=speedMS*dt;
+   raceElapsed=(performance.now()-raceStartAt)/1000;
+   rivals.forEach(r=>{
+    r.distance+=r.speed*dt;
+    r.mesh.position.x=r.lane+Math.sin(now*.00055+r.phase)*.42;
+    r.mesh.position.z=-22-(r.distance-raceDistance)*.82;
+    r.mesh.visible=r.mesh.position.z>-95&&r.mesh.position.z<13;
+   });
+   updateRaceHud();
+   if(raceDistance>=RACE_LENGTH)finishRace();
+  }
   laneLines.forEach(line=>{
    line.position.z+=roadSpeed*dt;
    if(line.position.z>12)line.position.z-=390;
