@@ -492,10 +492,10 @@ import {GLTFLoader} from "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/js
 import {DRACOLoader} from "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/loaders/DRACOLoader.js";
 import {RoomEnvironment} from "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/environments/RoomEnvironment.js";
 
-// SCENE
+// SCENE — NIGHT CITY
 const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x07090d);
-scene.fog=new THREE.Fog(0x8999a8,75,220);
+scene.background=new THREE.Color(0x070b12);
+scene.fog=new THREE.Fog(0x070b12,58,205);
 const worldGroup=new THREE.Group();
 scene.add(worldGroup);
 
@@ -524,28 +524,28 @@ renderer.domElement.style.zIndex="0";
 renderer.domElement.style.pointerEvents="none";
 document.body.appendChild(renderer.domElement);
 
-// LIGHTING
-scene.add(new THREE.HemisphereLight(0xe8f2ff,0x596575,3.2));
-scene.add(new THREE.AmbientLight(0xffffff,1.15));
-const sun=new THREE.DirectionalLight(0xfff1df,3.0);
-sun.position.set(-25,35,20);
-sun.castShadow=true;
-sun.shadow.mapSize.set(2048,2048);
-sun.shadow.camera.near=1;
-sun.shadow.camera.far=90;
-sun.shadow.camera.left=-18;
-sun.shadow.camera.right=18;
-sun.shadow.camera.top=18;
-sun.shadow.camera.bottom=-18;
-sun.shadow.bias=-0.00015;
-scene.add(sun);
-const frontFill=new THREE.DirectionalLight(0xffffff,2.4);
+// LIGHTING — restrained moonlight so headlights and city lights stand out.
+scene.add(new THREE.HemisphereLight(0x8299bd,0x101722,.72));
+scene.add(new THREE.AmbientLight(0x9aabc5,.32));
+const moonLight=new THREE.DirectionalLight(0x9db8e8,.62);
+moonLight.position.set(-18,28,12);
+moonLight.castShadow=true;
+moonLight.shadow.mapSize.set(1024,1024);
+moonLight.shadow.camera.near=1;
+moonLight.shadow.camera.far=90;
+moonLight.shadow.camera.left=-18;
+moonLight.shadow.camera.right=18;
+moonLight.shadow.camera.top=18;
+moonLight.shadow.camera.bottom=-18;
+moonLight.shadow.bias=-0.0002;
+scene.add(moonLight);
+const frontFill=new THREE.DirectionalLight(0x9fbce8,.38);
 frontFill.position.set(5,12,25);
 scene.add(frontFill);
-const sideFill=new THREE.PointLight(0x8dbaff,2.2,90);
+const sideFill=new THREE.PointLight(0x2879bd,.8,90);
 sideFill.position.set(12,8,5);
 scene.add(sideFill);
-const rearFill=new THREE.PointLight(0xff3344,1.5,35);
+const rearFill=new THREE.PointLight(0xff3344,.7,35);
 rearFill.position.set(-4,5,-5);
 scene.add(rearFill);
 
@@ -565,31 +565,112 @@ function box(w,h,d,material,x,y,z,parent=worldGroup){
  return mesh;
 }
 
-// ROAD
+// ROAD — dark, slightly reflective asphalt with marked lanes and sidewalks.
+roadMat.color.set(0x171d27);
+roadMat.roughness=.52;
+roadMat.metalness=.16;
 const roadSurface=box(14,.2,400,roadMat,0,-.12,-170);
 roadSurface.receiveShadow=true;
 box(.18,.04,400,whiteMat,-6.9,.005,-170);
 box(.18,.04,400,whiteMat,6.9,.005,-170);
+const curbMat=new THREE.MeshStandardMaterial({color:0x68717d,roughness:.85});
+const sidewalkMat=new THREE.MeshStandardMaterial({color:0x303946,roughness:.9});
+box(2.2,.22,400,sidewalkMat,-8.1,-.08,-170);
+box(2.2,.22,400,sidewalkMat,8.1,-.08,-170);
+box(.16,.25,400,curbMat,-7.02,-.025,-170);
+box(.16,.25,400,curbMat,7.02,-.025,-170);
 const laneLines=[];
 for(let z=-350;z<30;z+=16)laneLines.push(box(.16,.035,5,whiteMat,0,.015,z));
 
 // LANDSCAPE
-const grassMat=new THREE.MeshStandardMaterial({color:0x354b3c,roughness:1});
+const grassMat=new THREE.MeshStandardMaterial({color:0x111f20,roughness:1});
 const groundSurface=box(500,.2,500,grassMat,0,-.3,-170);
 groundSurface.receiveShadow=true;
 
-// CITY
+// CITY — layered buildings, lit windows, trees and street lamps.
 const buildingMats=[
- new THREE.MeshStandardMaterial({color:0x354251,roughness:.9}),
- new THREE.MeshStandardMaterial({color:0x485563,roughness:.9}),
- new THREE.MeshStandardMaterial({color:0x293744,roughness:.9})
+ new THREE.MeshStandardMaterial({color:0x202c3b,roughness:.88,metalness:.12}),
+ new THREE.MeshStandardMaterial({color:0x293746,roughness:.88,metalness:.12}),
+ new THREE.MeshStandardMaterial({color:0x182634,roughness:.88,metalness:.12}),
+ new THREE.MeshStandardMaterial({color:0x303846,roughness:.9,metalness:.08})
 ];
-const windowMat=new THREE.MeshStandardMaterial({color:0x9bb7ca,emissive:0x283e50,emissiveIntensity:.25,roughness:.5});
+const windowMats=[
+ new THREE.MeshStandardMaterial({color:0xffdca0,emissive:0xffa43a,emissiveIntensity:1.15,roughness:.38}),
+ new THREE.MeshStandardMaterial({color:0x9edcff,emissive:0x398acb,emissiveIntensity:.8,roughness:.35}),
+ new THREE.MeshStandardMaterial({color:0x344c61,emissive:0x101e2b,emissiveIntensity:.22,roughness:.45})
+];
+const facadeTrimMat=new THREE.MeshStandardMaterial({color:0x536273,metalness:.55,roughness:.42});
+const treeTrunkMat=new THREE.MeshStandardMaterial({color:0x30251e,roughness:1});
+const foliageMats=[
+ new THREE.MeshStandardMaterial({color:0x183c32,roughness:1}),
+ new THREE.MeshStandardMaterial({color:0x21483b,roughness:1}),
+ new THREE.MeshStandardMaterial({color:0x263e35,roughness:1})
+];
+const lampPoleMat=new THREE.MeshStandardMaterial({color:0x273342,metalness:.72,roughness:.35});
+const lampGlowMat=new THREE.MeshStandardMaterial({color:0xffe6b2,emissive:0xffbd68,emissiveIntensity:3.2});
+const cityLights=[];
 for(let i=0;i<34;i++){
- const side=i%2===0?-1:1,z=-i*14-18,x=side*(16+Math.random()*17);
- const h=8+Math.random()*17,w=6+Math.random()*6,d=7+Math.random()*7;
- box(w,h,d,buildingMats[i%3],x,h/2-.2,z);
- for(let floor=0;floor<Math.floor(h/5);floor++)box(.8,.8,.05,windowMat,x,.9+floor*4.5,z+d/2+.03);
+ const side=i%2===0?-1:1;
+ const z=-i*13-20;
+ const x=side*(17+((i*7)%9));
+ const h=10+((i*11)%18);
+ const w=7+((i*5)%5);
+ const d=8+((i*3)%6);
+ const building=box(w,h,d,buildingMats[i%buildingMats.length],x,h/2-.2,z);
+ building.castShadow=true;
+ building.receiveShadow=true;
+ // Windows facing the road, arranged in several floors and bays.
+ const floors=Math.floor(h/3.2);
+ const bays=Math.max(2,Math.floor(w/2.1));
+ for(let floor=0;floor<floors;floor++){
+  for(let bay=0;bay<bays;bay++){
+   if((i*13+floor*7+bay*3)%5===0)continue;
+   const wx=x-w/2+.9+bay*((w-1.8)/Math.max(1,bays-1));
+   const wy=1.35+floor*2.7;
+   const lit=windowMats[(i+floor+bay)%windowMats.length];
+   box(.82,1.12,.055,lit,wx,wy,z+d/2+.045);
+   if(bay===0)box(.045,1.3,.07,facadeTrimMat,wx-.48,wy,z+d/2+.08);
+  }
+ }
+ // A few vertical facade accents and lit shopfronts at street level.
+ box(.09,h*.82,.1,facadeTrimMat,x-side*(w*.36),h*.43,z+d/2+.08);
+ if(i%4===0){
+  box(w*.72,2.15,.12,windowMats[1],x,1.25,z+d/2+.12);
+  box(w*.78,.12,.2,facadeTrimMat,x,2.45,z+d/2+.16);
+ }
+}
+// Street trees in planted strips along both sidewalks.
+for(let i=0;i<25;i++){
+ const side=i%2===0?-1:1;
+ const z=-i*17-12;
+ const x=side*(10.3+((i*3)%2)*.7);
+ const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.16,.23,2.7,7),treeTrunkMat);
+ trunk.position.set(x,1.15,z);
+ worldGroup.add(trunk);
+ const crown=new THREE.Mesh(new THREE.SphereGeometry(1.25,8,7),foliageMats[i%foliageMats.length]);
+ crown.position.set(x,3.05,z);
+ crown.scale.set(1,1.22,.95);
+ crown.castShadow=true;
+ worldGroup.add(crown);
+ const crown2=new THREE.Mesh(new THREE.SphereGeometry(.82,8,7),foliageMats[(i+1)%foliageMats.length]);
+ crown2.position.set(x+.38,3.55,z-.25);
+ worldGroup.add(crown2);
+}
+// Modern street lamps with warm pools of light on the pavement.
+for(let i=0;i<18;i++){
+ const side=i%2===0?-1:1;
+ const z=-i*24-8;
+ const x=side*8.95;
+ const pole=new THREE.Mesh(new THREE.CylinderGeometry(.055,.085,6.4,7),lampPoleMat);
+ pole.position.set(x,3.15,z);
+ worldGroup.add(pole);
+ const arm=box(.95,.075,.075,lampPoleMat,x-side*.42,6.25,z);
+ arm.rotation.z=side*.16;
+ const bulb=box(.42,.12,.25,lampGlowMat,x-side*.83,6.15,z);
+ const light=new THREE.PointLight(0xffc77d,3.2,13,1.8);
+ light.position.set(x-side*.83,5.95,z);
+ worldGroup.add(light);
+ cityLights.push(light);
 }
 
 // VEHICLE — always load the bundled car first; replace it only if the detailed external Porsche loads.
@@ -598,6 +679,29 @@ scene.add(vehicle);
 const wheels=[],frontWheels=[];
 vehicle.position.set(0,0,2.5);
 vehicle.visible=false;
+
+// Realistic forward-facing LED headlights: bright sources plus soft visible light cones.
+const headlightMat=new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xd9edff,emissiveIntensity:5.5,roughness:.18});
+const headlightBeamMat=new THREE.MeshBasicMaterial({color:0xb8dcff,transparent:true,opacity:.055,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending});
+const headlightTargets=[];
+for(const side of [-1,1]){
+ const lamp=new THREE.Mesh(new THREE.BoxGeometry(.34,.12,.055),headlightMat);
+ lamp.position.set(side*.78,.58,-1.88);
+ vehicle.add(lamp);
+ const beam=new THREE.Mesh(new THREE.ConeGeometry(3.2,25,24,1,true),headlightBeamMat);
+ beam.rotation.x=-Math.PI/2;
+ beam.position.set(side*.78,.53,-14.1);
+ vehicle.add(beam);
+ const target=new THREE.Object3D();
+ target.position.set(side*1.1,.05,-30);
+ vehicle.add(target);
+ const spot=new THREE.SpotLight(0xdcecff,95,52,Math.PI/7,.62,1.35);
+ spot.position.set(side*.78,.58,-1.88);
+ spot.target=target;
+ vehicle.add(spot);
+ vehicle.add(spot.target);
+ headlightTargets.push(target);
+}
 
 // A dedicated 3D night-showroom stage for the main menu.
 // It is separate from the driving world and disappears when the race starts.
@@ -909,7 +1013,8 @@ document.getElementById("start").addEventListener("click",()=>{
  menuStage.visible=false;
  vehicle.visible=true;
  vehicle.scale.setScalar(1);
- scene.background=new THREE.Color(0x8999a8);
+ scene.background=new THREE.Color(0x070b12);
+ scene.fog=new THREE.Fog(0x070b12,58,205);
  document.body.classList.add("game-active");
  startEngineAudio();
 });
