@@ -443,7 +443,9 @@ body.game-active #cameraControls{display:flex}
 #cameraControls .camera-zoom{display:flex;justify-content:flex-end;gap:6px}
 #cameraControls .camera-zoom button{width:38px;min-width:38px;font-size:19px}
 #cameraControls button:active{transform:scale(.94);background:#424d5b}
-\n#raceReward{margin-top:12px;color:#75d7ff;font-weight:900;letter-spacing:2px}#raceWallet,#raceWalletHud{color:#d8e3f0;font-size:11px;letter-spacing:2px}#raceWalletHud{position:fixed;top:calc(env(safe-area-inset-top) + 52px);right:18px;z-index:12;pointer-events:none;background:#07111dcc;border:1px solid #ffffff2a;padding:8px 12px;border-radius:4px}#raceWalletHud b{color:#75d7ff}#upgradePanel{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:#03070bdc;padding:22px}#upgradePanel.open{display:flex}#upgradePanel section{width:min(390px,92vw);padding:26px;background:#0b121d;border:1px solid #75bfff66;border-top:3px solid #55bfff;color:#fff}#upgradePanel h2{letter-spacing:3px}#upgradePanel p{color:#b9c5d3;font-size:12px;line-height:1.6}#upgradePanel button{display:block;width:100%;margin-top:10px;padding:14px;background:#142b43;color:white;border:1px solid #7abfff77;font-weight:800;letter-spacing:1.5px}\n</style>
+
+#raceReward{margin-top:12px;color:#75d7ff;font-weight:900;letter-spacing:2px}#raceWallet,#raceWalletHud{color:#d8e3f0;font-size:11px;letter-spacing:2px}#raceWalletHud{position:fixed;top:calc(env(safe-area-inset-top) + 52px);right:18px;z-index:12;pointer-events:none;background:#07111dcc;border:1px solid #ffffff2a;padding:8px 12px;border-radius:4px}#raceWalletHud b{color:#75d7ff}#upgradePanel{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:#03070bdc;padding:22px}#upgradePanel.open{display:flex}#upgradePanel section{width:min(390px,92vw);padding:26px;background:#0b121d;border:1px solid #75bfff66;border-top:3px solid #55bfff;color:#fff}#upgradePanel h2{letter-spacing:3px}#upgradePanel p{color:#b9c5d3;font-size:12px;line-height:1.6}#upgradePanel button{display:block;width:100%;margin-top:10px;padding:14px;background:#142b43;color:white;border:1px solid #7abfff77;font-weight:800;letter-spacing:1.5px}
+</style>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js"}}
 </script>
@@ -492,7 +494,8 @@ body.game-active #raceHud{opacity:1}body.game-active:not(.race-mode) #raceHud{op
  </section>
 </div>
 
-<div id="raceWalletHud">CREDITS: <b id="walletHudValue">0</b></div><div id="upgradePanel"><section><div class="pause-kicker">ELVAROX / PERFORMANCE</div><h2>CAR UPGRADES</h2><p id="upgradeInfo">Покращуй характеристики машини.</p><button id="buyUpgrade">UPGRADE · 500 CREDITS</button><button id="closeUpgrades">CLOSE</button></section></div>\n<div id="raceHud" aria-live="polite">
+<div id="raceWalletHud">CREDITS: <b id="walletHudValue">0</b></div><div id="upgradePanel"><section><div class="pause-kicker">ELVAROX / PERFORMANCE</div><h2>CAR UPGRADES</h2><p id="upgradeInfo">Покращуй характеристики машини.</p><button id="buyUpgrade">UPGRADE · 500 CREDITS</button><button id="closeUpgrades">CLOSE</button></section></div>
+<div id="raceHud" aria-live="polite">
  <div class="race-top"><span>STREET RACE</span><strong id="racePosition">6<small> / 6</small></strong></div>
  <div class="race-progress"><span id="raceProgressFill"></span></div>
  <div class="race-meta"><span id="raceDistance">0 / 1,200 M</span><span id="raceClock">00:00.0</span></div>
@@ -536,7 +539,8 @@ body.game-active #raceHud{opacity:1}body.game-active:not(.race-mode) #raceHud{op
   <p id="pauseDescription">Гра призупинена. Обери, що робити далі.</p>
   <div class="pause-actions pause-main">
    <button class="pause-action primary" id="resumeGame"><span>ПОВЕРНУТИСЯ ДО ГРИ</span><b>▶</b></button>
-   <button class="pause-action" id="openUpgrades"><span>ПРОКАЧАТИ АВТО</span><b>↑</b></button>\n   <button class="pause-action" id="openPauseSettings"><span>НАЛАШТУВАННЯ</span><b>⚙</b></button>
+   <button class="pause-action" id="openUpgrades"><span>ПРОКАЧАТИ АВТО</span><b>↑</b></button>
+   <button class="pause-action" id="openPauseSettings"><span>НАЛАШТУВАННЯ</span><b>⚙</b></button>
    <button class="pause-action" id="exitToMenu"><span>ГОЛОВНЕ МЕНЮ</span><b>↗</b></button>
   </div>
   <div class="pause-actions pause-secondary">
@@ -907,7 +911,9 @@ vehicle.position.set(0,0,2.5);
 vehicle.visible=false;
 
 // STREET RACE — three AI rivals, live position, distance and finish.
-const RACE_LENGTH=1200;\nlet campaignStage=Number(localStorage.getItem("elvarox_campaign_stage")||1),campaignCoins=Number(localStorage.getItem("elvarox_coins")||0),upgradeLevel=Number(localStorage.getItem("elvarox_upgrade")||0),raceReward=0;\nlet maxSpeed=220+upgradeLevel*12,acceleration=34+upgradeLevel*3,braking=68+upgradeLevel*2;
+const RACE_LENGTH=1200;
+let campaignStage=Number(localStorage.getItem("elvarox_campaign_stage")||1),campaignCoins=Number(localStorage.getItem("elvarox_coins")||0),upgradeLevel=Number(localStorage.getItem("elvarox_upgrade")||0),raceReward=0;
+let maxSpeed=220+upgradeLevel*12,acceleration=34+upgradeLevel*3,braking=68+upgradeLevel*2;
 let raceActive=false,raceFinished=false,raceDistance=0,raceElapsed=0,raceStartAt=0;
 const rivals=[];
 function makeRivalCar(color,style){
@@ -1409,7 +1415,9 @@ document.querySelectorAll(".nav-tile").forEach(button=>{
 });
 document.getElementById("closePanel").addEventListener("click",()=>menuPanel.classList.remove("open"));
 
-const pauseOverlay=document.getElementById("pauseOverlay");\nfunction refreshWallet(){document.getElementById("walletHudValue").textContent=campaignCoins;document.getElementById("upgradeInfo").textContent="РІВЕНЬ "+upgradeLevel+" · ШВИДКІСТЬ "+maxSpeed+" KM/H · БАЛАНС "+campaignCoins+" CREDITS";document.getElementById("buyUpgrade").textContent="UPGRADE · "+(500+upgradeLevel*350)+" CREDITS";}\nrefreshWallet();document.getElementById("openUpgrades").addEventListener("click",()=>{refreshWallet();document.getElementById("upgradePanel").classList.add("open");});document.getElementById("closeUpgrades").addEventListener("click",()=>document.getElementById("upgradePanel").classList.remove("open"));document.getElementById("buyUpgrade").addEventListener("click",()=>{const cost=500+upgradeLevel*350;if(campaignCoins<cost){document.getElementById("upgradeInfo").textContent="НЕ ВИСТАЧАЄ МОНЕТ. ЗАРОБИ ЇХ У КАМПАНІЇ.";return;}campaignCoins-=cost;upgradeLevel++;localStorage.setItem("elvarox_coins",String(campaignCoins));localStorage.setItem("elvarox_upgrade",String(upgradeLevel));maxSpeed=220+upgradeLevel*12;acceleration=34+upgradeLevel*3;braking=68+upgradeLevel*2;refreshWallet();});
+const pauseOverlay=document.getElementById("pauseOverlay");
+function refreshWallet(){document.getElementById("walletHudValue").textContent=campaignCoins;document.getElementById("upgradeInfo").textContent="РІВЕНЬ "+upgradeLevel+" · ШВИДКІСТЬ "+maxSpeed+" KM/H · БАЛАНС "+campaignCoins+" CREDITS";document.getElementById("buyUpgrade").textContent="UPGRADE · "+(500+upgradeLevel*350)+" CREDITS";}
+refreshWallet();document.getElementById("openUpgrades").addEventListener("click",()=>{refreshWallet();document.getElementById("upgradePanel").classList.add("open");});document.getElementById("closeUpgrades").addEventListener("click",()=>document.getElementById("upgradePanel").classList.remove("open"));document.getElementById("buyUpgrade").addEventListener("click",()=>{const cost=500+upgradeLevel*350;if(campaignCoins<cost){document.getElementById("upgradeInfo").textContent="НЕ ВИСТАЧАЄ МОНЕТ. ЗАРОБИ ЇХ У КАМПАНІЇ.";return;}campaignCoins-=cost;upgradeLevel++;localStorage.setItem("elvarox_coins",String(campaignCoins));localStorage.setItem("elvarox_upgrade",String(upgradeLevel));maxSpeed=220+upgradeLevel*12;acceleration=34+upgradeLevel*3;braking=68+upgradeLevel*2;refreshWallet();});
 const pauseTitle=document.getElementById("pauseTitle");
 const pauseDescription=document.getElementById("pauseDescription");
 function setPaused(value){
@@ -1531,7 +1539,10 @@ function animate(now){
    raceDistance+=speedMS*dt;
    raceElapsed=(performance.now()-raceStartAt)/1000;
    rivals.forEach(r=>{
-    const rivalSpeed=Math.max(24,Math.min(72,speed+(r.speed-48)))/3.6;
+    if(!r.mesh.visible)return;
+    const gap=raceDistance-r.distance;
+    const targetKmh=Math.max(78,Math.min(224,speed+(gap>95?34:gap>35?18:gap< -35?-10:5)+(r.speed-60)));
+    const rivalSpeed=targetKmh/3.6;
     r.distance+=rivalSpeed*dt;
     r.mesh.position.x=r.lane+Math.sin(now*.00042+r.phase)*.08;
     r.mesh.position.z=2.5-(r.distance-raceDistance)*.72;
