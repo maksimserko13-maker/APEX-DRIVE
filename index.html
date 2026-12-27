@@ -816,44 +816,37 @@ function startEngineAudio(){
  engineMaster.gain.linearRampToValueAtTime(.045,now+1.1);
 }
 
-// MENU MUSIC — soft cinematic night-drive synth ambience
-let menuMusicStarted=false,menuMusicGain=null,menuMusicNodes=[];
+// MENU MUSIC — real CC0 cinematic track
+// "Inversions - Part 1" by TRG Banks, CC0 1.0 (commercial use permitted).
+const menuTrack=document.createElement("audio");
+menuTrack.src="https://uncommonear.com/a/fm-3e55c48f72";
+menuTrack.loop=true;
+menuTrack.preload="auto";
+menuTrack.volume=.28;
+menuTrack.playsInline=true;
+menuTrack.setAttribute("playsinline","");
+menuTrack.setAttribute("webkit-playsinline","");
+document.body.appendChild(menuTrack);
+let menuMusicStarted=false;
 function startMenuMusic(){
- const AudioContextClass=window.AudioContext||window.webkitAudioContext;
- if(!AudioContextClass)return;
- if(!audioContext){
-  audioContext=new AudioContextClass();
- }
- if(menuMusicStarted){
-  audioContext.resume();
-  if(menuMusicGain)menuMusicGain.gain.setTargetAtTime(.035,audioContext.currentTime,.7);
+ if(started)return;
+ if(!menuTrack.paused){
+  menuMusicStarted=true;
   return;
  }
- menuMusicGain=audioContext.createGain();
- menuMusicGain.gain.value=0;
- menuMusicGain.connect(audioContext.destination);
- const notes=[110,164.81,220,329.63];
- notes.forEach((frequency,index)=>{
-  const osc=audioContext.createOscillator();
-  const voiceGain=audioContext.createGain();
-  osc.type=index===1?"triangle":"sine";
-  osc.frequency.value=frequency;
-  voiceGain.gain.value=index===0?.34:.13;
-  osc.connect(voiceGain);
-  voiceGain.connect(menuMusicGain);
-  osc.start();
-  menuMusicNodes.push(osc);
- });
- audioContext.resume();
- menuMusicGain.gain.setTargetAtTime(.035,audioContext.currentTime,1.8);
- menuMusicStarted=true;
-}
-function stopMenuMusic(){
- if(menuMusicGain&&audioContext){
-  menuMusicGain.gain.setTargetAtTime(0,audioContext.currentTime,.22);
+ const playAttempt=menuTrack.play();
+ if(playAttempt&&typeof playAttempt.then==="function"){
+  playAttempt.then(()=>{menuMusicStarted=true;}).catch(error=>{
+   console.warn("ELVAROX: menu music awaits another user interaction.",error);
+  });
+ }else{
+  menuMusicStarted=true;
  }
 }
-
+function stopMenuMusic(){
+ menuTrack.pause();
+ menuMusicStarted=false;
+}
 function updateEngineAudio(){
  if(!engineStarted||!audioContext)return;
  const now=audioContext.currentTime;
@@ -870,7 +863,7 @@ function updateEngineAudio(){
 // Browsers require a user gesture before audio can start on mobile.
 document.addEventListener("pointerdown",()=>{
  if(!started)startMenuMusic();
-},{once:true,capture:true});
+},{capture:true});
 
 // BUTTONS
 function hold(id,callback){
