@@ -4,6 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#08090c">
 <title>ELVAROX — Racing Experience</title>
 
 <style>
@@ -25,7 +26,7 @@ canvas{display:block}
  letter-spacing:4px;color:#aeb3bd;font-weight:500;
 }
 .speed{
- position:absolute;right:22px;bottom:115px;
+ position:absolute;right:22px;bottom:125px;
  text-align:right;text-shadow:0 2px 12px #000;
 }
 .speed strong{font-size:48px;font-weight:800;letter-spacing:2px}
@@ -35,17 +36,26 @@ canvas{display:block}
 #controls{
  position:absolute;bottom:25px;left:0;right:0;
  display:flex;justify-content:space-between;
- padding:0 25px;pointer-events:auto;
+ align-items:center;padding:0 18px;gap:10px;
+ pointer-events:auto;
 }
 .control{
- width:75px;height:75px;border:1px solid #b9bec780;
- border-radius:50%;background:#101318cc;color:white;
- font-size:30px;touch-action:none;backdrop-filter:blur(8px);
+ width:68px;height:68px;flex-shrink:0;
+ border:1px solid #b9bec780;border-radius:50%;
+ background:#101318dd;color:white;font-size:27px;
+ touch-action:none;backdrop-filter:blur(8px);
+ user-select:none;-webkit-user-select:none;
 }
 #gas{
  border:1px solid #e32636;background:#8d101dcc;
  box-shadow:0 0 20px #e3263630;
 }
+#brake{
+ border:1px solid #e3a34b;background:#382719dd;
+ color:#ffd39b;font-size:12px;font-weight:bold;
+ letter-spacing:1px;
+}
+.control:active{transform:scale(.94)}
 #message{
  position:absolute;inset:0;display:flex;flex-direction:column;
  align-items:center;justify-content:center;text-align:center;
@@ -76,7 +86,6 @@ canvas{display:block}
  letter-spacing:3px;box-shadow:0 0 28px #e3263640;
 }
 #message button:active{transform:scale(.97)}
-
 #modelStatus{
  position:absolute;top:76px;right:18px;
  padding:8px 11px;background:#080a0dcc;
@@ -88,14 +97,18 @@ canvas{display:block}
 #modelStatus.ok{color:#8ee6ae;border-color:#8ee6ae70}
 #modelStatus.error{color:#ff8585;border-color:#ff858570}
 
+@media(max-width:370px){
+ .control{width:58px;height:58px}
+ #controls{padding:0 10px;gap:6px}
+}
 @media(max-height:500px){
  #message .brand{font-size:38px}
  #message .line{margin:8px auto}
  #message p{margin-bottom:15px}
  #message .studio{bottom:12px}
  #controls{bottom:12px}
- .control{width:60px;height:60px}
- .speed{bottom:85px}
+ .control{width:58px;height:58px}
+ .speed{bottom:90px}
 }
 </style>
 
@@ -123,6 +136,7 @@ canvas{display:block}
 
  <div id="controls">
   <button class="control" id="left">←</button>
+  <button class="control" id="brake">BRAKE</button>
   <button class="control" id="gas">↑</button>
   <button class="control" id="right">→</button>
  </div>
@@ -150,6 +164,7 @@ function setModelStatus(message,type=""){
  statusElement.className=type;
 }
 
+// SCENE
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x8999a8);
 scene.fog=new THREE.Fog(0x8999a8,65,240);
@@ -209,7 +224,6 @@ const chromeMat=new THREE.MeshStandardMaterial({
  color:0x9ca6b1,metalness:.95,roughness:.2
 });
 
-// BASIC OBJECT
 function box(w,h,d,material,x,y,z,parent=scene){
  const mesh=new THREE.Mesh(
   new THREE.BoxGeometry(w,h,d),material
@@ -228,8 +242,7 @@ box(.18,.04,400,whiteMat,6.9,.005,-170);
 
 const laneLines=[];
 for(let z=-350;z<30;z+=13){
- const line=box(.16,.035,5,whiteMat,0,.015,z);
- laneLines.push(line);
+ laneLines.push(box(.16,.035,5,whiteMat,0,.015,z));
 }
 
 // LANDSCAPE
@@ -270,11 +283,11 @@ for(let i=0;i<65;i++){
  }
 }
 
-// VEHICLE ROOT
+// VEHICLE
 const vehicle=new THREE.Group();
 scene.add(vehicle);
 
-// PROCEDURAL BACKUP CAR
+// BACKUP CAR
 const car=new THREE.Group();
 vehicle.add(car);
 
@@ -329,16 +342,9 @@ function makeBody(){
 }
 makeBody();
 
-// BUMPERS
 box(1.85,.22,.28,blackMat,0,.59,-1.96,car);
 box(1.95,.25,.28,blackMat,0,.57,1.94,car);
-
-// HOOD
 box(1.35,.035,1.05,paintMat,0,1.04,-1.22,car);
-
-// CABIN
-const cabin=new THREE.Group();
-car.add(cabin);
 
 const cabinShape=[
  {z:-.95,w:.78,y:1.12,h:.10},
@@ -382,18 +388,15 @@ cabinGeo.computeVertexNormals();
 
 const cabinMesh=new THREE.Mesh(cabinGeo,glassMat);
 cabinMesh.castShadow=true;
-cabin.add(cabinMesh);
+car.add(cabinMesh);
 
-// ROOF
 box(1.35,.09,1.0,blackMat,0,1.83,-.02,car);
 
-// REAR WINDOW
 const rearWindow=box(
  1.38,.035,.65,glassMat,0,1.45,.82,car
 );
 rearWindow.rotation.x=-.3;
 
-// MIRRORS
 for(const side of [-1,1]){
  const mirror=box(
   .24,.13,.22,paintMat,side*1.04,1.35,-.65,car
@@ -401,7 +404,7 @@ for(const side of [-1,1]){
  mirror.rotation.z=side*.15;
 }
 
-// WHEELS
+// BACKUP WHEELS
 const wheels=[];
 const frontWheels=[];
 
@@ -428,37 +431,14 @@ for(const x of [-1.12,1.12]){
   rim.rotation.z=Math.PI/2;
   wheelGroup.add(rim);
 
-  const center=new THREE.Mesh(
-   new THREE.CylinderGeometry(.09,.09,.36,20),
-   blackMat
-  );
-  center.rotation.z=Math.PI/2;
-  wheelGroup.add(center);
-
-  for(let k=0;k<5;k++){
-   const spoke=box(.035,.36,.055,chromeMat,0,0,0,wheelGroup);
-   spoke.position.set(
-    0,
-    Math.sin(k*Math.PI*2/5)*.16,
-    Math.cos(k*Math.PI*2/5)*.16
-   );
-   spoke.rotation.x=k*Math.PI*2/5;
-  }
-
   wheels.push(wheelGroup);
   if(z<0)frontWheels.push(wheelGroup);
  }
 }
 
-// REAR LIGHTS
 box(1.65,.10,.045,redLightMat,0,1.03,2.015,car);
-box(.48,.12,.06,redLightMat,-.72,1.04,2.03,car);
-box(.48,.12,.06,redLightMat,.72,1.04,2.03,car);
-
-// REAR GRILLE
 box(1.15,.22,.045,blackMat,0,.78,2.03,car);
 
-// EXHAUST
 for(const x of [-.67,.67]){
  const exhaust=new THREE.Mesh(
   new THREE.CylinderGeometry(.105,.105,.18,20),
@@ -469,13 +449,11 @@ for(const x of [-.67,.67]){
  car.add(exhaust);
 }
 
-// SPOILER
 box(1.55,.09,.27,blackMat,0,1.25,1.68,car);
 for(const x of [-.58,.58]){
  box(.07,.22,.08,chromeMat,x,1.14,1.68,car);
 }
 
-// FRONT LIGHTS
 for(const x of [-.7,.7]){
  const light=box(.42,.09,.055,whiteMat,x,.91,-2.015,car);
  light.material=new THREE.MeshStandardMaterial({
@@ -485,10 +463,9 @@ for(const x of [-.7,.7]){
  });
 }
 
-// VEHICLE POSITION
 vehicle.position.set(0,0,2.5);
 
-// LOAD REAL PORSCHE MODEL WITH DRACO
+// PORSCHE MODEL — KEEP WORKING LOADER
 const modelURL="/public/models/porsche_911_turbo_s_optimized.glb";
 
 const dracoLoader=new DRACOLoader();
@@ -570,7 +547,7 @@ loader.load(
  }
 );
 
-// SHADOW
+// CAR SHADOW
 const shadow=new THREE.Mesh(
  new THREE.CircleGeometry(1.65,32),
  new THREE.MeshBasicMaterial({
@@ -584,13 +561,15 @@ shadow.scale.set(1,1.65,1);
 shadow.position.set(0,.015,2.5);
 scene.add(shadow);
 
-// CONTROLS
+// INPUT
 let speed=0;
 let steer=0;
 let steerInput=0;
 let lateralVelocity=0;
+
 let started=false;
 let gas=false;
+let brake=false;
 let left=false;
 let right=false;
 
@@ -604,11 +583,14 @@ function hold(id,callback){
  });
 
  ["pointerup","pointercancel","lostpointercapture"].forEach(ev=>{
-  el.addEventListener(ev,()=>callback(false));
+  el.addEventListener(ev,()=>{
+   callback(false);
+  });
  });
 }
 
 hold("gas",v=>gas=v);
+hold("brake",v=>brake=v);
 hold("left",v=>left=v);
 hold("right",v=>right=v);
 
@@ -617,19 +599,20 @@ document.getElementById("start").onclick=()=>{
  document.getElementById("message").style.display="none";
 };
 
-// REALISTIC DRIVING SETTINGS
+// DRIVING PHYSICS
 const maxSpeed=220;
 const acceleration=34;
-const braking=58;
-const naturalDrag=10;
+const braking=72;
+const naturalDrag=7;
 const steeringResponse=3.8;
-const steeringReturn=2.8;
+const steeringReturn=3.2;
 const maxSteering=.48;
 const grip=3.2;
 const bodyRollAmount=.075;
 
 let lastTime=performance.now();
 let distanceTravelled=0;
+let cameraFov=62;
 
 function animate(now){
  requestAnimationFrame(animate);
@@ -638,8 +621,11 @@ function animate(now){
  lastTime=now;
 
  if(started){
+
   // ACCELERATION AND BRAKING
-  if(gas){
+  if(brake){
+   speed-=braking*dt;
+  }else if(gas){
    speed+=acceleration*dt;
   }else{
    speed-=naturalDrag*dt;
@@ -659,9 +645,9 @@ function animate(now){
   steerInput+=(targetSteer-steerInput)*
    Math.min(1,steeringSpeed*dt);
 
-  // STEERING REDUCES AT HIGH SPEED
-  const speedFactor=.35+.65*(1-speed/maxSpeed);
-  const steeringLimit=maxSteering*(1-speedFactor*.35);
+  // STEERING RESPONSE CHANGES WITH SPEED
+  const speedRatio=speed/maxSpeed;
+  const steeringLimit=maxSteering*(1-speedRatio*.38);
   const targetAngle=steerInput*steeringLimit;
 
   steer+=(targetAngle-steer)*
@@ -670,9 +656,10 @@ function animate(now){
     (targetSteer===0?steeringReturn:steeringResponse)*dt
    );
 
-  // REALISTIC LATERAL MOVEMENT
+  // LATERAL MOVEMENT
   const speedMS=speed/3.6;
   const turnStrength=steer*speedMS*.72;
+
   lateralVelocity+=turnStrength*dt;
   lateralVelocity*=Math.exp(-grip*dt);
 
@@ -689,8 +676,8 @@ function animate(now){
    lateralVelocity=Math.max(0,lateralVelocity)*.35;
   }
 
-  // BODY ROTATION AND SUSPENSION FEEL
-  const targetYaw=-steer*1.05;
+  // VEHICLE BODY ROTATION
+  const targetYaw=-steer*(.35+speedRatio*.7);
   vehicle.rotation.y+=(targetYaw-vehicle.rotation.y)*
    Math.min(1,3.5*dt);
 
@@ -698,16 +685,16 @@ function animate(now){
   vehicle.rotation.z+=(targetRoll-vehicle.rotation.z)*
    Math.min(1,4.5*dt);
 
-  const suspension=Math.sin(now*.012)*.008*(speed/100);
+  // SUSPENSION FEEL
+  const suspension=Math.sin(now*.012)*.008*speedRatio;
   vehicle.position.y+=(suspension-vehicle.position.y)*
    Math.min(1,3*dt);
 
-  // FRONT WHEEL STEERING - BACKUP CAR
+  // BACKUP CAR WHEELS
   frontWheels.forEach(w=>{
    w.rotation.y=steer*.8;
   });
 
-  // WHEEL ROTATION - BACKUP CAR
   wheels.forEach(w=>{
    w.rotation.x+=speedMS*.12*dt;
   });
@@ -721,22 +708,39 @@ function animate(now){
    if(line.position.z>12)line.position.z-=390;
   });
 
+  // SPEED DISPLAY
   document.getElementById("speed").textContent=
    String(Math.round(speed)).padStart(3,"0");
  }
 
- // CAMERA FOLLOW
- const cameraTargetX=vehicle.position.x*.48;
- camera.position.x+=(cameraTargetX-camera.position.x)*
+ // DYNAMIC CAMERA
+ const speedRatio=speed/maxSpeed;
+
+ const targetCameraX=vehicle.position.x*.48;
+ const targetCameraY=4.3+speedRatio*.65;
+ const targetCameraZ=10.5+speedRatio*1.2;
+
+ camera.position.x+=(targetCameraX-camera.position.x)*
   Math.min(1,2.2*dt);
 
- camera.position.y+=(4.3-camera.position.y)*
+ camera.position.y+=(targetCameraY-camera.position.y)*
   Math.min(1,2*dt);
 
- camera.position.z+=(10.5-camera.position.z)*
+ camera.position.z+=(targetCameraZ-camera.position.z)*
   Math.min(1,2*dt);
 
- camera.lookAt(vehicle.position.x,.95,-2.3);
+ // CAMERA FOV INCREASES WITH SPEED
+ const targetFov=62+speedRatio*7;
+ cameraFov+=(targetFov-cameraFov)*Math.min(1,2*dt);
+
+ camera.fov=cameraFov;
+ camera.updateProjectionMatrix();
+
+ camera.lookAt(
+  vehicle.position.x,
+  .95,
+  -2.3-speedRatio*.8
+ );
 
  shadow.position.x=vehicle.position.x;
 
@@ -753,6 +757,5 @@ addEventListener("resize",()=>{
  renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
 });
 </script>
-
 </body>
 </html>
