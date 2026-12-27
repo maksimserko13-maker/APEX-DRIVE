@@ -93,6 +93,7 @@ canvas{position:fixed;inset:0;display:block;width:100%;height:100%;z-index:0!imp
 import * as THREE from "three";
 import {GLTFLoader} from "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/loaders/GLTFLoader.js";
 import {DRACOLoader} from "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/loaders/DRACOLoader.js";
+import {RoomEnvironment} from "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/environments/RoomEnvironment.js";
 
 // SCENE
 const scene=new THREE.Scene();
@@ -104,11 +105,18 @@ camera.position.set(0,4.3,10.5);
 
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});
 renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
-renderer.shadowMap.enabled=false;
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.5;
+renderer.toneMappingExposure=1.12;
+renderer.useLegacyLights=false;
+const pmremGenerator=new THREE.PMREMGenerator(renderer);
+const studioEnvironment=new RoomEnvironment(renderer);
+scene.environment=pmremGenerator.fromScene(studioEnvironment,0.04).texture;
+studioEnvironment.dispose();
+pmremGenerator.dispose();
 renderer.domElement.style.position="fixed";
 renderer.domElement.style.inset="0";
 renderer.domElement.style.width="100%";
@@ -120,8 +128,17 @@ document.body.appendChild(renderer.domElement);
 // LIGHTING
 scene.add(new THREE.HemisphereLight(0xe8f2ff,0x596575,3.2));
 scene.add(new THREE.AmbientLight(0xffffff,1.15));
-const sun=new THREE.DirectionalLight(0xffe8d0,3.5);
+const sun=new THREE.DirectionalLight(0xfff1df,3.0);
 sun.position.set(-25,35,20);
+sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);
+sun.shadow.camera.near=1;
+sun.shadow.camera.far=90;
+sun.shadow.camera.left=-18;
+sun.shadow.camera.right=18;
+sun.shadow.camera.top=18;
+sun.shadow.camera.bottom=-18;
+sun.shadow.bias=-0.00015;
 scene.add(sun);
 const frontFill=new THREE.DirectionalLight(0xffffff,2.4);
 frontFill.position.set(5,12,25);
@@ -134,7 +151,7 @@ rearFill.position.set(-4,5,-5);
 scene.add(rearFill);
 
 // MATERIALS
-const roadMat=new THREE.MeshStandardMaterial({color:0x252a31,roughness:.95});
+const roadMat=new THREE.MeshStandardMaterial({color:0x252a31,roughness:.88});
 const whiteMat=new THREE.MeshStandardMaterial({color:0xe8e8e8,roughness:.8});
 const blackMat=new THREE.MeshStandardMaterial({color:0x090b0e,roughness:.4});
 const glassMat=new THREE.MeshStandardMaterial({color:0x142b3c,metalness:.5,roughness:.2});
@@ -150,7 +167,8 @@ function box(w,h,d,material,x,y,z,parent=scene){
 }
 
 // ROAD
-box(14,.2,400,roadMat,0,-.12,-170);
+const roadSurface=box(14,.2,400,roadMat,0,-.12,-170);
+roadSurface.receiveShadow=true;
 box(.18,.04,400,whiteMat,-6.9,.005,-170);
 box(.18,.04,400,whiteMat,6.9,.005,-170);
 const laneLines=[];
@@ -158,7 +176,8 @@ for(let z=-350;z<30;z+=16)laneLines.push(box(.16,.035,5,whiteMat,0,.015,z));
 
 // LANDSCAPE
 const grassMat=new THREE.MeshStandardMaterial({color:0x354b3c,roughness:1});
-box(500,.2,500,grassMat,0,-.3,-170);
+const groundSurface=box(500,.2,500,grassMat,0,-.3,-170);
+groundSurface.receiveShadow=true;
 
 // CITY
 const buildingMats=[
@@ -375,9 +394,11 @@ loader.load(modelURL,function(gltf){
 
  model.traverse(object=>{
   if(object.isMesh){
-   object.castShadow=false;
-   object.receiveShadow=false;
+   object.castShadow=true;
+   object.receiveShadow=true;
    object.frustumCulled=false;
+   const mats=Array.isArray(object.material)?object.material:[object.material];
+   mats.forEach(material=>{if(material&&"envMapIntensity" in material){material.envMapIntensity=1.35;material.needsUpdate=true;}});
    const mats=Array.isArray(object.material)?object.material:[object.material];
    mats.forEach(material=>{
     if(material&&material.name==="Material.007"){
@@ -571,7 +592,7 @@ function resizeGame(){
  camera.aspect=width/height;
  camera.updateProjectionMatrix();
  renderer.setSize(width,height,false);
- renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
  renderer.domElement.style.width="100%";
  renderer.domElement.style.height="100%";
 }
