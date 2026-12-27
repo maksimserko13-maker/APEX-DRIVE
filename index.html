@@ -367,7 +367,7 @@ menuStage.add(menuRedLight);
 const menuTopLight=new THREE.SpotLight(0xe5f4ff,65,35,Math.PI/4,.55,1.2);
 menuTopLight.position.set(0,12,5);
 menuTopLight.target=vehicle;
-menuStage.add(menuTopLight,menuTopLight.target);
+menuStage.add(menuTopLight);
 worldGroup.visible=false;
 
 const loader=new GLTFLoader();
