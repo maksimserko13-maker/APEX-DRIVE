@@ -342,8 +342,7 @@ vehicle.position.set(0,0,2.5);
 // REAL PORSCHE MODEL
 const modelURL="/models/porsche_911_turbo_s_optimized.glb";
 const dracoLoader=new DRACOLoader();
-dracoLoader.setDecoderPath("https://www.gstatic.com/draco/versioned/decoders/1.5.7/");
-dracoLoader.setDecoderConfig({type:"js"});
+dracoLoader.setDecoderPath("https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/libs/draco/");
 dracoLoader.preload();
 
 const loader=new GLTFLoader();
