@@ -8,36 +8,104 @@
 
 <style>
 *{box-sizing:border-box}
-body{margin:0;overflow:hidden;background:#08090c;font-family:Arial,sans-serif;color:white;touch-action:none}
+body{
+ margin:0;overflow:hidden;background:#08090c;
+ font-family:Arial,sans-serif;color:white;touch-action:none;
+}
 canvas{display:block}
 #hud{position:absolute;inset:0;pointer-events:none}
-.logo{position:absolute;top:24px;left:22px;font-size:25px;font-weight:900;letter-spacing:5px;color:#e7e9ed;text-shadow:0 2px 18px #000}
+.logo{
+ position:absolute;top:24px;left:22px;font-size:25px;
+ font-weight:900;letter-spacing:5px;color:#e7e9ed;
+ text-shadow:0 2px 18px #000;
+}
 .logo span{color:#e32636}
-.logo-sub{display:block;margin-top:5px;font-size:8px;letter-spacing:4px;color:#aeb3bd;font-weight:500}
-.speed{position:absolute;right:22px;bottom:115px;text-align:right;text-shadow:0 2px 12px #000}
+.logo-sub{
+ display:block;margin-top:5px;font-size:8px;
+ letter-spacing:4px;color:#aeb3bd;font-weight:500;
+}
+.speed{
+ position:absolute;right:22px;bottom:115px;
+ text-align:right;text-shadow:0 2px 12px #000;
+}
 .speed strong{font-size:48px;font-weight:800;letter-spacing:2px}
-.speed small{display:block;color:#ddd;letter-spacing:4px;font-size:10px}
-#controls{position:absolute;bottom:25px;left:0;right:0;display:flex;justify-content:space-between;padding:0 25px;pointer-events:auto}
-.control{width:75px;height:75px;border:1px solid #b9bec780;border-radius:50%;background:#101318cc;color:white;font-size:30px;touch-action:none;backdrop-filter:blur(8px)}
-#gas{border:1px solid #e32636;background:#8d101dcc;box-shadow:0 0 20px #e3263630}
-#message{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;width:100%;padding:20px;background:radial-gradient(ellipse at center,transparent 0%,#05060855 55%,#050608b8 100%);text-shadow:0 3px 25px #000}
-#message .brand{font-size:clamp(38px,10vw,62px);font-weight:900;letter-spacing:clamp(5px,1.5vw,11px);color:#e7e9ed;margin:0}
+.speed small{
+ display:block;color:#ddd;letter-spacing:4px;font-size:10px;
+}
+#controls{
+ position:absolute;bottom:25px;left:0;right:0;
+ display:flex;justify-content:space-between;
+ padding:0 25px;pointer-events:auto;
+}
+.control{
+ width:75px;height:75px;border:1px solid #b9bec780;
+ border-radius:50%;background:#101318cc;color:white;
+ font-size:30px;touch-action:none;backdrop-filter:blur(8px);
+}
+#gas{
+ border:1px solid #e32636;background:#8d101dcc;
+ box-shadow:0 0 20px #e3263630;
+}
+#message{
+ position:absolute;inset:0;display:flex;flex-direction:column;
+ align-items:center;justify-content:center;text-align:center;
+ pointer-events:none;width:100%;padding:20px;
+ background:radial-gradient(ellipse at center,transparent 0%,#05060855 55%,#050608b8 100%);
+ text-shadow:0 3px 25px #000;
+}
+#message .brand{
+ font-size:clamp(38px,10vw,62px);font-weight:900;
+ letter-spacing:clamp(5px,1.5vw,11px);color:#e7e9ed;margin:0;
+}
 #message .brand span{color:#e32636}
-#message .line{width:75px;height:2px;background:#e32636;margin:17px auto;box-shadow:0 0 15px #e32636}
-#message p{color:#c2c5cb;letter-spacing:5px;font-size:10px;margin:0 0 34px}
-#message .studio{position:absolute;bottom:32px;color:#777d87;font-size:9px;letter-spacing:3px}
-#message button{pointer-events:auto;background:linear-gradient(135deg,#ed303b,#a90e1b);color:white;border:1px solid #ff6470;padding:17px 42px;border-radius:2px;font-weight:bold;font-size:13px;letter-spacing:3px;box-shadow:0 0 28px #e3263640}
+#message .line{
+ width:75px;height:2px;background:#e32636;
+ margin:17px auto;box-shadow:0 0 15px #e32636;
+}
+#message p{
+ color:#c2c5cb;letter-spacing:5px;font-size:10px;margin:0 0 34px;
+}
+#message .studio{
+ position:absolute;bottom:32px;color:#777d87;
+ font-size:9px;letter-spacing:3px;
+}
+#message button{
+ pointer-events:auto;background:linear-gradient(135deg,#ed303b,#a90e1b);
+ color:white;border:1px solid #ff6470;padding:17px 42px;
+ border-radius:2px;font-weight:bold;font-size:13px;
+ letter-spacing:3px;box-shadow:0 0 28px #e3263640;
+}
 #message button:active{transform:scale(.97)}
+
+#modelStatus{
+ position:absolute;top:76px;right:18px;
+ padding:8px 11px;background:#080a0dcc;
+ border:1px solid #ffffff30;border-radius:3px;
+ color:#d5d9df;font-size:9px;letter-spacing:1.5px;
+ max-width:230px;text-align:right;
+ text-shadow:0 2px 8px #000;
+}
+#modelStatus.ok{color:#8ee6ae;border-color:#8ee6ae70}
+#modelStatus.error{color:#ff8585;border-color:#ff858570}
+
 @media(max-height:500px){
-#message .brand{font-size:38px}
-#message .line{margin:8px auto}
-#message p{margin-bottom:15px}
-#message .studio{bottom:12px}
-#controls{bottom:12px}
-.control{width:60px;height:60px}
-.speed{bottom:85px}
+ #message .brand{font-size:38px}
+ #message .line{margin:8px auto}
+ #message p{margin-bottom:15px}
+ #message .studio{bottom:12px}
+ #controls{bottom:12px}
+ .control{width:60px;height:60px}
+ .speed{bottom:85px}
 }
 </style>
+
+<script type="importmap">
+{
+ "imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js"
+ }
+}
+</script>
 </head>
 
 <body>
@@ -47,16 +115,20 @@ canvas{display:block}
   ELVARO<span>X</span>
   <span class="logo-sub">RACING EXPERIENCE</span>
  </div>
+
  <div class="speed">
   <strong id="speed">000</strong>
   <small>KM/H</small>
  </div>
+
  <div id="controls">
   <button class="control" id="left">←</button>
   <button class="control" id="gas">↑</button>
   <button class="control" id="right">→</button>
  </div>
 </div>
+
+<div id="modelStatus">PORSCHE: LOADING MODEL...</div>
 
 <div id="message">
  <h1 class="brand">ELVARO<span>X</span></h1>
@@ -66,21 +138,25 @@ canvas{display:block}
  <div class="studio">AN XROS GAMES STUDIO PROJECT</div>
 </div>
 
-<!-- THREE.JS -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script type="module">
+import * as THREE from "three";
+import {GLTFLoader} from "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/loaders/GLTFLoader.js";
+import {DRACOLoader} from "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/loaders/DRACOLoader.js";
 
-<!-- GLTF LOADER -->
-<script src="https://cdn.jsdelivr.net/gh/mrdoob/three.js@r128/examples/js/loaders/GLTFLoader.js"></script>
+const statusElement=document.getElementById("modelStatus");
 
-<!-- DRACO LOADER: потрібен для стисненої геометрії Porsche -->
-<script src="https://cdn.jsdelivr.net/gh/mrdoob/three.js@r128/examples/js/loaders/DRACOLoader.js"></script>
+function setModelStatus(message,type=""){
+ statusElement.textContent=message;
+ statusElement.className=type;
+}
 
-<script>
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x8999a8);
 scene.fog=new THREE.Fog(0x8999a8,65,240);
 
-const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,500);
+const camera=new THREE.PerspectiveCamera(
+ 62,innerWidth/innerHeight,.1,500
+);
 camera.position.set(0,4.3,10.5);
 
 const renderer=new THREE.WebGLRenderer({antialias:true});
@@ -88,7 +164,9 @@ renderer.setSize(innerWidth,innerHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-renderer.outputEncoding=THREE.sRGBEncoding;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.05;
 document.body.appendChild(renderer.domElement);
 
 // LIGHTING
@@ -109,17 +187,33 @@ fill.position.set(12,8,5);
 scene.add(fill);
 
 // MATERIALS
-const roadMat=new THREE.MeshStandardMaterial({color:0x252a31,roughness:.9});
-const whiteMat=new THREE.MeshStandardMaterial({color:0xe8e8e8,roughness:.8});
-const blackMat=new THREE.MeshStandardMaterial({color:0x090b0e,roughness:.35});
-const glassMat=new THREE.MeshStandardMaterial({color:0x142b3c,metalness:.65,roughness:.12});
-const paintMat=new THREE.MeshStandardMaterial({color:0x080a0d,metalness:.88,roughness:.19});
-const redLightMat=new THREE.MeshStandardMaterial({color:0xff101c,emissive:0xc90012,emissiveIntensity:1.8});
-const chromeMat=new THREE.MeshStandardMaterial({color:0x9ca6b1,metalness:.95,roughness:.2});
+const roadMat=new THREE.MeshStandardMaterial({
+ color:0x252a31,roughness:.9
+});
+const whiteMat=new THREE.MeshStandardMaterial({
+ color:0xe8e8e8,roughness:.8
+});
+const blackMat=new THREE.MeshStandardMaterial({
+ color:0x090b0e,roughness:.35
+});
+const glassMat=new THREE.MeshStandardMaterial({
+ color:0x142b3c,metalness:.65,roughness:.12
+});
+const paintMat=new THREE.MeshStandardMaterial({
+ color:0x080a0d,metalness:.88,roughness:.19
+});
+const redLightMat=new THREE.MeshStandardMaterial({
+ color:0xff101c,emissive:0xc90012,emissiveIntensity:1.8
+});
+const chromeMat=new THREE.MeshStandardMaterial({
+ color:0x9ca6b1,metalness:.95,roughness:.2
+});
 
 // BASIC OBJECT
 function box(w,h,d,material,x,y,z,parent=scene){
- const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);
+ const mesh=new THREE.Mesh(
+  new THREE.BoxGeometry(w,h,d),material
+ );
  mesh.position.set(x,y,z);
  mesh.castShadow=true;
  mesh.receiveShadow=true;
@@ -139,7 +233,9 @@ for(let z=-350;z<30;z+=13){
 }
 
 // LANDSCAPE
-const grassMat=new THREE.MeshStandardMaterial({color:0x354b3c,roughness:1});
+const grassMat=new THREE.MeshStandardMaterial({
+ color:0x354b3c,roughness:1
+});
 box(500,.2,500,grassMat,0,-.3,-170);
 
 // CITY
@@ -160,8 +256,10 @@ for(let i=0;i<65;i++){
  box(w,h,d,buildingMats[i%3],x,h/2-.2,z);
 
  const windowMat=new THREE.MeshStandardMaterial({
-  color:0x9bb7ca,emissive:0x283e50,
-  emissiveIntensity:.35,roughness:.3
+  color:0x9bb7ca,
+  emissive:0x283e50,
+  emissiveIntensity:.35,
+  roughness:.3
  });
 
  for(let floor=0;floor<Math.floor(h/3);floor++){
@@ -198,7 +296,11 @@ function makeBody(){
  sections.forEach(s=>{
   for(let j=0;j<sides;j++){
    const a=j/sides*Math.PI*2;
-   vertices.push(Math.cos(a)*s.w,s.y+Math.sin(a)*s.h,s.z);
+   vertices.push(
+    Math.cos(a)*s.w,
+    s.y+Math.sin(a)*s.h,
+    s.z
+   );
   }
  });
 
@@ -213,7 +315,10 @@ function makeBody(){
  }
 
  const geo=new THREE.BufferGeometry();
- geo.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));
+ geo.setAttribute(
+  "position",
+  new THREE.Float32BufferAttribute(vertices,3)
+ );
  geo.setIndex(indices);
  geo.computeVertexNormals();
 
@@ -222,7 +327,6 @@ function makeBody(){
  mesh.receiveShadow=true;
  car.add(mesh);
 }
-
 makeBody();
 
 // BUMPERS
@@ -250,7 +354,11 @@ const n=12;
 cabinShape.forEach(s=>{
  for(let j=0;j<n;j++){
   const a=j/n*Math.PI*2;
-  cabinVertices.push(Math.cos(a)*s.w,s.y+Math.sin(a)*s.h,s.z);
+  cabinVertices.push(
+   Math.cos(a)*s.w,
+   s.y+Math.sin(a)*s.h,
+   s.z
+  );
  }
 });
 
@@ -265,7 +373,10 @@ for(let i=0;i<cabinShape.length-1;i++){
 }
 
 const cabinGeo=new THREE.BufferGeometry();
-cabinGeo.setAttribute('position',new THREE.Float32BufferAttribute(cabinVertices,3));
+cabinGeo.setAttribute(
+ "position",
+ new THREE.Float32BufferAttribute(cabinVertices,3)
+);
 cabinGeo.setIndex(cabinIndices);
 cabinGeo.computeVertexNormals();
 
@@ -277,12 +388,16 @@ cabin.add(cabinMesh);
 box(1.35,.09,1.0,blackMat,0,1.83,-.02,car);
 
 // REAR WINDOW
-const rearWindow=box(1.38,.035,.65,glassMat,0,1.45,.82,car);
+const rearWindow=box(
+ 1.38,.035,.65,glassMat,0,1.45,.82,car
+);
 rearWindow.rotation.x=-.3;
 
 // MIRRORS
 for(const side of [-1,1]){
- const mirror=box(.24,.13,.22,paintMat,side*1.04,1.35,-.65,car);
+ const mirror=box(
+  .24,.13,.22,paintMat,side*1.04,1.35,-.65,car
+ );
  mirror.rotation.z=side*.15;
 }
 
@@ -298,27 +413,35 @@ for(const x of [-1.12,1.12]){
 
   const tire=new THREE.Mesh(
    new THREE.CylinderGeometry(.43,.43,.32,32),
-   new THREE.MeshStandardMaterial({color:0x08090a,roughness:.96})
+   new THREE.MeshStandardMaterial({
+    color:0x08090a,roughness:.96
+   })
   );
   tire.rotation.z=Math.PI/2;
   tire.castShadow=true;
   wheelGroup.add(tire);
 
   const rim=new THREE.Mesh(
-   new THREE.CylinderGeometry(.29,.29,.34,32),chromeMat
+   new THREE.CylinderGeometry(.29,.29,.34,32),
+   chromeMat
   );
   rim.rotation.z=Math.PI/2;
   wheelGroup.add(rim);
 
   const center=new THREE.Mesh(
-   new THREE.CylinderGeometry(.09,.09,.36,20),blackMat
+   new THREE.CylinderGeometry(.09,.09,.36,20),
+   blackMat
   );
   center.rotation.z=Math.PI/2;
   wheelGroup.add(center);
 
   for(let k=0;k<5;k++){
    const spoke=box(.035,.36,.055,chromeMat,0,0,0,wheelGroup);
-   spoke.position.set(0,Math.sin(k*Math.PI*2/5)*.16,Math.cos(k*Math.PI*2/5)*.16);
+   spoke.position.set(
+    0,
+    Math.sin(k*Math.PI*2/5)*.16,
+    Math.cos(k*Math.PI*2/5)*.16
+   );
    spoke.rotation.x=k*Math.PI*2/5;
   }
 
@@ -338,7 +461,8 @@ box(1.15,.22,.045,blackMat,0,.78,2.03,car);
 // EXHAUST
 for(const x of [-.67,.67]){
  const exhaust=new THREE.Mesh(
-  new THREE.CylinderGeometry(.105,.105,.18,20),chromeMat
+  new THREE.CylinderGeometry(.105,.105,.18,20),
+  chromeMat
  );
  exhaust.rotation.x=Math.PI/2;
  exhaust.position.set(x,.55,2.08);
@@ -355,33 +479,38 @@ for(const x of [-.58,.58]){
 for(const x of [-.7,.7]){
  const light=box(.42,.09,.055,whiteMat,x,.91,-2.015,car);
  light.material=new THREE.MeshStandardMaterial({
-  color:0xffffff,emissive:0x9ebdff,emissiveIntensity:1.4
+  color:0xffffff,
+  emissive:0x9ebdff,
+  emissiveIntensity:1.4
  });
 }
 
 // VEHICLE POSITION
 vehicle.position.set(0,0,2.5);
 
-// REAL PORSCHE MODEL + DRACO
+// LOAD REAL PORSCHE MODEL WITH DRACO
 const modelURL="/public/models/porsche_911_turbo_s_optimized.glb";
 
-const loader=new THREE.GLTFLoader();
-const dracoLoader=new THREE.DRACOLoader();
-
-// Decoder files are loaded from Google's hosted Draco decoder.
+const dracoLoader=new DRACOLoader();
 dracoLoader.setDecoderPath(
- "https://www.gstatic.com/draco/versioned/decoders/1.5.6/"
+ "https://www.gstatic.com/draco/versioned/decoders/1.5.7/"
 );
 dracoLoader.setDecoderConfig({type:"js"});
+dracoLoader.preload();
 
+const loader=new GLTFLoader();
 loader.setDRACOLoader(dracoLoader);
+
+setModelStatus("PORSCHE: LOADING 3D MODEL...");
 
 loader.load(
  modelURL,
+
  function(gltf){
   const model=gltf.scene;
 
   model.rotation.y=Math.PI;
+  model.updateMatrixWorld(true);
 
   const bounds=new THREE.Box3().setFromObject(model);
   const size=bounds.getSize(new THREE.Vector3());
@@ -389,8 +518,9 @@ loader.load(
 
   const largestDimension=Math.max(size.x,size.z);
 
-  if(!largestDimension || !isFinite(largestDimension)){
+  if(!largestDimension || !Number.isFinite(largestDimension)){
    console.error("ELVAROX: invalid Porsche model dimensions");
+   setModelStatus("PORSCHE: INVALID MODEL SIZE","error");
    return;
   }
 
@@ -405,34 +535,49 @@ loader.load(
    if(object.isMesh){
     object.castShadow=true;
     object.receiveShadow=true;
+
+    if(object.material){
+     const materials=Array.isArray(object.material)
+      ?object.material
+      :[object.material];
+
+     materials.forEach(material=>{
+      material.needsUpdate=true;
+     });
+    }
    }
   });
 
   vehicle.add(model);
   car.visible=false;
 
+  setModelStatus("PORSCHE 911 TURBO S: LOADED","ok");
   console.log("ELVAROX: Porsche 911 Turbo S loaded");
  },
+
  function(xhr){
-  if(xhr.total){
-   console.log(
-    "ELVAROX: Porsche loading",
-    Math.round(xhr.loaded/xhr.total*100)+"%"
-   );
+  if(xhr.total>0){
+   const percent=Math.round(xhr.loaded/xhr.total*100);
+   setModelStatus("PORSCHE: LOADING "+percent+"%");
+  }else{
+   setModelStatus("PORSCHE: DOWNLOADING MODEL...");
   }
  },
+
  function(error){
-  console.error(
-   "ELVAROX: Porsche model could not load. Backup car remains active.",
-   error
-  );
+  console.error("ELVAROX: Porsche model loading failed:",error);
+  setModelStatus("PORSCHE: LOAD ERROR — BACKUP ACTIVE","error");
  }
 );
 
 // SHADOW
 const shadow=new THREE.Mesh(
  new THREE.CircleGeometry(1.65,32),
- new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.35})
+ new THREE.MeshBasicMaterial({
+  color:0x000000,
+  transparent:true,
+  opacity:.35
+ })
 );
 shadow.rotation.x=-Math.PI/2;
 shadow.scale.set(1,1.65,1);
@@ -452,24 +597,24 @@ let right=false;
 function hold(id,callback){
  const el=document.getElementById(id);
 
- el.addEventListener('pointerdown',e=>{
+ el.addEventListener("pointerdown",e=>{
   e.preventDefault();
   el.setPointerCapture(e.pointerId);
   callback(true);
  });
 
- ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>{
+ ["pointerup","pointercancel","lostpointercapture"].forEach(ev=>{
   el.addEventListener(ev,()=>callback(false));
  });
 }
 
-hold('gas',v=>gas=v);
-hold('left',v=>left=v);
-hold('right',v=>right=v);
+hold("gas",v=>gas=v);
+hold("left",v=>left=v);
+hold("right",v=>right=v);
 
-document.getElementById('start').onclick=()=>{
+document.getElementById("start").onclick=()=>{
  started=true;
- document.getElementById('message').style.display='none';
+ document.getElementById("message").style.display="none";
 };
 
 // REALISTIC DRIVING SETTINGS
@@ -493,6 +638,7 @@ function animate(now){
  lastTime=now;
 
  if(started){
+  // ACCELERATION AND BRAKING
   if(gas){
    speed+=acceleration*dt;
   }else{
@@ -501,54 +647,72 @@ function animate(now){
 
   speed=Math.max(0,Math.min(speed,maxSpeed));
 
+  // STEERING INPUT
   let targetSteer=0;
   if(left)targetSteer=-1;
   if(right)targetSteer=1;
 
-  const steeringSpeed=targetSteer===0?steeringReturn:steeringResponse;
+  const steeringSpeed=targetSteer===0
+   ?steeringReturn
+   :steeringResponse;
 
-  steerInput+=(targetSteer-steerInput)*Math.min(1,steeringSpeed*dt);
+  steerInput+=(targetSteer-steerInput)*
+   Math.min(1,steeringSpeed*dt);
 
+  // STEERING REDUCES AT HIGH SPEED
   const speedFactor=.35+.65*(1-speed/maxSpeed);
   const steeringLimit=maxSteering*(1-speedFactor*.35);
   const targetAngle=steerInput*steeringLimit;
 
-  steer+=(targetAngle-steer)*Math.min(1,(targetSteer===0?steeringReturn:steeringResponse)*dt);
+  steer+=(targetAngle-steer)*
+   Math.min(
+    1,
+    (targetSteer===0?steeringReturn:steeringResponse)*dt
+   );
 
+  // REALISTIC LATERAL MOVEMENT
   const speedMS=speed/3.6;
   const turnStrength=steer*speedMS*.72;
-
   lateralVelocity+=turnStrength*dt;
   lateralVelocity*=Math.exp(-grip*dt);
 
   vehicle.position.x+=lateralVelocity*dt*1.7;
 
+  // ROAD LIMITS
   if(vehicle.position.x>5){
    vehicle.position.x=5;
    lateralVelocity=Math.min(0,lateralVelocity)*.35;
   }
+
   if(vehicle.position.x< -5){
    vehicle.position.x=-5;
    lateralVelocity=Math.max(0,lateralVelocity)*.35;
   }
 
+  // BODY ROTATION AND SUSPENSION FEEL
   const targetYaw=-steer*1.05;
-  vehicle.rotation.y+=(targetYaw-vehicle.rotation.y)*Math.min(1,3.5*dt);
+  vehicle.rotation.y+=(targetYaw-vehicle.rotation.y)*
+   Math.min(1,3.5*dt);
 
   const targetRoll=-steer*bodyRollAmount;
-  vehicle.rotation.z+=(targetRoll-vehicle.rotation.z)*Math.min(1,4.5*dt);
+  vehicle.rotation.z+=(targetRoll-vehicle.rotation.z)*
+   Math.min(1,4.5*dt);
 
   const suspension=Math.sin(now*.012)*.008*(speed/100);
-  vehicle.position.y+=(suspension-vehicle.position.y)*Math.min(1,3*dt);
+  vehicle.position.y+=(suspension-vehicle.position.y)*
+   Math.min(1,3*dt);
 
+  // FRONT WHEEL STEERING - BACKUP CAR
   frontWheels.forEach(w=>{
    w.rotation.y=steer*.8;
   });
 
+  // WHEEL ROTATION - BACKUP CAR
   wheels.forEach(w=>{
    w.rotation.x+=speedMS*.12*dt;
   });
 
+  // ROAD MOVEMENT
   const roadSpeed=speedMS*.8;
   distanceTravelled+=roadSpeed*dt;
 
@@ -557,16 +721,20 @@ function animate(now){
    if(line.position.z>12)line.position.z-=390;
   });
 
-  document.getElementById('speed').textContent=
-   String(Math.round(speed)).padStart(3,'0');
+  document.getElementById("speed").textContent=
+   String(Math.round(speed)).padStart(3,"0");
  }
 
  // CAMERA FOLLOW
  const cameraTargetX=vehicle.position.x*.48;
- camera.position.x+=(cameraTargetX-camera.position.x)*Math.min(1,2.2*dt);
+ camera.position.x+=(cameraTargetX-camera.position.x)*
+  Math.min(1,2.2*dt);
 
- camera.position.y+=(4.3-camera.position.y)*Math.min(1,2*dt);
- camera.position.z+=(10.5-camera.position.z)*Math.min(1,2*dt);
+ camera.position.y+=(4.3-camera.position.y)*
+  Math.min(1,2*dt);
+
+ camera.position.z+=(10.5-camera.position.z)*
+  Math.min(1,2*dt);
 
  camera.lookAt(vehicle.position.x,.95,-2.3);
 
@@ -578,7 +746,7 @@ function animate(now){
 requestAnimationFrame(animate);
 
 // RESIZE
-addEventListener('resize',()=>{
+addEventListener("resize",()=>{
  camera.aspect=innerWidth/innerHeight;
  camera.updateProjectionMatrix();
  renderer.setSize(innerWidth,innerHeight);
