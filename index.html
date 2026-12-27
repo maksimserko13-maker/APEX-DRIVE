@@ -33,7 +33,7 @@ canvas{display:block}
  display:block;color:#ddd;letter-spacing:4px;font-size:10px;
 }
 
-/* NEW MOBILE BUTTON LAYOUT */
+/* MOBILE BUTTON LAYOUT */
 #controls{
  position:absolute;bottom:22px;left:0;right:0;
  display:flex;align-items:flex-end;justify-content:space-between;
@@ -107,16 +107,8 @@ canvas{display:block}
 }
 #message button:active{transform:scale(.97)}
 
-#modelStatus{
- position:absolute;top:76px;right:18px;
- padding:8px 11px;background:#080a0dcc;
- border:1px solid #ffffff30;border-radius:3px;
- color:#d5d9df;font-size:9px;letter-spacing:1.5px;
- max-width:230px;text-align:right;
- text-shadow:0 2px 8px #000;
-}
-#modelStatus.ok{color:#8ee6ae;border-color:#8ee6ae70}
-#modelStatus.error{color:#ff8585;border-color:#ff858570}
+/* HIDE MODEL STATUS */
+#modelStatus{display:none!important}
 
 @media(max-width:390px){
  #controls{padding:0 12px;gap:6px}
@@ -190,7 +182,7 @@ canvas{display:block}
  </div>
 </div>
 
-<div id="modelStatus">PORSCHE: LOADING MODEL...</div>
+<div id="modelStatus"></div>
 
 <div id="message">
  <h1 class="brand">ELVARO<span>X</span></h1>
@@ -563,8 +555,6 @@ dracoLoader.preload();
 const loader=new GLTFLoader();
 loader.setDRACOLoader(dracoLoader);
 
-setModelStatus("PORSCHE: LOADING 3D MODEL...");
-
 loader.load(
  modelURL,
 
@@ -582,7 +572,6 @@ loader.load(
 
   if(!largestDimension || !Number.isFinite(largestDimension)){
    console.error("ELVAROX: invalid Porsche model dimensions");
-   setModelStatus("PORSCHE: INVALID MODEL SIZE","error");
    return;
   }
 
@@ -613,22 +602,18 @@ loader.load(
   vehicle.add(model);
   car.visible=false;
 
-  setModelStatus("PORSCHE 911 TURBO S: LOADED","ok");
   console.log("ELVAROX: Porsche 911 Turbo S loaded");
  },
 
  function(xhr){
   if(xhr.total>0){
    const percent=Math.round(xhr.loaded/xhr.total*100);
-   setModelStatus("PORSCHE: LOADING "+percent+"%");
-  }else{
-   setModelStatus("PORSCHE: DOWNLOADING MODEL...");
+   console.log("PORSCHE MODEL: "+percent+"%");
   }
  },
 
  function(error){
   console.error("ELVAROX: Porsche model loading failed:",error);
-  setModelStatus("PORSCHE: LOAD ERROR — BACKUP ACTIVE","error");
  }
 );
 
