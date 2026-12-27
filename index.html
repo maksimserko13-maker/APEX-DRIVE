@@ -642,6 +642,16 @@ let brake=false;
 let left=false;
 let right=false;
 
+// REAL PORSCHE SOUND
+const engineAudio=new Audio(
+ "/public/audio/u_logan-porsche-911-sound-452471.mp3"
+);
+
+engineAudio.loop=true;
+engineAudio.preload="auto";
+engineAudio.volume=0;
+engineAudio.playbackRate=1;
+
 function hold(id,callback){
  const el=document.getElementById(id);
 
@@ -661,9 +671,16 @@ hold("brake",v=>brake=v);
 hold("left",v=>left=v);
 hold("right",v=>right=v);
 
-document.getElementById("start").onclick=()=>{
+document.getElementById("start").onclick=async()=>{
  started=true;
  document.getElementById("message").style.display="none";
+
+ try{
+  engineAudio.currentTime=0;
+  await engineAudio.play();
+ }catch(error){
+  console.warn("ELVAROX: engine audio could not start:",error);
+ }
 };
 
 // DRIVING SETTINGS
@@ -774,6 +791,29 @@ function animate(now){
 
   document.getElementById("speed").textContent=
    String(Math.round(speed)).padStart(3,"0");
+ }
+
+ // ENGINE SOUND RESPONSE
+ if(started){
+  const speedRatio=speed/maxSpeed;
+
+  const targetVolume=
+   .12+
+   speedRatio*.38+
+   (gas?.12:0);
+
+  engineAudio.volume+=
+   (Math.min(.62,targetVolume)-engineAudio.volume)*
+   Math.min(1,3*dt);
+
+  const targetRate=
+   .85+
+   speedRatio*.35+
+   (gas?.08:0);
+
+  engineAudio.playbackRate+=
+   (targetRate-engineAudio.playbackRate)*
+   Math.min(1,2.5*dt);
  }
 
  // CAMERA FOLLOW
