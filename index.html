@@ -449,7 +449,7 @@ body.game-active #cameraControls{display:flex}
 </script>
 <style>
 #raceHud{position:fixed;z-index:12;top:calc(env(safe-area-inset-top) + 16px);left:50%;transform:translateX(-50%);width:min(310px,42vw);padding:10px 14px;background:linear-gradient(120deg,#080d16dc,#111c2cba);border:1px solid #9fc9f044;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .25s}
-body.game-active #raceHud{opacity:1}
+body.game-active #raceHud{opacity:1}body.game-active:not(.race-mode) #raceHud{opacity:0}
 .race-top,.race-meta{display:flex;justify-content:space-between;align-items:center;font-size:10px;letter-spacing:2px;color:#b8c7d8}
 .race-top strong{font-size:23px;color:#fff;letter-spacing:0}.race-top strong small{font-size:10px;color:#91a5ba}
 .race-progress{height:4px;background:#ffffff20;margin:7px 0;overflow:hidden;border-radius:4px}
@@ -466,8 +466,31 @@ body.game-active #raceHud{opacity:1}
 #raceAgain{background:#e32636;border-color:#e32636}
 #raceAgain b,#raceToMenu b{float:right}
 @media(max-width:600px){#raceHud{top:calc(env(safe-area-inset-top) + 9px);width:145px;padding:7px 9px}.race-top{font-size:8px}.race-top strong{font-size:19px}.race-meta{font-size:7px}#controls{left:calc(env(safe-area-inset-left) + 12px);right:calc(env(safe-area-inset-right) + 12px);bottom:calc(env(safe-area-inset-bottom) + 12px)}.control{width:clamp(54px,12vw,66px);height:clamp(54px,12vw,66px);border-radius:15px}.control-group{gap:7px}}
+#modeSelect{position:fixed;z-index:45;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(ellipse at 50% 42%,#182b43f5,#03060df5 76%);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .22s}
+#modeSelect.open{opacity:1;visibility:visible;pointer-events:auto}
+.mode-card{width:min(430px,92vw);padding:clamp(24px,5vw,42px);border:1px solid #8fb9e044;border-radius:12px;background:linear-gradient(145deg,#101d2ddd,#070c14f2);box-shadow:0 24px 90px #0009;text-align:center}
+.mode-kicker{font-size:9px;letter-spacing:4px;color:#9eb8d4}
+.mode-card h2{margin:13px 0 8px;font-size:clamp(27px,6vw,42px);letter-spacing:2px;color:#fff}
+.mode-card p{margin:0 0 24px;color:#aab8c9;font-size:13px;line-height:1.55}
+.mode-choice{display:flex;flex-direction:column;gap:11px}
+.mode-choice button{min-height:58px;padding:14px 18px;border:1px solid #8fb9e055;border-radius:6px;background:#13243a;color:#fff;font-weight:900;letter-spacing:2px;text-align:left}
+.mode-choice button strong{float:right;color:#e32636}
+.mode-choice button.primary{background:#e32636;border-color:#e32636}
+#modeBack{margin-top:16px;border:0;background:transparent;color:#9eafc2;font-size:11px;letter-spacing:2px;padding:10px 18px}
+@media(max-width:600px){.mode-card{padding:25px 20px}.mode-choice button{min-height:54px}}
 </style></head>
 <body>
+<div id="modeSelect" aria-label="Choose driving mode" aria-modal="true" role="dialog">
+ <section class="mode-card">
+  <div class="mode-kicker">ELVAROX / DRIVE MODE</div><h2>CHOOSE YOUR DRIVE</h2>
+  <p>Обери, як хочеш виїхати на вулиці міста.</p>
+  <div class="mode-choice">
+   <button id="modeRace" class="primary">STREET RACE <strong>↗</strong></button>
+   <button id="modeFree">FREE DRIVE <strong>↗</strong></button>
+  </div>
+  <button id="modeBack">← BACK TO MENU</button>
+ </section>
+</div>
 
 <div id="raceHud" aria-live="polite">
  <div class="race-top"><span>STREET RACE</span><strong id="racePosition">6<small> / 6</small></strong></div>
@@ -915,22 +938,48 @@ function makeRivalCar(color,style){
  car.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
  car.visible=false;scene.add(car);return car;
 }
-const rivalColors=[0xd52b3c,0xd8dce2,0x236eb0,0x35a47a,0xe0a12d];
-const rivalCruise=[44,49,53,46,51];
-const rivalLanes=[-3.15,3.15,0,-1.55,1.55];
-for(let i=0;i<5;i++)rivals.push({mesh:makeRivalCar(rivalColors[i],i%3),speed:rivalCruise[i],distance:0,lane:rivalLanes[i],phase:i*1.7});
+const rivalColors=[0xe32636,0xb8c5d4],rivalCruise=[49,53],rivalLanes=[-2.65,2.65];
+for(let i=0;i<2;i++)rivals.push({mesh:makeRivalCar(rivalColors[i],i===0?2:1),speed:rivalCruise[i],distance:0,lane:rivalLanes[i],phase:i*1.7,usesAsset:false});
+function applyRivalModels(){
+ if(!activeCarModel)return;
+ const paintColors=[0xc52c3b,0xb8c5d4];
+ rivals.forEach((r,i)=>{
+  if(r.usesAsset)return;
+  const clone=activeCarModel.clone(true);
+  clone.traverse(object=>{
+   if(!object.isMesh)return;
+   object.castShadow=true;object.receiveShadow=true;object.frustumCulled=false;
+   const mats=Array.isArray(object.material)?object.material:[object.material];
+   const copies=mats.map(material=>{
+    if(!material)return material;
+    const copy=material.clone();
+    if(copy.onBeforeCompile){
+     const originalCompile=copy.onBeforeCompile,c=new THREE.Color(paintColors[i]);
+     const rgb=`vec3(${c.r.toFixed(3)}, ${c.g.toFixed(3)}, ${c.b.toFixed(3)})`;
+     copy.onBeforeCompile=(shader,renderer)=>{originalCompile(shader,renderer);shader.fragmentShader=shader.fragmentShader.replace("vec3(0.16, 0.39, 0.66)",rgb);};
+     copy.customProgramCacheKey=()=>"elvarox-rival-paint-"+i;
+    }
+    return copy;
+   });
+   object.material=Array.isArray(object.material)?copies:copies[0];
+  });
+  r.mesh.clear();r.mesh.add(clone);r.usesAsset=true;
+ });
+}
 function formatRaceTime(t){const m=Math.floor(t/60),sec=t%60;return String(m).padStart(2,"0")+":"+sec.toFixed(1).padStart(4,"0");}
 function updateRaceHud(){
  const sorted=[{distance:raceDistance},...rivals].sort((a,b)=>b.distance-a.distance);
- const position=sorted.findIndex(x=>x===sorted.find(y=>y.distance===raceDistance))+1;
- document.getElementById("racePosition").innerHTML=position+'<small> / 6</small>';
+ const playerEntry={distance:raceDistance};
+ const order=[playerEntry,...rivals].sort((a,b)=>b.distance-a.distance);
+ const position=order.indexOf(playerEntry)+1;
+ document.getElementById("racePosition").innerHTML=position+'<small> / 3</small>';
  document.getElementById("raceProgressFill").style.width=Math.min(100,raceDistance/RACE_LENGTH*100)+"%";
  document.getElementById("raceDistance").textContent=Math.floor(raceDistance).toLocaleString("en-US")+" / 1,200 M";
  document.getElementById("raceClock").textContent=formatRaceTime(raceElapsed);
 }
 function startRaceCountdown(){
  raceActive=false;raceFinished=false;raceDistance=0;raceElapsed=0;
- rivals.forEach((r,i)=>{r.distance=0;r.mesh.position.set(r.lane,.02,-25-i*11);r.mesh.rotation.y=0;r.mesh.visible=true;});
+ rivals.forEach((r,i)=>{r.distance=0;r.mesh.position.set(r.lane,0,2.5);r.mesh.rotation.y=0;r.mesh.visible=true;});
  const callout=document.getElementById("raceCallout"),label=document.getElementById("raceCalloutText");
  callout.classList.add("show");
  let count=3;label.textContent="3";
@@ -944,8 +993,9 @@ function startRaceCountdown(){
 function finishRace(){
  raceActive=false;raceFinished=true;
  rivals.forEach(r=>r.mesh.visible=false);
- const order=[{distance:raceDistance},...rivals].sort((a,b)=>b.distance-a.distance);
- const place=order.findIndex(x=>x.distance===raceDistance)+1;
+ const playerEntry={distance:raceDistance};
+ const order=[playerEntry,...rivals].sort((a,b)=>b.distance-a.distance);
+ const place=order.indexOf(playerEntry)+1;
  const suffix=place===1?"ST":place===2?"ND":place===3?"RD":"TH";
  document.getElementById("raceResultTitle").textContent="FINISH";
  document.getElementById("raceResultPlace").textContent=place+suffix+" PLACE";
@@ -1129,6 +1179,7 @@ function installCar(gltf,priority,source){
  vehicle.add(model);
  activeCarModel=model;
  activeCarPriority=priority;
+ applyRivalModels();
  console.log("ELVAROX: vehicle loaded:",source);
 }
 
@@ -1302,35 +1353,26 @@ hold("right",v=>right=v);
 
 const loadingScreen=document.getElementById("loadingScreen");
 let startTransitionActive=false;
-document.getElementById("start").addEventListener("click",()=>{
+function launchDrivingMode(mode){
  if(startTransitionActive||started)return;
- startTransitionActive=true;
- stopMenuMusic();
- loadingScreen.classList.add("active");
- const startRequestedAt=performance.now();
- const minimumTransitionMs=950;
- const maximumTransitionMs=2450;
+ document.getElementById("modeSelect").classList.remove("open");
+ startTransitionActive=true;stopMenuMusic();loadingScreen.classList.add("active");
+ const startRequestedAt=performance.now(),minimumTransitionMs=950,maximumTransitionMs=2450;
  const finishStart=()=>{
-  started=true;
-  worldGroup.visible=true;
-  menuStage.visible=false;
-  vehicle.visible=true;
-  vehicle.scale.setScalar(1);
-  scene.background=new THREE.Color(0x030711);
-  scene.fog=new THREE.Fog(0x050a16,185,470);
-  document.body.classList.add("game-active");
+  started=true;worldGroup.visible=true;menuStage.visible=false;vehicle.visible=true;vehicle.scale.setScalar(1);
+  scene.background=new THREE.Color(0x030711);scene.fog=new THREE.Fog(0x050a16,185,470);
+  document.body.classList.add("game-active");document.body.classList.toggle("race-mode",mode==="race");
   startEngineAudio();
-  startRaceCountdown();
-  loadingScreen.classList.add("leaving");
-  window.setTimeout(()=>loadingScreen.classList.remove("active","leaving"),420);
+  if(mode==="race")startRaceCountdown();else{raceActive=false;raceFinished=false;rivals.forEach(r=>r.mesh.visible=false);}
+  loadingScreen.classList.add("leaving");window.setTimeout(()=>loadingScreen.classList.remove("active","leaving"),420);
  };
- const checkReady=()=>{
-  const elapsed=performance.now()-startRequestedAt;
-  if((activeCarModel&&elapsed>=minimumTransitionMs)||elapsed>=maximumTransitionMs)finishStart();
-  else window.setTimeout(checkReady,70);
- };
+ const checkReady=()=>{const elapsed=performance.now()-startRequestedAt;if((activeCarModel&&elapsed>=minimumTransitionMs)||elapsed>=maximumTransitionMs)finishStart();else window.setTimeout(checkReady,70);};
  checkReady();
-});
+}
+document.getElementById("start").addEventListener("click",()=>{if(!startTransitionActive&&!started)document.getElementById("modeSelect").classList.add("open");});
+document.getElementById("modeRace").addEventListener("click",()=>launchDrivingMode("race"));
+document.getElementById("modeFree").addEventListener("click",()=>launchDrivingMode("free"));
+document.getElementById("modeBack").addEventListener("click",()=>document.getElementById("modeSelect").classList.remove("open"));
 const panelContent={
  garage:["01","GARAGE","Your current Porsche is ready to drive. A full multi-car garage and vehicle selection are planned for a future update."],
  dealership:["02","DEALERSHIP","Discover and purchase new cars here. The dealership and car collection are in development."],
@@ -1398,7 +1440,7 @@ document.getElementById("exitToMenu").addEventListener("click",()=>{
  worldGroup.visible=false;
  menuStage.visible=false;
  document.getElementById("speed").textContent="000";
- document.body.classList.remove("game-active");
+ document.body.classList.remove("game-active","race-mode");
  // Every return to the main menu starts the menu soundtrack from the beginning.
  menuTrack.pause();
  try{menuTrack.currentTime=0;}catch(error){}
@@ -1476,9 +1518,9 @@ function animate(now){
    rivals.forEach(r=>{
     const rivalSpeed=Math.max(24,Math.min(72,speed+(r.speed-48)))/3.6;
     r.distance+=rivalSpeed*dt;
-    r.mesh.position.x=r.lane+Math.sin(now*.00042+r.phase)*.22;
-    r.mesh.position.z=-25-(r.distance-raceDistance)*.72;
-    r.mesh.visible=r.mesh.position.z>-125&&r.mesh.position.z<10;
+    r.mesh.position.x=r.lane+Math.sin(now*.00042+r.phase)*.08;
+    r.mesh.position.z=2.5-(r.distance-raceDistance)*.72;
+    r.mesh.visible=r.mesh.position.z>-125&&r.mesh.position.z<12;
    });
    updateRaceHud();
    if(raceDistance>=RACE_LENGTH)finishRace();
