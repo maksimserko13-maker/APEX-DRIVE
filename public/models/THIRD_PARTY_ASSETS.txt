@@ -1,0 +1,13 @@
+Third-party 3D asset used by ELVAROX
+
+Porsche 911 Carrera 4S
+Original creator: Lionsharp Studios
+Original model page: https://sketchfab.com/3d-models/free-porsche-911-carrera-4s-d01b254483794de3819786d93e0e1ebf
+Source repository asset: https://github.com/supercar3d/supercar_3D_asssets/tree/main/basic/porsche/nine11
+License: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
+License text: https://creativecommons.org/licenses/by-sa/4.0/
+
+Required attribution:
+"(FREE) Porsche 911 Carrera 4S" by Lionsharp Studios, licensed under CC BY-SA 4.0.
+
+The model is loaded from the public jsDelivr mirror of the source repository.
