@@ -492,10 +492,55 @@ import {GLTFLoader} from "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/js
 import {DRACOLoader} from "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/loaders/DRACOLoader.js";
 import {RoomEnvironment} from "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/environments/RoomEnvironment.js";
 
-// SCENE — NIGHT CITY
+// SCENE — CINEMATIC NIGHT CITY WITH A REAL SKY AND DISTANT HORIZON
 const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x070b12);
-scene.fog=new THREE.Fog(0x070b12,58,205);
+scene.background=new THREE.Color(0x101b2c);
+scene.fog=new THREE.Fog(0x26394b,105,360);
+
+// A lightweight shader sky: deep blue upper sky, warm city horizon, stars and moon glow.
+const skyMaterial=new THREE.ShaderMaterial({
+  side:THREE.BackSide,
+  depthWrite:false,
+  depthTest:false,
+  toneMapped:false,
+  vertexShader:`
+    varying vec3 vSkyDirection;
+    void main(){
+      vSkyDirection=normalize(position);
+      gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);
+    }
+  `,
+  fragmentShader:`
+    varying vec3 vSkyDirection;
+    void main(){
+      vec3 dir=normalize(vSkyDirection);
+      float height=clamp(dir.y,0.0,1.0);
+      vec3 zenith=vec3(0.018,0.035,0.075);
+      vec3 upper=vec3(0.055,0.105,0.18);
+      vec3 horizon=vec3(0.16,0.24,0.34);
+      vec3 dusk=vec3(0.30,0.20,0.19);
+      vec3 color=mix(horizon,upper,smoothstep(0.0,0.42,height));
+      color=mix(color,zenith,smoothstep(0.42,1.0,height));
+      float warmBand=exp(-pow((height-0.055)*25.0,2.0));
+      color=mix(color,dusk,warmBand*0.42);
+      vec3 moonDir=normalize(vec3(-0.31,0.30,-0.90));
+      float moonDot=max(dot(dir,moonDir),0.0);
+      float moonDisc=smoothstep(0.9990,0.99965,moonDot);
+      float moonHalo=pow(moonDot,34.0)*0.20;
+      color+=vec3(0.48,0.61,0.82)*moonHalo;
+      color=mix(color,vec3(0.78,0.84,0.94),moonDisc);
+      vec3 cell=floor(dir*260.0);
+      float rnd=fract(sin(dot(cell,vec3(127.1,311.7,74.7)))*43758.5453);
+      float star=step(0.9983,rnd)*smoothstep(0.02,0.22,height);
+      color+=vec3(0.58,0.70,0.92)*star*(0.35+0.65*rnd);
+      gl_FragColor=vec4(color,1.0);
+    }
+  `
+});
+const skyDome=new THREE.Mesh(new THREE.SphereGeometry(420,32,20),skyMaterial);
+skyDome.renderOrder=-1000;
+scene.add(skyDome);
+
 const worldGroup=new THREE.Group();
 scene.add(worldGroup);
 
@@ -690,6 +735,64 @@ for(let c=0;c<3;c++){
  const g=makeScenery(-95-c*135);
  for(let stripe=0;stripe<11;stripe++){
   box(.62,.045,3.4,roadMarkMat,-5.7+stripe*1.14,.025,0,g);
+ }
+}
+
+// DISTANT CITY SKYLINE — layered silhouettes create a believable horizon beyond the roadside blocks.
+const skylineMats=[
+ new THREE.MeshStandardMaterial({color:0x18283a,roughness:1,metalness:0}),
+ new THREE.MeshStandardMaterial({color:0x20344a,roughness:1,metalness:0}),
+ new THREE.MeshStandardMaterial({color:0x26384b,roughness:1,metalness:0})
+];
+const skylineWindows=new THREE.MeshStandardMaterial({color:0x8db8d8,emissive:0x315b82,emissiveIntensity:.75,roughness:1});
+for(let i=0;i<11;i++){
+ const g=makeScenery(-48-i*35);
+ for(let j=0;j<4;j++){
+  const side=(j%2===0?-1:1);
+  const x=side*(27+Math.floor(j/2)*22+((i*7+j*3)%9));
+  const w=9+((i*3+j*5)%8);
+  const h=17+((i*11+j*13)%34);
+  const d=10+((i+j*4)%9);
+  const z=(j<2?-8:7);
+  box(w,h,d,skylineMats[(i+j)%skylineMats.length],x,h/2-.2,z,g);
+  // Sparse vertical window bands keep the skyline readable without a heavy mesh count.
+  if((i+j)%3!==0){
+   box(.16,h*.72,.08,skylineWindows,x-w*.22,h*.54,z+d/2+.06,g);
+   box(.16,h*.58,.08,skylineWindows,x+w*.22,h*.46,z+d/2+.06,g);
+  }
+  if((i+j)%4===0){
+   const antenna=new THREE.Mesh(new THREE.CylinderGeometry(.035,.05,3.5,5),lampPoleMat);
+   antenna.position.set(x,h+1.6,z);
+   g.add(antenna);
+  }
+ }
+}
+// Extra architectural details make nearby blocks read as different buildings, not repeated boxes.
+for(let i=0;i<18;i++){
+ const side=i%2===0?-1:1;
+ const x=side*(9.6+((i*5)%4)*1.0);
+ const h=12+((i*7)%14);
+ const w=7+((i*3)%4);
+ const d=8+((i*5)%4);
+ const g=sceneryObjects[i];
+ if(i%4===1){
+  for(let floor=1;floor<Math.min(4,Math.floor(h/3.5));floor++){
+   const balconyY=2.2+floor*3.1;
+   box(w*.72,.12,.72,facadeTrimMat,x,balconyY,d/2+.42,g);
+   box(w*.72,.12,.08,chromeMat,x,balconyY+.42,d/2+.76,g);
+  }
+ }else if(i%4===2){
+  for(let strip=0;strip<3;strip++){
+   box(.22,h*.88,.12,facadeTrimMat,x-w*.34+strip*w*.34,h*.49,d/2+.11,g);
+  }
+ }else if(i%4===3){
+  box(w*.82,.42,d*.82,buildingMats[(i+2)%buildingMats.length],x,h+.35,0,g);
+  box(w*.58,.16,.22,windowMats[1],x,h+.62,d*.43,g);
+ }
+ if(i%5===0){
+  const signMat=new THREE.MeshStandardMaterial({color:0x172b3b,emissive:0x123c5c,emissiveIntensity:1.0,metalness:.2});
+  box(w*.58,.58,.16,signMat,x,3.05,d/2+.18,g);
+  box(w*.62,.09,.19,facadeTrimMat,x,3.39,d/2+.2,g);
  }
 }
 // VEHICLE — always load the bundled car first; replace it only if the detailed external Porsche loads.
