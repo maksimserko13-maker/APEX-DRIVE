@@ -236,7 +236,16 @@ function prepareCarModel(gltf){
    const mats=Array.isArray(object.material)?object.material:[object.material];
    mats.forEach(material=>{
     if(material&&"envMapIntensity" in material)material.envMapIntensity=1.35;
-    if(material&&material.map)material.map.anisotropy=renderer.capabilities.getMaxAnisotropy();
+    if(material&&material.map){
+     material.map.anisotropy=renderer.capabilities.getMaxAnisotropy();
+     // Darken only the bundled Porsche's body-paint material; preserve its texture and every other material.
+     if(material.name==="Material.053"){
+      material.color.set(0x080a0e);
+      material.metalness=.72;
+      material.roughness=.24;
+      material.needsUpdate=true;
+     }
+    }
    });
   }
  });
