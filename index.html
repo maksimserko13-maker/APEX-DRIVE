@@ -8,82 +8,34 @@
 
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;overflow:hidden;background:#08090c;
- font-family:Arial,sans-serif;color:white;touch-action:none;
-}
+body{margin:0;overflow:hidden;background:#08090c;font-family:Arial,sans-serif;color:white;touch-action:none}
 canvas{display:block}
 #hud{position:absolute;inset:0;pointer-events:none}
-.logo{
- position:absolute;top:24px;left:22px;font-size:25px;
- font-weight:900;letter-spacing:5px;color:#e7e9ed;
- text-shadow:0 2px 18px #000;
-}
+.logo{position:absolute;top:24px;left:22px;font-size:25px;font-weight:900;letter-spacing:5px;color:#e7e9ed;text-shadow:0 2px 18px #000}
 .logo span{color:#e32636}
-.logo-sub{
- display:block;margin-top:5px;font-size:8px;
- letter-spacing:4px;color:#aeb3bd;font-weight:500;
-}
-.speed{
- position:absolute;right:22px;bottom:115px;
- text-align:right;text-shadow:0 2px 12px #000;
-}
+.logo-sub{display:block;margin-top:5px;font-size:8px;letter-spacing:4px;color:#aeb3bd;font-weight:500}
+.speed{position:absolute;right:22px;bottom:115px;text-align:right;text-shadow:0 2px 12px #000}
 .speed strong{font-size:48px;font-weight:800;letter-spacing:2px}
-.speed small{
- display:block;color:#ddd;letter-spacing:4px;font-size:10px;
-}
-#controls{
- position:absolute;bottom:25px;left:0;right:0;
- display:flex;justify-content:space-between;
- padding:0 25px;pointer-events:auto;
-}
-.control{
- width:75px;height:75px;border:1px solid #b9bec780;
- border-radius:50%;background:#101318cc;color:white;
- font-size:30px;touch-action:none;backdrop-filter:blur(8px);
-}
-#gas{
- border:1px solid #e32636;background:#8d101dcc;
- box-shadow:0 0 20px #e3263630;
-}
-#message{
- position:absolute;inset:0;display:flex;flex-direction:column;
- align-items:center;justify-content:center;text-align:center;
- pointer-events:none;width:100%;padding:20px;
- background:radial-gradient(ellipse at center,transparent 0%,#05060855 55%,#050608b8 100%);
- text-shadow:0 3px 25px #000;
-}
-#message .brand{
- font-size:clamp(38px,10vw,62px);font-weight:900;
- letter-spacing:clamp(5px,1.5vw,11px);color:#e7e9ed;margin:0;
-}
+.speed small{display:block;color:#ddd;letter-spacing:4px;font-size:10px}
+#controls{position:absolute;bottom:25px;left:0;right:0;display:flex;justify-content:space-between;padding:0 25px;pointer-events:auto}
+.control{width:75px;height:75px;border:1px solid #b9bec780;border-radius:50%;background:#101318cc;color:white;font-size:30px;touch-action:none;backdrop-filter:blur(8px)}
+#gas{border:1px solid #e32636;background:#8d101dcc;box-shadow:0 0 20px #e3263630}
+#message{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;width:100%;padding:20px;background:radial-gradient(ellipse at center,transparent 0%,#05060855 55%,#050608b8 100%);text-shadow:0 3px 25px #000}
+#message .brand{font-size:clamp(38px,10vw,62px);font-weight:900;letter-spacing:clamp(5px,1.5vw,11px);color:#e7e9ed;margin:0}
 #message .brand span{color:#e32636}
-#message .line{
- width:75px;height:2px;background:#e32636;
- margin:17px auto;box-shadow:0 0 15px #e32636;
-}
-#message p{
- color:#c2c5cb;letter-spacing:5px;font-size:10px;margin:0 0 34px;
-}
-#message .studio{
- position:absolute;bottom:32px;color:#777d87;
- font-size:9px;letter-spacing:3px;
-}
-#message button{
- pointer-events:auto;background:linear-gradient(135deg,#ed303b,#a90e1b);
- color:white;border:1px solid #ff6470;padding:17px 42px;
- border-radius:2px;font-weight:bold;font-size:13px;
- letter-spacing:3px;box-shadow:0 0 28px #e3263640;
-}
+#message .line{width:75px;height:2px;background:#e32636;margin:17px auto;box-shadow:0 0 15px #e32636}
+#message p{color:#c2c5cb;letter-spacing:5px;font-size:10px;margin:0 0 34px}
+#message .studio{position:absolute;bottom:32px;color:#777d87;font-size:9px;letter-spacing:3px}
+#message button{pointer-events:auto;background:linear-gradient(135deg,#ed303b,#a90e1b);color:white;border:1px solid #ff6470;padding:17px 42px;border-radius:2px;font-weight:bold;font-size:13px;letter-spacing:3px;box-shadow:0 0 28px #e3263640}
 #message button:active{transform:scale(.97)}
 @media(max-height:500px){
- #message .brand{font-size:38px}
- #message .line{margin:8px auto}
- #message p{margin-bottom:15px}
- #message .studio{bottom:12px}
- #controls{bottom:12px}
- .control{width:60px;height:60px}
- .speed{bottom:85px}
+#message .brand{font-size:38px}
+#message .line{margin:8px auto}
+#message p{margin-bottom:15px}
+#message .studio{bottom:12px}
+#controls{bottom:12px}
+.control{width:60px;height:60px}
+.speed{bottom:85px}
 }
 </style>
 </head>
@@ -114,8 +66,14 @@ canvas{display:block}
  <div class="studio">AN XROS GAMES STUDIO PROJECT</div>
 </div>
 
+<!-- THREE.JS -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<!-- GLTF LOADER -->
 <script src="https://cdn.jsdelivr.net/gh/mrdoob/three.js@r128/examples/js/loaders/GLTFLoader.js"></script>
+
+<!-- DRACO LOADER: потрібен для стисненої геометрії Porsche -->
+<script src="https://cdn.jsdelivr.net/gh/mrdoob/three.js@r128/examples/js/loaders/DRACOLoader.js"></script>
 
 <script>
 const scene=new THREE.Scene();
@@ -154,18 +112,10 @@ scene.add(fill);
 const roadMat=new THREE.MeshStandardMaterial({color:0x252a31,roughness:.9});
 const whiteMat=new THREE.MeshStandardMaterial({color:0xe8e8e8,roughness:.8});
 const blackMat=new THREE.MeshStandardMaterial({color:0x090b0e,roughness:.35});
-const glassMat=new THREE.MeshStandardMaterial({
- color:0x142b3c,metalness:.65,roughness:.12
-});
-const paintMat=new THREE.MeshStandardMaterial({
- color:0x080a0d,metalness:.88,roughness:.19
-});
-const redLightMat=new THREE.MeshStandardMaterial({
- color:0xff101c,emissive:0xc90012,emissiveIntensity:1.8
-});
-const chromeMat=new THREE.MeshStandardMaterial({
- color:0x9ca6b1,metalness:.95,roughness:.2
-});
+const glassMat=new THREE.MeshStandardMaterial({color:0x142b3c,metalness:.65,roughness:.12});
+const paintMat=new THREE.MeshStandardMaterial({color:0x080a0d,metalness:.88,roughness:.19});
+const redLightMat=new THREE.MeshStandardMaterial({color:0xff101c,emissive:0xc90012,emissiveIntensity:1.8});
+const chromeMat=new THREE.MeshStandardMaterial({color:0x9ca6b1,metalness:.95,roughness:.2});
 
 // BASIC OBJECT
 function box(w,h,d,material,x,y,z,parent=scene){
@@ -368,8 +318,7 @@ for(const x of [-1.12,1.12]){
 
   for(let k=0;k<5;k++){
    const spoke=box(.035,.36,.055,chromeMat,0,0,0,wheelGroup);
-   spoke.position.set(0,Math.sin(k*Math.PI*2/5)*.16,
-    Math.cos(k*Math.PI*2/5)*.16);
+   spoke.position.set(0,Math.sin(k*Math.PI*2/5)*.16,Math.cos(k*Math.PI*2/5)*.16);
    spoke.rotation.x=k*Math.PI*2/5;
   }
 
@@ -413,10 +362,19 @@ for(const x of [-.7,.7]){
 // VEHICLE POSITION
 vehicle.position.set(0,0,2.5);
 
-// LOAD REAL PORSCHE MODEL
-// Model is served from the public folder using this URL.
+// REAL PORSCHE MODEL + DRACO
 const modelURL="/public/models/porsche_911_turbo_s_optimized.glb";
+
 const loader=new THREE.GLTFLoader();
+const dracoLoader=new THREE.DRACOLoader();
+
+// Decoder files are loaded from Google's hosted Draco decoder.
+dracoLoader.setDecoderPath(
+ "https://www.gstatic.com/draco/versioned/decoders/1.5.6/"
+);
+dracoLoader.setDecoderConfig({type:"js"});
+
+loader.setDRACOLoader(dracoLoader);
 
 loader.load(
  modelURL,
@@ -455,7 +413,14 @@ loader.load(
 
   console.log("ELVAROX: Porsche 911 Turbo S loaded");
  },
- undefined,
+ function(xhr){
+  if(xhr.total){
+   console.log(
+    "ELVAROX: Porsche loading",
+    Math.round(xhr.loaded/xhr.total*100)+"%"
+   );
+  }
+ },
  function(error){
   console.error(
    "ELVAROX: Porsche model could not load. Backup car remains active.",
@@ -528,7 +493,6 @@ function animate(now){
  lastTime=now;
 
  if(started){
-  // ACCELERATION AND BRAKING
   if(gas){
    speed+=acceleration*dt;
   }else{
@@ -537,27 +501,20 @@ function animate(now){
 
   speed=Math.max(0,Math.min(speed,maxSpeed));
 
-  // STEERING INPUT
   let targetSteer=0;
   if(left)targetSteer=-1;
   if(right)targetSteer=1;
 
-  const steeringSpeed=targetSteer===0
-   ?steeringReturn
-   :steeringResponse;
+  const steeringSpeed=targetSteer===0?steeringReturn:steeringResponse;
 
-  steerInput+=(targetSteer-steerInput)*
-   Math.min(1,steeringSpeed*dt);
+  steerInput+=(targetSteer-steerInput)*Math.min(1,steeringSpeed*dt);
 
-  // STEERING REDUCES AT HIGH SPEED
   const speedFactor=.35+.65*(1-speed/maxSpeed);
   const steeringLimit=maxSteering*(1-speedFactor*.35);
   const targetAngle=steerInput*steeringLimit;
 
-  steer+=(targetAngle-steer)*
-   Math.min(1,(targetSteer===0?steeringReturn:steeringResponse)*dt);
+  steer+=(targetAngle-steer)*Math.min(1,(targetSteer===0?steeringReturn:steeringResponse)*dt);
 
-  // REALISTIC LATERAL MOVEMENT
   const speedMS=speed/3.6;
   const turnStrength=steer*speedMS*.72;
 
@@ -566,7 +523,6 @@ function animate(now){
 
   vehicle.position.x+=lateralVelocity*dt*1.7;
 
-  // ROAD LIMITS
   if(vehicle.position.x>5){
    vehicle.position.x=5;
    lateralVelocity=Math.min(0,lateralVelocity)*.35;
@@ -576,30 +532,23 @@ function animate(now){
    lateralVelocity=Math.max(0,lateralVelocity)*.35;
   }
 
-  // BODY ROTATION AND SUSPENSION FEEL
   const targetYaw=-steer*1.05;
-  vehicle.rotation.y+=(targetYaw-vehicle.rotation.y)*
-   Math.min(1,3.5*dt);
+  vehicle.rotation.y+=(targetYaw-vehicle.rotation.y)*Math.min(1,3.5*dt);
 
   const targetRoll=-steer*bodyRollAmount;
-  vehicle.rotation.z+=(targetRoll-vehicle.rotation.z)*
-   Math.min(1,4.5*dt);
+  vehicle.rotation.z+=(targetRoll-vehicle.rotation.z)*Math.min(1,4.5*dt);
 
   const suspension=Math.sin(now*.012)*.008*(speed/100);
-  vehicle.position.y+=(suspension-vehicle.position.y)*
-   Math.min(1,3*dt);
+  vehicle.position.y+=(suspension-vehicle.position.y)*Math.min(1,3*dt);
 
-  // FRONT WHEEL STEERING - BACKUP CAR
   frontWheels.forEach(w=>{
    w.rotation.y=steer*.8;
   });
 
-  // WHEEL ROTATION - BACKUP CAR
   wheels.forEach(w=>{
    w.rotation.x+=speedMS*.12*dt;
   });
 
-  // ROAD MOVEMENT
   const roadSpeed=speedMS*.8;
   distanceTravelled+=roadSpeed*dt;
 
@@ -614,14 +563,10 @@ function animate(now){
 
  // CAMERA FOLLOW
  const cameraTargetX=vehicle.position.x*.48;
- camera.position.x+=(cameraTargetX-camera.position.x)*
-  Math.min(1,2.2*dt);
+ camera.position.x+=(cameraTargetX-camera.position.x)*Math.min(1,2.2*dt);
 
- camera.position.y+=(4.3-camera.position.y)*
-  Math.min(1,2*dt);
-
- camera.position.z+=(10.5-camera.position.z)*
-  Math.min(1,2*dt);
+ camera.position.y+=(4.3-camera.position.y)*Math.min(1,2*dt);
+ camera.position.z+=(10.5-camera.position.z)*Math.min(1,2*dt);
 
  camera.lookAt(vehicle.position.x,.95,-2.3);
 
