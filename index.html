@@ -365,6 +365,58 @@ body.game-active #pauseButton{display:flex}
  .nav-name{font-size:6.5px;letter-spacing:.55px}
 }
 
+
+/* FINAL ALIGNMENT + ALWAYS-VISIBLE IN-GAME PAUSE */
+.menu-nav{
+ display:grid!important;
+ grid-template-columns:repeat(5,minmax(0,1fr))!important;
+ align-items:stretch!important;
+}
+.menu-nav .nav-tile,
+.menu-nav .nav-tile:hover,
+.menu-nav .nav-tile.active{
+ height:56px!important;
+ min-height:56px!important;
+ margin:0!important;
+ padding:5px 3px!important;
+ transform:none!important;
+ box-sizing:border-box!important;
+ display:flex!important;
+ flex-direction:column!important;
+ justify-content:center!important;
+ align-items:center!important;
+ gap:4px!important;
+}
+.menu-nav .nav-number{
+ height:20px!important;
+ min-height:20px!important;
+ line-height:20px!important;
+ display:block!important;
+ margin:0!important;
+}
+.menu-nav .nav-number:before{
+ display:block!important;
+ line-height:20px!important;
+}
+.menu-nav .nav-name{
+ display:block!important;
+ line-height:12px!important;
+ min-height:12px!important;
+ margin:0!important;
+}
+#pauseButton{
+ position:fixed!important;
+ z-index:1000!important;
+ top:calc(env(safe-area-inset-top) + 14px)!important;
+ right:calc(env(safe-area-inset-right) + 16px)!important;
+}
+body.game-active #pauseButton{
+ display:flex!important;
+ visibility:visible!important;
+ opacity:1!important;
+ pointer-events:auto!important;
+}
+#pauseOverlay{z-index:1100!important}
 </style>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js"}}
