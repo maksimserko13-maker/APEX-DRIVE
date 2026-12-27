@@ -309,6 +309,65 @@ const vehicle=new THREE.Group();
 scene.add(vehicle);
 const wheels=[],frontWheels=[];
 vehicle.position.set(0,0,2.5);
+vehicle.scale.setScalar(1.22);
+
+// A dedicated 3D night-showroom stage for the main menu.
+// It is separate from the driving world and disappears when the race starts.
+const menuStage=new THREE.Group();
+scene.add(menuStage);
+const stageFloorMat=new THREE.MeshStandardMaterial({color:0x101923,metalness:.78,roughness:.27});
+const stageWallMat=new THREE.MeshStandardMaterial({color:0x101a28,metalness:.58,roughness:.38});
+const stageBlackMat=new THREE.MeshStandardMaterial({color:0x05080d,metalness:.65,roughness:.3});
+const blueNeonMat=new THREE.MeshStandardMaterial({color:0x39baff,emissive:0x087acb,emissiveIntensity:3.2,metalness:.2,roughness:.25});
+const redNeonMat=new THREE.MeshStandardMaterial({color:0xff334d,emissive:0xd00027,emissiveIntensity:3.0,metalness:.2,roughness:.25});
+function stageBox(w,h,d,mat,x,y,z){
+ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
+ m.position.set(x,y,z);
+ m.receiveShadow=true;
+ m.castShadow=true;
+ menuStage.add(m);
+ return m;
+}
+const showroomFloor=new THREE.Mesh(new THREE.PlaneGeometry(90,70),stageFloorMat);
+showroomFloor.rotation.x=-Math.PI/2;
+showroomFloor.position.set(0,-.34,-1);
+showroomFloor.receiveShadow=true;
+menuStage.add(showroomFloor);
+stageBox(38,13,.7,stageWallMat,0,5.8,-8.5);
+stageBox(38,.35,5,stageBlackMat,0,8.2,-6.2);
+stageBox(11,.22,7,stageBlackMat,0,-.17,2.5);
+const platformRing=new THREE.Mesh(new THREE.TorusGeometry(4.2,.045,10,120),blueNeonMat);
+platformRing.rotation.x=Math.PI/2;
+platformRing.position.set(0,-.035,2.5);
+menuStage.add(platformRing);
+const outerRing=new THREE.Mesh(new THREE.TorusGeometry(5.1,.025,8,120),redNeonMat);
+outerRing.rotation.x=Math.PI/2;
+outerRing.position.set(0,-.045,2.5);
+menuStage.add(outerRing);
+for(let i=0;i<9;i++){
+ const x=-15+i*3.75;
+ stageBox(.075,8.5,.09,i%2===0?blueNeonMat:redNeonMat,x,3.8,-8.05);
+ stageBox(2.4,.045,.12,i%2===0?redNeonMat:blueNeonMat,x,7.6,-7.95);
+}
+for(const side of [-1,1]){
+ stageBox(1.1,9,1.1,stageBlackMat,side*12,4.2,-5.7);
+ stageBox(.11,8.1,.14,side<0?blueNeonMat:redNeonMat,side*11.35,4.1,-5.7);
+ stageBox(7,.09,.16,side<0?blueNeonMat:redNeonMat,side*7.3,1.1,-4.7);
+}
+for(let i=0;i<7;i++){
+ const x=-12+i*4;
+ stageBox(.035,.025,18, i%2===0?blueNeonMat:stageBlackMat,x,-.325,1.2);
+}
+const menuBlueLight=new THREE.PointLight(0x249cff,32,28);
+menuBlueLight.position.set(-7,5,1);
+menuStage.add(menuBlueLight);
+const menuRedLight=new THREE.PointLight(0xff244b,27,24);
+menuRedLight.position.set(7,4,-1);
+menuStage.add(menuRedLight);
+const menuTopLight=new THREE.SpotLight(0xe5f4ff,65,35,Math.PI/4,.55,1.2);
+menuTopLight.position.set(0,12,5);
+menuTopLight.target=vehicle;
+menuStage.add(menuTopLight,menuTopLight.target);
 worldGroup.visible=false;
 
 const loader=new GLTFLoader();
@@ -499,6 +558,8 @@ hold("right",v=>right=v);
 document.getElementById("start").addEventListener("click",()=>{
  started=true;
  worldGroup.visible=true;
+ menuStage.visible=false;
+ vehicle.scale.setScalar(1);
  scene.background=new THREE.Color(0x8999a8);
  document.body.classList.add("game-active");
  startEngineAudio();
@@ -597,8 +658,8 @@ function animate(now){
   camera.position.z+=(10.5-camera.position.z)*Math.min(1,2*dt);
   camera.lookAt(vehicle.position.x,.95,-2.3);
  }else{
-  camera.position.set(5.1,2.65,7.2);
-  camera.lookAt(vehicle.position.x,.72,2.5);
+  camera.position.set(4.0,2.2,5.35);
+  camera.lookAt(vehicle.position.x,.78,2.5);
  }
  shadow.position.x=vehicle.position.x;
  renderer.render(scene,camera);
