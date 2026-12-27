@@ -600,11 +600,10 @@ const cityAssetDefs=[
  {id:"brick-night",url:"https://cdn.mint.gg/free-3d-models/night-buildings/v1/trial/mint-night-brick-apartment-building.glb",height:22},
  {id:"modern-apartment",url:"https://mint.gg/free-3d-models/download/modern-apartment-building.glb",height:19},
  {id:"glass-office",url:"https://mint.gg/free-3d-models/download/glass-office-building.glb",height:25},
- {id:"hotel",url:"https://mint.gg/free-3d-models/download/hotel-building.glb",height:27},
  {id:"art-deco",url:"https://mint.gg/free-3d-models/download/art-deco-skyscraper.glb",height:34}
 ];
 const cityAssetSlots=[];
-for(let row=0;row<9;row++){
+for(let row=0;row<8;row++){
  for(const side of [-1,1]){
   const assetIndex=(row+(side>0?2:0))%cityAssetDefs.length;
   const x=side*(20+(row%3)*7.5);
@@ -613,9 +612,9 @@ for(let row=0;row<9;row++){
  }
 }
 const skylineSlots=[];
-for(let i=0;i<6;i++){
+for(let i=0;i<4;i++){
  const side=i%2===0?-1:1;
- const slot=makeScenery(-150-Math.floor(i/2)*62,side*(66+(i%3)*13));
+ const slot=makeScenery(-150-Math.floor(i/2)*82,side*(66+(i%3)*13));
  skylineSlots.push({slot,side,assetIndex:(i+2)%cityAssetDefs.length,height:34+(i%3)*8});
 }
 function addCityModel(gltf,slot,side,targetHeight){
@@ -660,8 +659,9 @@ cityAssetDefs.forEach((asset,index)=>{
 // Real street lamps, fetched once and instanced along both sidewalks.
 const lampUrl="https://mint.gg/free-3d-models/download/double-arm-street-lamp.glb";
 const lampSlots=[];
-for(let i=0;i<9;i++){
- for(const side of [-1,1])lampSlots.push({slot:makeScenery(-30-i*76,side*10.4),side});
+for(let i=0;i<8;i++){
+ const side=i%2===0?-1:1;
+ lampSlots.push({slot:makeScenery(-34-i*48,side*10.4),side});
 }
 cityLoader.load(lampUrl,gltf=>{
  const bounds=new THREE.Box3().setFromObject(gltf.scene);
