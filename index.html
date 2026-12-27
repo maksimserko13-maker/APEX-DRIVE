@@ -235,8 +235,24 @@ function prepareCarModel(gltf){
    object.frustumCulled=false;
    const mats=Array.isArray(object.material)?object.material:[object.material];
    mats.forEach(material=>{
-    if(material&&"envMapIntensity" in material)material.envMapIntensity=1.35;
-    if(material&&material.map)material.map.anisotropy=renderer.capabilities.getMaxAnisotropy();
+    if(!material)return;
+    if("envMapIntensity" in material)material.envMapIntensity=1.35;
+    if(material.map){
+     // The bundled asset's baked body texture is brown/rust-colored; use clean white body paint instead.
+     material.map=null;
+     if(material.color)material.color.set(0xf4f5f7);
+     material.metalness=.28;
+     material.roughness=.24;
+     material.needsUpdate=true;
+    }else if(material.color){
+     const hsl={h:0,s:0,l:0};
+     material.color.getHSL(hsl);
+     if(hsl.h>.015&&hsl.h<.13&&hsl.s>.28){
+      material.color.set(0xf4f5f7);
+      material.metalness=.28;
+      material.roughness=.24;
+     }
+    }
    });
   }
  });
