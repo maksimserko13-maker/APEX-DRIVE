@@ -482,16 +482,35 @@ body.game-active #raceHud{opacity:1}body.game-active:not(.race-mode) #raceHud{op
 .mode-choice button.primary{background:#e32636;border-color:#e32636}
 #modeBack{margin-top:16px;border:0;background:transparent;color:#9eafc2;font-size:11px;letter-spacing:2px;padding:10px 18px}
 @media(max-width:600px){.mode-card{padding:25px 20px}.mode-choice button{min-height:54px}}
+
+/* RACE MAP — unlockable event ladder */
+.race-map-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:2px 0 12px;color:#dce7f4;font-size:8px;letter-spacing:1.5px}
+.race-map-head b{color:#55c7ff;font-size:8px;white-space:nowrap}
+.race-map-track{display:flex;flex-direction:column;gap:7px;max-height:43vh;overflow-y:auto;padding:2px 4px 5px 0;overscroll-behavior:contain}
+.race-map-node{width:100%;min-height:54px;display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:7px;padding:7px 8px;text-align:left;border:1px solid #ffffff24;border-radius:6px;background:linear-gradient(110deg,#172231,#0b111b);color:#eaf1fa}
+.race-map-node.available{border-color:#e32636;background:linear-gradient(110deg,#42202a,#111722);box-shadow:0 0 16px #e3263622}
+.race-map-node.done{border-color:#39cda477}
+.race-map-node:disabled{opacity:.48}
+.race-map-number{font-size:15px;font-weight:900;color:#8da4bf}
+.race-map-node.available .race-map-number{color:#ff6672}
+.race-map-node.done .race-map-number{color:#54d9b2}
+.race-map-copy{min-width:0;display:flex;flex-direction:column;gap:4px}
+.race-map-copy b{font-size:9px;letter-spacing:1px;white-space:normal}
+.race-map-copy small{font-size:7px;letter-spacing:.6px;color:#9eafc3}
+.race-map-state{font-size:7px;letter-spacing:.6px;color:#9ba9b9;white-space:nowrap}
+.race-map-node.available .race-map-state{color:#ff6874}
+.race-map-node.done .race-map-state{color:#54d9b2}
+.race-map-rule{margin:11px 0 4px;padding-top:10px;border-top:1px solid #ffffff24;color:#c3cedb;font-size:8px;line-height:1.5;letter-spacing:1px}
+#raceNext{width:min(260px,72vw);padding:14px 18px;border:1px solid #53d9b2;background:#12382f;color:#eafff8;font-weight:800;letter-spacing:2px;border-radius:5px}
+#raceNext b{float:right}
+@media(max-height:500px) and (orientation:landscape){.race-map-track{max-height:35vh}.menu-panel{max-height:78vh;overflow-y:auto}}
 </style></head>
 <body>
 <div id="modeSelect" aria-label="Choose driving mode" aria-modal="true" role="dialog">
  <section class="mode-card">
   <div class="mode-kicker">ELVAROX / DRIVE MODE</div><h2>CHOOSE YOUR DRIVE</h2>
-  <p>Обери режим: проходь кампанію або досліджуй місто у вільній їзді.</p>
-  <div class="mode-choice">
-   <button id="modeRace" class="primary">CAMPAIGN <strong>↗</strong></button>
-   <button id="modeFree">FREE DRIVE <strong>↗</strong></button>
-  </div>
+  <p>Вільна їзда містом.</p>
+  <div class="mode-choice"><button id="modeFree" class="primary">FREE DRIVE <strong>↗</strong></button></div>
   <button id="modeBack">← BACK TO MENU</button>
  </section>
 </div>
@@ -508,7 +527,8 @@ body.game-active #raceHud{opacity:1}body.game-active:not(.race-mode) #raceHud{op
  <h2 id="raceResultTitle">FINISH</h2>
  <div class="result-place" id="raceResultPlace">1ST PLACE</div>
  <div class="result-time" id="raceResultTime">00:00.0</div><div id="raceReward">+0 CREDITS</div><div id="raceWallet">0 CREDITS</div>
- <button id="raceAgain">RACE AGAIN <b>↻</b></button>
+ <button id="raceNext" style="display:none">NEXT RACE <b>↗</b></button>
+ <button id="raceAgain">RETRY RACE <b>↻</b></button>
  <button id="raceToMenu">MAIN MENU <b>↗</b></button>
 </div>
 <div id="hud">
@@ -913,8 +933,19 @@ vehicle.position.set(0,0,2.5);
 vehicle.visible=false;
 
 // STREET RACE — three AI rivals, live position, distance and finish.
-const RACE_LENGTH=1200;
-let campaignStage=Number(localStorage.getItem("elvarox_campaign_stage")||1),campaignCoins=Number(localStorage.getItem("elvarox_coins")||0),upgradeLevel=Number(localStorage.getItem("elvarox_upgrade")||0),raceReward=0;
+let RACE_LENGTH=1200;
+let campaignStage=1,campaignCoins=Number(localStorage.getItem("elvarox_coins")||0),upgradeLevel=Number(localStorage.getItem("elvarox_upgrade")||0),raceReward=0;
+const raceEvents=[
+ {name:"CITY SPRINT",type:"SPRINT",distance:1200,rivals:2,aiBonus:0,description:"Короткий міський спринт. Фінішуй першим."},
+ {name:"NIGHT CIRCUIT",type:"CIRCUIT",distance:1800,rivals:3,aiBonus:4,description:"Довша нічна гонка проти трьох суперників."},
+ {name:"HIGHWAY DUEL",type:"DUEL",distance:850,rivals:1,aiBonus:7,description:"Швидкісна дуель один на один."},
+ {name:"NEON RUN",type:"SPRINT",distance:1500,rivals:3,aiBonus:10,description:"Нічний заїзд із сильнішими суперниками."},
+ {name:"ENDURANCE",type:"ENDURANCE",distance:2400,rivals:3,aiBonus:13,description:"Довга гонка. Тут важлива стабільність."},
+ {name:"ELVAROX FINAL",type:"FINAL",distance:2100,rivals:1,aiBonus:18,description:"Фінальна дуель проти найшвидшого суперника."}
+];
+let selectedRaceIndex=0;
+let unlockedRaceIndex=Math.max(0,Math.min(raceEvents.length-1,Number(localStorage.getItem("elvarox_unlocked_race")||0)));
+
 let maxSpeed=220+upgradeLevel*12,acceleration=34+upgradeLevel*3,braking=68+upgradeLevel*2;
 let raceActive=false,raceFinished=false,raceDistance=0,raceElapsed=0,raceStartAt=0;
 const rivals=[];
@@ -996,12 +1027,13 @@ function updateRaceHud(){
  const position=order.indexOf(playerEntry)+1;
  document.getElementById("racePosition").innerHTML=position+'<small> / '+(activeRivals.length+1)+'</small>';
  document.getElementById("raceProgressFill").style.width=Math.min(100,raceDistance/RACE_LENGTH*100)+"%";
- document.getElementById("raceDistance").textContent=Math.floor(raceDistance).toLocaleString("en-US")+" / 1,200 M";
+ document.getElementById("raceDistance").textContent=Math.floor(raceDistance).toLocaleString("en-US")+" / "+RACE_LENGTH.toLocaleString("en-US")+" M";
  document.getElementById("raceClock").textContent=formatRaceTime(raceElapsed);
 }
 function startRaceCountdown(){
  raceActive=false;raceFinished=false;raceDistance=0;raceElapsed=0;
- const bossRace=campaignStage%4===0;rivals.forEach((r,i)=>{r.distance=0;r.mesh.position.set(r.lane,0,2.5);r.mesh.rotation.y=0;r.activeForRace=!bossRace||i===0;r.mesh.visible=r.activeForRace;});document.querySelector("#raceHud .race-top span").textContent=bossRace?"BOSS RACE · "+campaignStage:"CAMPAIGN · "+campaignStage;
+ const event=raceEvents[selectedRaceIndex]||raceEvents[0];campaignStage=selectedRaceIndex+1;RACE_LENGTH=event.distance;
+ rivals.forEach((r,i)=>{r.distance=0;r.mesh.position.set(r.lane,0,2.5);r.mesh.rotation.y=0;r.activeForRace=i<event.rivals;r.mesh.visible=r.activeForRace;});document.querySelector("#raceHud .race-top span").textContent=event.type+" · "+event.name;
  const callout=document.getElementById("raceCallout"),label=document.getElementById("raceCalloutText");
  callout.classList.add("show");
  let count=3;label.textContent="3";
@@ -1022,12 +1054,15 @@ function finishRace(){
  document.getElementById("raceResultTitle").textContent="FINISH";
  document.getElementById("raceResultPlace").textContent=place+suffix+" PLACE";
  document.getElementById("raceResultTime").textContent=formatRaceTime(raceElapsed);
- raceReward=Math.max(100,Math.round((place===1?420:place===2?260:150)+(campaignStage%4===0?500:campaignStage*15)));
+ raceReward=Math.max(100,Math.round((place===1?420:place===2?260:150)+campaignStage*35));
  campaignCoins+=raceReward;localStorage.setItem("elvarox_coins",String(campaignCoins));
  document.getElementById("raceReward").textContent="+"+raceReward+" CREDITS";
  document.getElementById("raceWallet").textContent=campaignCoins+" CREDITS";
  document.getElementById("walletHudValue").textContent=campaignCoins;
- campaignStage++;localStorage.setItem("elvarox_campaign_stage",String(campaignStage));
+ if(place===1&&selectedRaceIndex===unlockedRaceIndex&&unlockedRaceIndex<raceEvents.length-1){unlockedRaceIndex++;localStorage.setItem("elvarox_unlocked_race",String(unlockedRaceIndex));}
+ const nextButton=document.getElementById("raceNext");
+ nextButton.style.display=place===1&&selectedRaceIndex<unlockedRaceIndex?"block":"none";
+ document.getElementById("raceResultPlace").textContent=place===1?"1ST PLACE":place+" "+suffix+" PLACE";
  rivals.forEach(r=>r.mesh.visible=false);
  document.getElementById("raceResult").classList.add("show");
 }
@@ -1038,6 +1073,7 @@ function resetRace(){
  startRaceCountdown();
 }
 document.getElementById("raceAgain").addEventListener("click",resetRace);
+document.getElementById("raceNext").addEventListener("click",()=>{if(selectedRaceIndex>=unlockedRaceIndex)return;selectedRaceIndex++;document.getElementById("raceResult").classList.remove("show");speed=0;steer=0;steerInput=0;lateralVelocity=0;vehicle.position.set(0,0,2.5);startRaceCountdown();});
 document.getElementById("raceToMenu").addEventListener("click",()=>{
  document.getElementById("raceResult").classList.remove("show");
  document.getElementById("exitToMenu").click();
@@ -1387,7 +1423,7 @@ const loadingScreen=document.getElementById("loadingScreen");
 let startTransitionActive=false;
 function launchDrivingMode(mode){
  if(startTransitionActive||started)return;
- document.getElementById("modeSelect").classList.remove("open");
+ menuPanel.classList.remove("open");
  startTransitionActive=true;stopMenuMusic();loadingScreen.classList.add("active");
  const startRequestedAt=performance.now(),minimumTransitionMs=950,maximumTransitionMs=2450;
  const finishStart=()=>{
@@ -1402,8 +1438,7 @@ function launchDrivingMode(mode){
  const checkReady=()=>{const elapsed=performance.now()-startRequestedAt;if((activeCarModel&&elapsed>=minimumTransitionMs)||elapsed>=maximumTransitionMs)finishStart();else window.setTimeout(checkReady,70);};
  checkReady();
 }
-document.getElementById("start").addEventListener("click",()=>{if(!startTransitionActive&&!started)document.getElementById("modeSelect").classList.add("open");});
-document.getElementById("modeRace").addEventListener("click",()=>launchDrivingMode("race"));
+document.getElementById("start").addEventListener("click",()=>launchDrivingMode("free"));
 document.getElementById("modeFree").addEventListener("click",()=>launchDrivingMode("free"));
 document.getElementById("modeBack").addEventListener("click",()=>document.getElementById("modeSelect").classList.remove("open"));
 const menuPanel=document.getElementById("menuPanel");
@@ -1425,9 +1460,17 @@ function renderGarage(){
  panelText.insertAdjacentHTML("beforeend",'<div id="garageNotice" class="garage-notice">UPGRADE YOUR CAR TO WIN MORE RACES</div>');
 }
 function renderRaces(){
- const boss=campaignStage%4===0;
- panelText.innerHTML='<p>CAMPAIGN · EVENT '+campaignStage+'</p><div class="event-card"><span>EVENT '+String(campaignStage).padStart(2,"0")+'</span><b>'+(boss?'BOSS CHALLENGE':'STREET SPRINT')+'</b><small>'+(boss?'ONE RIVAL · BOSS RACE':'TWO RIVALS · 1,200 M')+'</small><button id="selectCampaignRace">START THIS RACE ↗</button></div><div class="event-lock">NEXT EVENT UNLOCKS AFTER YOU FINISH THIS RACE</div><div class="garage-balance">CREDITS: <b>'+campaignCoins+'</b></div>';
- document.getElementById("selectCampaignRace").addEventListener("click",()=>launchDrivingMode("race"));
+ const completed=unlockedRaceIndex;
+ panelText.innerHTML='<div class="race-map-head"><span>ELVAROX RACE MAP</span><b>'+completed+'/'+(raceEvents.length-1)+' UNLOCKED</b></div><div class="race-map-track">'+raceEvents.map((event,i)=>{
+  const done=i<completed,available=i===completed,locked=i>completed;
+  const state=done?'COMPLETED':available?'AVAILABLE':'LOCKED';
+  return '<button class="race-map-node '+(done?'done':available?'available':'locked')+'" data-race-index="'+i+'" '+(locked?'disabled':'')+'><span class="race-map-number">'+String(i+1).padStart(2,'0')+'</span><span class="race-map-copy"><b>'+event.name+'</b><small>'+event.type+' · '+event.distance.toLocaleString('en-US')+' M · '+event.rivals+' RIVAL'+(event.rivals===1?'':'S')+'</small></span><strong class="race-map-state">'+(done?'✓ '+state:available?'↗ '+state:'🔒 '+state)+'</strong></button>';
+ }).join('')+'</div><div class="race-map-rule">WIN 1ST PLACE TO UNLOCK THE NEXT EVENT.</div><div class="garage-balance">CREDITS: <b>'+campaignCoins+'</b></div>';
+ panelText.querySelectorAll('[data-race-index]').forEach(button=>button.addEventListener('click',()=>{
+  selectedRaceIndex=Number(button.dataset.raceIndex);
+  menuPanel.classList.remove('open');
+  launchDrivingMode('race');
+ }));
 }
 const panelContent={
  garage:["01","GARAGE","garage"],dealership:["02","DEALERSHIP","Your next cars will be available here as the campaign expands."],
@@ -1572,7 +1615,8 @@ function animate(now){
     if(!r.activeForRace)return;
     const gap=raceDistance-r.distance;
     const pace=campaignStage<=2?0:Math.min(12,(campaignStage-2)*1.5);
-    const targetKmh=Math.max(68,Math.min(208,speed+(gap>95?12:gap>35?6:gap< -35?-7:0)+(r.speed-60)*.28+pace));
+    const eventBoost=(raceEvents[selectedRaceIndex]||raceEvents[0]).aiBonus;
+    const targetKmh=Math.max(68,Math.min(216,speed+(gap>95?12:gap>35?6:gap< -35?-7:0)+(r.speed-60)*.28+pace+eventBoost));
     const rivalSpeed=targetKmh/3.6;
     r.distance+=rivalSpeed*dt;
     r.mesh.position.x=r.lane+Math.sin(now*.00042+r.phase)*.08;
