@@ -261,11 +261,28 @@ function installCar(gltf,priority,source){
  console.log("ELVAROX: vehicle loaded:",source);
 }
 
-// Local bundled fallback starts immediately, so the scene is not left empty while the internet model loads.
+// Load the bundled Porsche first. Keep the external model strictly as an emergency
+// fallback only if the local GLB cannot be loaded; it must never replace the local car.
+let localCarLoaded=false;
 loader.load("/models/porsche_911_turbo_s_optimized.glb",gltf=>{
- installCar(gltf,1,"bundled Porsche fallback");
+ localCarLoaded=true;
+ installCar(gltf,2,"bundled black Porsche");
 },undefined,error=>{
- console.error("ELVAROX: bundled Porsche fallback failed:",error);
+ console.error("ELVAROX: bundled Porsche failed; trying emergency model:",error);
+ const emergencyURLs=[
+  "https://cdn.jsdelivr.net/gh/supercar3d/supercar_3D_asssets@main/basic/porsche/nine11/nine11.glb",
+  "https://raw.githubusercontent.com/supercar3d/supercar_3D_asssets/main/basic/porsche/nine11/nine11.glb"
+ ];
+ const tryEmergency=(index=0)=>{
+  if(index>=emergencyURLs.length)return;
+  loader.load(emergencyURLs[index],gltf=>{
+   if(!localCarLoaded)installCar(gltf,1,"emergency Porsche fallback");
+  },undefined,err=>{
+   console.error("ELVAROX: emergency Porsche failed:",err);
+   tryEmergency(index+1);
+  });
+ };
+ tryEmergency();
 });
 
 // Use the bundled Porsche model only. The external model has different materials
