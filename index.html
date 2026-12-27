@@ -632,45 +632,66 @@ for(let row=0;row<8;row++){
   cityAssetSlots.push({slot,side,assetIndex,height:cityAssetDefs[assetIndex].height*(row%4===0?1.12:1)});
  }
 }
-// Lightweight panoramic city backdrop: a high-resolution canvas image repeated
-// as two moving billboards behind the real roadside buildings.
-function createDistantCityTexture(){
+// Distant skyline only on the far LEFT and RIGHT sides, behind the roadside buildings.
+// The transparent canvas leaves the real night sky, stars and moon fully visible.
+function createSideSkylineTexture(){
  const canvas=document.createElement("canvas");
  canvas.width=2048;canvas.height=512;
  const ctx=canvas.getContext("2d");
- const sky=ctx.createLinearGradient(0,0,0,512);
- sky.addColorStop(0,"#101d34");sky.addColorStop(.48,"#243b59");sky.addColorStop(.78,"#52657a");sky.addColorStop(1,"#172536");
- ctx.fillStyle=sky;ctx.fillRect(0,0,2048,512);
- const haze=ctx.createLinearGradient(0,260,0,512);
- haze.addColorStop(0,"rgba(125,157,184,0)");haze.addColorStop(1,"rgba(91,119,145,.30)");
- ctx.fillStyle=haze;ctx.fillRect(0,240,2048,272);
- let seed=93271;
+ let seed=48291;
  const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
- let x=-12;
- while(x<2060){
-  const w=24+rand()*43,h=105+rand()*210,top=512-h;
-  ctx.fillStyle=rand()>.72?"#18283c":"#1a2c43";ctx.fillRect(x,top,w,h);
-  ctx.fillStyle="rgba(123,158,190,.18)";ctx.fillRect(x+2,top+3,Math.max(2,w-4),2);
-  if(w>42&&rand()>.45){ctx.fillStyle="#14243a";ctx.fillRect(x+w*.28,top-12,w*.44,12);ctx.fillStyle="rgba(115,150,185,.24)";ctx.fillRect(x+w*.28,top-12,w*.44,2);}
-  const cols=Math.max(2,Math.floor(w/8));
-  for(let col=0;col<cols;col++)for(let row=0;row<Math.floor(h/13);row++)if(rand()>.36){ctx.fillStyle=rand()>.72?"rgba(255,205,133,.78)":"rgba(133,190,224,.56)";ctx.fillRect(x+4+col*7,top+10+row*13,2.4,4.2);}
-  if(rand()>.78){ctx.fillStyle="#263b54";ctx.fillRect(x+w*.48,top-22,2,22);ctx.fillStyle="rgba(227,38,54,.7)";ctx.fillRect(x+w*.48-1,top-24,4,2);}
-  x+=w+3+rand()*8;
+ let x=-8;
+ while(x<2056){
+  const w=30+rand()*74,h=115+rand()*270,top=512-h;
+  const shade=Math.floor(17+rand()*15);
+  ctx.fillStyle="rgba("+shade+","+Math.floor(shade+9)+","+Math.floor(shade+24)+",.96)";
+  ctx.fillRect(x,top,w,h);
+  ctx.fillStyle="rgba(126,161,193,.18)";
+  ctx.fillRect(x+2,top+3,Math.max(2,w-4),2);
+  if(w>66&&rand()>.42){
+   ctx.fillStyle="rgba(14,26,43,.98)";
+   ctx.fillRect(x+w*.24,top-14,w*.52,14);
+   if(rand()>.5)ctx.fillRect(x+w*.42,top-25,w*.16,11);
+  }
+  const cols=Math.floor(w/9),rows=Math.floor(h/15);
+  for(let col=0;col<cols;col++){
+   for(let row=0;row<rows;row++){
+    if(rand()>.48){
+     ctx.fillStyle=rand()>.78?"rgba(255,205,137,.78)":"rgba(132,184,220,.52)";
+     ctx.fillRect(x+5+col*9,top+10+row*15,2.5,5);
+    }
+   }
+  }
+  if(rand()>.82){
+   ctx.fillStyle="rgba(100,135,170,.8)";
+   ctx.fillRect(x+w*.5,top-35,2,35);
+  }
+  x+=w+4+rand()*9;
  }
- const glow=ctx.createRadialGradient(1024,365,8,1024,365,650);
- glow.addColorStop(0,"rgba(151,183,208,.18)");glow.addColorStop(1,"rgba(151,183,208,0)");
- ctx.fillStyle=glow;ctx.fillRect(300,170,1448,342);
  const texture=new THREE.CanvasTexture(canvas);
  texture.colorSpace=THREE.SRGBColorSpace;
  texture.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
- texture.generateMipmaps=true;texture.minFilter=THREE.LinearMipmapLinearFilter;texture.magFilter=THREE.LinearFilter;
+ texture.generateMipmaps=true;
+ texture.minFilter=THREE.LinearMipmapLinearFilter;
+ texture.magFilter=THREE.LinearFilter;
  return texture;
 }
-const distantCityTexture=createDistantCityTexture();
-const distantCityMaterial=new THREE.MeshBasicMaterial({map:distantCityTexture,side:THREE.DoubleSide,depthWrite:false,fog:false});
-for(const z of [-150,-540]){
- const panel=new THREE.Mesh(new THREE.PlaneGeometry(360,90),distantCityMaterial);
- panel.position.set(0,39,z);panel.renderOrder=-2;worldGroup.add(panel);sceneryObjects.push(panel);
+const sideSkylineTexture=createSideSkylineTexture();
+const sideSkylineMaterial=new THREE.MeshBasicMaterial({
+ map:sideSkylineTexture,transparent:true,side:THREE.DoubleSide,
+ depthWrite:false,fog:false
+});
+// Two recycled skyline sections on each side create a continuous distant city,
+// while the middle remains completely open for the road and the moonlit horizon.
+for(const side of [-1,1]){
+ for(const z of [-170,-560]){
+  const skyline=new THREE.Mesh(new THREE.PlaneGeometry(390,52),sideSkylineMaterial);
+  skyline.rotation.y=side<0?Math.PI/2:-Math.PI/2;
+  skyline.position.set(side*82,25,z);
+  skyline.renderOrder=-1;
+  worldGroup.add(skyline);
+  sceneryObjects.push(skyline);
+ }
 }
 function addCityModel(gltf,slot,side,targetHeight){
  const model=gltf.scene.clone(true);
@@ -1087,7 +1108,7 @@ document.getElementById("start").addEventListener("click",()=>{
   vehicle.visible=true;
   vehicle.scale.setScalar(1);
   scene.background=new THREE.Color(0x172b43);
-  scene.fog=new THREE.Fog(0x172b43,155,470);
+  scene.fog=new THREE.Fog(0x172b43,165,455);
   document.body.classList.add("game-active");
   startEngineAudio();
   loadingScreen.classList.add("leaving");
