@@ -193,59 +193,68 @@ for(let i=0;i<34;i++){
  for(let floor=0;floor<Math.floor(h/5);floor++)box(.8,.8,.05,windowMat,x,.9+floor*4.5,z+d/2+.03);
 }
 
-// VEHICLE — use the complete downloaded Porsche 911 model only.
+// VEHICLE — full Porsche 911 Carrera 4S GLB, with a second host as backup.
 const vehicle=new THREE.Group();
 scene.add(vehicle);
 const wheels=[],frontWheels=[];
 vehicle.position.set(0,0,2.5);
 
-// FREE PORSCHE 911 CARRERA 4S
-// Original model: Lionsharp Studios, Sketchfab.
-// CC BY-SA 4.0: attribution and ShareAlike terms apply.
-// Hosted from the source repository's public GLB via jsDelivr.
-const modelURL="https://cdn.jsdelivr.net/gh/supercar3d/supercar_3D_asssets@main/basic/porsche/nine11/nine11.glb";
+const modelURLs=[
+ "https://cdn.jsdelivr.net/gh/supercar3d/supercar_3D_asssets@main/basic/porsche/nine11/nine11.glb",
+ "https://raw.githubusercontent.com/supercar3d/supercar_3D_asssets/main/basic/porsche/nine11/nine11.glb"
+];
 const loader=new GLTFLoader();
 let porscheLoaded=false;
+let modelAttempt=0;
 
-loader.load(modelURL,function(gltf){
- const model=gltf.scene;
- model.rotation.y=Math.PI;
- model.updateMatrixWorld(true);
+function loadPorsche(){
+ const url=modelURLs[modelAttempt];
+ loader.load(url,function(gltf){
+  const model=gltf.scene;
+  model.rotation.y=Math.PI;
+  model.updateMatrixWorld(true);
 
- const bounds=new THREE.Box3().setFromObject(model);
- const size=bounds.getSize(new THREE.Vector3());
- const center=bounds.getCenter(new THREE.Vector3());
- const largest=Math.max(size.x,size.z);
+  const bounds=new THREE.Box3().setFromObject(model);
+  const size=bounds.getSize(new THREE.Vector3());
+  const center=bounds.getCenter(new THREE.Vector3());
+  const largest=Math.max(size.x,size.z);
 
- if(bounds.isEmpty()||!largest||!Number.isFinite(largest)){
-  console.error("Porsche 911 model has invalid dimensions",size);
-  return;
- }
+  if(bounds.isEmpty()||!largest||!Number.isFinite(largest)){
+   console.error("Porsche 911 model has invalid dimensions",size);
+   return;
+  }
 
- const scale=4.2/largest;
- model.scale.setScalar(scale);
- model.position.x=-center.x*scale;
- model.position.z=-center.z*scale;
- model.position.y=-bounds.min.y*scale;
+  const scale=4.2/largest;
+  model.scale.setScalar(scale);
+  model.position.x=-center.x*scale;
+  model.position.z=-center.z*scale;
+  model.position.y=-bounds.min.y*scale;
 
- model.traverse(object=>{
-  if(object.isMesh){
-   object.castShadow=true;
-   object.receiveShadow=true;
-   object.frustumCulled=false;
-   const mats=Array.isArray(object.material)?object.material:[object.material];
-   mats.forEach(material=>{
-    if(material&&"envMapIntensity" in material)material.envMapIntensity=1.35;
-   });
+  model.traverse(object=>{
+   if(object.isMesh){
+    object.castShadow=true;
+    object.receiveShadow=true;
+    object.frustumCulled=false;
+    const mats=Array.isArray(object.material)?object.material:[object.material];
+    mats.forEach(material=>{
+     if(material&&"envMapIntensity" in material)material.envMapIntensity=1.35;
+     if(material&&material.map)material.map.anisotropy=renderer.capabilities.getMaxAnisotropy();
+    });
+   }
+  });
+
+  vehicle.add(model);
+  porscheLoaded=true;
+  console.log("ELVAROX: full Porsche 911 Carrera 4S loaded from",url,size);
+ },undefined,error=>{
+  console.error("Porsche 911 model loading error:",url,error);
+  if(modelAttempt<modelURLs.length-1){
+   modelAttempt++;
+   loadPorsche();
   }
  });
-
- vehicle.add(model);
- porscheLoaded=true;
- console.log("ELVAROX: full Porsche 911 Carrera 4S loaded",size);
-},undefined,error=>{
- console.error("Porsche 911 model loading error:",error);
-});
+}
+loadPorsche();
 
 // GROUND SHADOW
 const shadow=new THREE.Mesh(
