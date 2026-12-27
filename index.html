@@ -514,8 +514,8 @@ import {DRACOLoader} from "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/j
 
 // SCENE — ELVAROX REAL-ASSET DOWNTOWN
 const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x172b43);
-scene.fog=new THREE.Fog(0x172b43,165,455);
+scene.background=new THREE.Color(0x030711);
+scene.fog=new THREE.Fog(0x050a16,185,470);
 const worldGroup=new THREE.Group();
 scene.add(worldGroup);
 
@@ -541,9 +541,9 @@ starGeometry.setAttribute("position",new THREE.Float32BufferAttribute(starPositi
 const stars=new THREE.Points(starGeometry,new THREE.PointsMaterial({color:0xd9e8ff,size:2, sizeAttenuation:false,transparent:true,opacity:.82,depthWrite:false}));
 stars.frustumCulled=false;scene.add(stars);
 const moonGlow=new THREE.Mesh(new THREE.SphereGeometry(10,20,14),new THREE.MeshBasicMaterial({color:0x9dbce5,transparent:true,opacity:.13,side:THREE.BackSide,depthWrite:false}));
-moonGlow.position.set(-54,49,-190);scene.add(moonGlow);
+moonGlow.position.set(0,56,-225);scene.add(moonGlow);
 const moon=new THREE.Mesh(new THREE.SphereGeometry(6.2,28,20),new THREE.MeshBasicMaterial({color:0xe8edf2}));
-moon.position.set(-54,49,-190);scene.add(moon);
+moon.position.set(0,56,-225);scene.add(moon);
 
 const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,620);
 camera.position.set(0,4.3,10.5);
@@ -567,7 +567,7 @@ document.body.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xb9d2f2,0x26313b,.92));
 scene.add(new THREE.AmbientLight(0x8ca4c2,.34));
 const moonLight=new THREE.DirectionalLight(0xc5d9ff,.9);
-moonLight.position.set(-54,49,-170);scene.add(moonLight);
+moonLight.position.set(0,56,-205);scene.add(moonLight);
 const frontFill=new THREE.DirectionalLight(0x9fbce8,.38);
 frontFill.position.set(5,12,25);scene.add(frontFill);
 const sideFill=new THREE.PointLight(0x2879bd,.55,100);
@@ -632,67 +632,65 @@ for(let row=0;row<8;row++){
   cityAssetSlots.push({slot,side,assetIndex,height:cityAssetDefs[assetIndex].height*(row%4===0?1.12:1)});
  }
 }
-// Distant skyline only on the far LEFT and RIGHT sides, behind the roadside buildings.
-// The transparent canvas leaves the real night sky, stars and moon fully visible.
-function createSideSkylineTexture(){
- const canvas=document.createElement("canvas");
- canvas.width=2048;canvas.height=512;
- const ctx=canvas.getContext("2d");
- let seed=48291;
- const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
- let x=-8;
- while(x<2056){
-  const w=30+rand()*74,h=115+rand()*270,top=512-h;
-  const shade=Math.floor(17+rand()*15);
-  ctx.fillStyle="rgba("+shade+","+Math.floor(shade+9)+","+Math.floor(shade+24)+",.96)";
-  ctx.fillRect(x,top,w,h);
-  ctx.fillStyle="rgba(126,161,193,.18)";
-  ctx.fillRect(x+2,top+3,Math.max(2,w-4),2);
-  if(w>66&&rand()>.42){
-   ctx.fillStyle="rgba(14,26,43,.98)";
-   ctx.fillRect(x+w*.24,top-14,w*.52,14);
-   if(rand()>.5)ctx.fillRect(x+w*.42,top-25,w*.16,11);
-  }
-  const cols=Math.floor(w/9),rows=Math.floor(h/15);
-  for(let col=0;col<cols;col++){
-   for(let row=0;row<rows;row++){
-    if(rand()>.48){
-     ctx.fillStyle=rand()>.78?"rgba(255,205,137,.78)":"rgba(132,184,220,.52)";
-     ctx.fillRect(x+5+col*9,top+10+row*15,2.5,5);
-    }
+// TRUE 3D distant downtown skyline — no panorama cards or flat image planes.
+let skylineSeed=92741;
+function skylineRand(){skylineSeed=(skylineSeed*1664525+1013904223)>>>0;return skylineSeed/4294967296;}
+const skylineBodyMats=[
+ new THREE.MeshStandardMaterial({color:0x101a2a,roughness:.94,metalness:.08}),
+ new THREE.MeshStandardMaterial({color:0x131e30,roughness:.92,metalness:.1}),
+ new THREE.MeshStandardMaterial({color:0x182338,roughness:.9,metalness:.12}),
+ new THREE.MeshStandardMaterial({color:0x0b1423,roughness:.96,metalness:.06})
+];
+const skylineRoofMat=new THREE.MeshStandardMaterial({color:0x080e19,roughness:.9,metalness:.12});
+const skylineTrimMat=new THREE.MeshStandardMaterial({color:0x26374d,roughness:.72,metalness:.28});
+const skylineWindowMats=[
+ new THREE.MeshStandardMaterial({color:0x34465a,emissive:0x8bb9e8,emissiveIntensity:.42,roughness:.5}),
+ new THREE.MeshStandardMaterial({color:0x51402c,emissive:0xffbd70,emissiveIntensity:.5,roughness:.5})
+];
+const skylineWindowGeometry=new THREE.BoxGeometry(.12,.72,1.05);
+const skylineSections=[];
+function makeThreeDimensionalSkyline(z){
+ const section=new THREE.Group();
+ section.position.z=z;worldGroup.add(section);sceneryObjects.push(section);
+ const coolWindows=new THREE.InstancedMesh(skylineWindowGeometry,skylineWindowMats[0],360);
+ const warmWindows=new THREE.InstancedMesh(skylineWindowGeometry,skylineWindowMats[1],180);
+ coolWindows.count=0;warmWindows.count=0;
+ const dummy=new THREE.Object3D();let coolCount=0,warmCount=0;
+ for(const side of [-1,1]){
+  for(let row=0;row<4;row++){
+   const height=19+skylineRand()*37,width=9+skylineRand()*8,depth=12+skylineRand()*9;
+   const x=side*(47+skylineRand()*31),bz=-row*24-(skylineRand()*7);
+   const body=new THREE.Mesh(new THREE.BoxGeometry(width,height,depth),skylineBodyMats[Math.floor(skylineRand()*skylineBodyMats.length)]);
+   body.position.set(x,height*.5-.25,bz);body.castShadow=false;body.receiveShadow=false;section.add(body);
+   if(skylineRand()>.34){
+    const crownH=2+skylineRand()*4;
+    const crown=new THREE.Mesh(new THREE.BoxGeometry(width*(.48+skylineRand()*.22),crownH,depth*(.55+skylineRand()*.2)),skylineRoofMat);
+    crown.position.set(x,height+crownH*.5-.25,bz);section.add(crown);
+   }
+   if(skylineRand()>.62){
+    const rooftop=new THREE.Mesh(new THREE.BoxGeometry(1.1,3+skylineRand()*3,1.1),skylineTrimMat);
+    rooftop.position.set(x+side*(width*.18),height+2,bz-depth*.12);section.add(rooftop);
+   }
+   const facadeX=x-side*(width*.5+.075);
+   const columns=Math.max(2,Math.floor(depth/4.2)),floors=Math.max(3,Math.floor(height/3.5));
+   for(let floor=0;floor<floors;floor++)for(let col=0;col<columns;col++){
+    if(skylineRand()>.34)continue;
+    dummy.position.set(facadeX,1.6+floor*3.25,bz-depth*.5+1.8+col*((depth-3.6)/Math.max(1,columns-1)));
+    dummy.rotation.set(0,0,0);dummy.scale.set(1,1,1);dummy.updateMatrix();
+    if(skylineRand()>.76&&warmCount<180)warmWindows.setMatrixAt(warmCount++,dummy.matrix);
+    else if(coolCount<360)coolWindows.setMatrixAt(coolCount++,dummy.matrix);
+   }
+   if(row===1&&skylineRand()>.45){
+    const strip=new THREE.Mesh(new THREE.BoxGeometry(.16,height*.72,.18),skylineWindowMats[0]);
+    strip.position.set(x-side*(width*.5+.13),height*.52,bz+depth*.28);section.add(strip);
    }
   }
-  if(rand()>.82){
-   ctx.fillStyle="rgba(100,135,170,.8)";
-   ctx.fillRect(x+w*.5,top-35,2,35);
-  }
-  x+=w+4+rand()*9;
  }
- const texture=new THREE.CanvasTexture(canvas);
- texture.colorSpace=THREE.SRGBColorSpace;
- texture.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
- texture.generateMipmaps=true;
- texture.minFilter=THREE.LinearMipmapLinearFilter;
- texture.magFilter=THREE.LinearFilter;
- return texture;
+ coolWindows.count=coolCount;warmWindows.count=warmCount;
+ coolWindows.instanceMatrix.needsUpdate=true;warmWindows.instanceMatrix.needsUpdate=true;
+ section.add(coolWindows,warmWindows);skylineSections.push(section);
 }
-const sideSkylineTexture=createSideSkylineTexture();
-const sideSkylineMaterial=new THREE.MeshBasicMaterial({
- map:sideSkylineTexture,transparent:true,side:THREE.DoubleSide,
- depthWrite:false,fog:false
-});
-// Two recycled skyline sections on each side create a continuous distant city,
-// while the middle remains completely open for the road and the moonlit horizon.
-for(const side of [-1,1]){
- for(const z of [-170,-560]){
-  const skyline=new THREE.Mesh(new THREE.PlaneGeometry(390,52),sideSkylineMaterial);
-  skyline.rotation.y=side<0?Math.PI/2:-Math.PI/2;
-  skyline.position.set(side*82,25,z);
-  skyline.renderOrder=-1;
-  worldGroup.add(skyline);
-  sceneryObjects.push(skyline);
- }
-}
+for(const z of [-45,-145,-245,-345])makeThreeDimensionalSkyline(z);
 function addCityModel(gltf,slot,side,targetHeight){
  const model=gltf.scene.clone(true);
  const bounds=new THREE.Box3().setFromObject(model);
@@ -1107,8 +1105,8 @@ document.getElementById("start").addEventListener("click",()=>{
   menuStage.visible=false;
   vehicle.visible=true;
   vehicle.scale.setScalar(1);
-  scene.background=new THREE.Color(0x172b43);
-  scene.fog=new THREE.Fog(0x172b43,165,455);
+  scene.background=new THREE.Color(0x030711);
+  scene.fog=new THREE.Fog(0x050a16,185,470);
   document.body.classList.add("game-active");
   startEngineAudio();
   loadingScreen.classList.add("leaving");
