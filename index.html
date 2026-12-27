@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="uk">
 <head>
@@ -414,13 +413,15 @@ for(const x of [-.7,.7]){
 vehicle.position.set(0,0,2.5);
 
 // LOAD REAL PORSCHE MODEL
-const modelURL="/public/models/porsche_911_turbo_s_optimized.glb";
+// IMPORTANT: Vercel serves files from public/ without /public in URL.
+const modelURL="/models/porsche_911_turbo_s_optimized.glb";
 const loader=new THREE.GLTFLoader();
 
 loader.load(
  modelURL,
  function(gltf){
   const model=gltf.scene;
+
   model.rotation.y=Math.PI;
 
   const bounds=new THREE.Box3().setFromObject(model);
@@ -428,6 +429,7 @@ loader.load(
   const center=bounds.getCenter(new THREE.Vector3());
 
   const largestDimension=Math.max(size.x,size.z);
+
   if(!largestDimension || !isFinite(largestDimension)){
    console.error("ELVAROX: invalid Porsche model dimensions");
    return;
@@ -454,7 +456,10 @@ loader.load(
  },
  undefined,
  function(error){
-  console.error("ELVAROX: Porsche model could not load. Backup car remains active.",error);
+  console.error(
+   "ELVAROX: Porsche model could not load. Backup car remains active.",
+   error
+  );
  }
 );
 
@@ -583,12 +588,12 @@ function animate(now){
   vehicle.position.y+=(suspension-vehicle.position.y)*
    Math.min(1,3*dt);
 
-  // FRONT WHEEL STEERING
+  // FRONT WHEEL STEERING - BACKUP CAR
   frontWheels.forEach(w=>{
    w.rotation.y=steer*.8;
   });
 
-  // WHEEL ROTATION
+  // WHEEL ROTATION - BACKUP CAR
   wheels.forEach(w=>{
    w.rotation.x+=speedMS*.12*dt;
   });
