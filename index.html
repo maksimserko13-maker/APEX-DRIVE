@@ -725,6 +725,13 @@ function makeBusiness(kind,side,z,index){
  const roof=new THREE.Mesh(new THREE.BoxGeometry(width+.55,.55,depth+.55),businessDark);roof.position.y=height+.22;root.add(roof);
  const sign=new THREE.Mesh(new THREE.BoxGeometry(.22,1.25,fuel?6.8:7.2),businessNeon[index%businessNeon.length]);
  sign.position.set(face-side*.2,height-.55,0);root.add(sign);
+ const signCanvas=document.createElement("canvas");signCanvas.width=512;signCanvas.height=128;
+ const signCtx=signCanvas.getContext("2d");signCtx.fillStyle="#101722";signCtx.fillRect(0,0,512,128);
+ signCtx.fillStyle="#f4f8ff";signCtx.font="bold 66px Arial";signCtx.textAlign="center";signCtx.textBaseline="middle";
+ signCtx.shadowColor="#8bdcff";signCtx.shadowBlur=14;signCtx.fillText(kind,256,66);
+ const signTexture=new THREE.CanvasTexture(signCanvas);signTexture.colorSpace=THREE.SRGBColorSpace;
+ const signFace=new THREE.Mesh(new THREE.PlaneGeometry(fuel?6.45:6.85,1.02),new THREE.MeshBasicMaterial({map:signTexture}));
+ signFace.position.set(face-side*.34,height-.55,0);signFace.rotation.y=side<0?Math.PI/2:-Math.PI/2;root.add(signFace);
  const awning=new THREE.Mesh(new THREE.BoxGeometry(1.8,.28,depth*.82),businessNeon[index%businessNeon.length]);
  awning.position.set(face-side*.9,height*.64,0);root.add(awning);
  for(const zz of [-depth*.36,depth*.36]){
