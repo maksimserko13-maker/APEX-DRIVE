@@ -238,13 +238,11 @@ function prepareCarModel(gltf){
     if(material&&"envMapIntensity" in material)material.envMapIntensity=1.35;
     if(material&&material.map){
      material.map.anisotropy=renderer.capabilities.getMaxAnisotropy();
-     // Darken only the bundled Porsche's body-paint material; preserve its texture and every other material.
-     if(material.name==="Material.053"){
-      material.color.set(0x080a0e);
-      material.metalness=.72;
-      material.roughness=.24;
-      material.needsUpdate=true;
-     }
+     // The bundled Porsche has one textured body-paint material. Tint it black without removing its texture.
+     material.color.set(0x080a0e);
+     material.metalness=.72;
+     material.roughness=.24;
+     material.needsUpdate=true;
     }
    });
   }
