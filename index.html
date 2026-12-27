@@ -816,11 +816,12 @@ function startEngineAudio(){
  engineMaster.gain.linearRampToValueAtTime(.045,now+1.1);
 }
 
-// MENU MUSIC — "Phonk sample" by Zanahary (CC0 1.0, Wikimedia Commons).
-// 14-second drift-phonk loop; CC0 permits reuse and modification.
+// MENU MUSIC — "Negative (Phonk House)" by Alexi Action x Dedpled.
+// 2:16 full track hosted on Wikimedia Commons; Creative Commons BY 3.0.
+// Attribution is also shown in the Settings panel.
 const menuTrack=document.createElement("audio");
 menuTrack.id="elvaroxMenuMusic";
-menuTrack.src="https://upload.wikimedia.org/wikipedia/commons/2/2c/Phonk_sample.ogg";
+menuTrack.src="https://upload.wikimedia.org/wikipedia/commons/d/dd/Alexi_Action%2C_Dedpled_-_Negative_%28Phonk_House%29.opus";
 menuTrack.preload="auto";
 menuTrack.loop=true;
 menuTrack.volume=.42;
@@ -917,7 +918,7 @@ const panelContent={
  dealership:["02","DEALERSHIP","Discover and purchase new cars here. The dealership and car collection are in development."],
  races:["03","RACES","Race events, challenges and new routes will be added as the open world expands."],
  profile:["04","PROFILE","Driver profile, progress and statistics are planned for a future update."],
- settings:["05","SETTINGS","Driving controls: use the left and right buttons to steer, GAS to accelerate and BRAKE to slow down."]
+ settings:["05","SETTINGS","Driving controls: use the left and right buttons to steer, GAS to accelerate and BRAKE to slow down. Menu music: “Negative (Phonk House)” by Alexi Action x Dedpled — CC BY 3.0."]
 };
 const menuPanel=document.getElementById("menuPanel");
 document.querySelectorAll(".nav-tile").forEach(button=>{
