@@ -816,31 +816,48 @@ function startEngineAudio(){
  engineMaster.gain.linearRampToValueAtTime(.045,now+1.1);
 }
 
-// MENU MUSIC — real CC0 cinematic track
-// "Inversions - Part 1" by TRG Banks, CC0 1.0 (commercial use permitted).
+// MENU MUSIC — direct MP3 from Free Music Archive (CC0 1.0).
+// "Inversions - Part 1" by TRG Banks. The previous Uncommon Ear URL was a page endpoint,
+// not a playable audio file; use the verified direct MP3 media URL instead.
 const menuTrack=document.createElement("audio");
-menuTrack.src="https://uncommonear.com/a/fm-3e55c48f72";
-menuTrack.loop=true;
+menuTrack.id="elvaroxMenuMusic";
+menuTrack.src="https://files.freemusicarchive.org/storage-freemusicarchive-org/music/Music_for_Video/TRG_Banks/Inversions/TRG_Banks_-_01_-_Inversions_-_Part_1.mp3";
 menuTrack.preload="auto";
-menuTrack.volume=.28;
-menuTrack.playsInline=true;
+menuTrack.loop=true;
+menuTrack.volume=.42;
 menuTrack.setAttribute("playsinline","");
 menuTrack.setAttribute("webkit-playsinline","");
 document.body.appendChild(menuTrack);
 let menuMusicStarted=false;
+let menuMusicRetrying=false;
+menuTrack.addEventListener("error",()=>{
+ if(menuMusicRetrying)return;
+ menuMusicRetrying=true;
+ // Wikimedia Commons mirror of the same CC0 recording (MP3 transcode).
+ menuTrack.src="https://upload.wikimedia.org/wikipedia/commons/transcoded/b/bb/TRG_Banks_-_01_-_Inversions_-_Part_1.ogg/TRG_Banks_-_01_-_Inversions_-_Part_1.ogg.mp3";
+ menuTrack.load();
+ if(!started)startMenuMusic();
+});
+menuTrack.addEventListener("playing",()=>{menuMusicStarted=true;});
+menuTrack.addEventListener("pause",()=>{menuMusicStarted=false;});
 function startMenuMusic(){
  if(started)return;
  if(!menuTrack.paused){
   menuMusicStarted=true;
   return;
  }
- const playAttempt=menuTrack.play();
- if(playAttempt&&typeof playAttempt.then==="function"){
-  playAttempt.then(()=>{menuMusicStarted=true;}).catch(error=>{
-   console.warn("ELVAROX: menu music awaits another user interaction.",error);
-  });
- }else{
-  menuMusicStarted=true;
+ // play() is called directly inside the user's tap handler for iOS Safari.
+ try{
+  const attempt=menuTrack.play();
+  if(attempt&&typeof attempt.then==="function"){
+   attempt.then(()=>{menuMusicStarted=true;}).catch(error=>{
+    menuMusicStarted=false;
+    console.warn("ELVAROX menu music playback was blocked; waiting for the next tap.",error);
+   });
+  }
+ }catch(error){
+  menuMusicStarted=false;
+  console.warn("ELVAROX menu music could not start.",error);
  }
 }
 function stopMenuMusic(){
@@ -861,9 +878,12 @@ function updateEngineAudio(){
 }
 
 // Browsers require a user gesture before audio can start on mobile.
-document.addEventListener("pointerdown",()=>{
- if(!started)startMenuMusic();
-},{capture:true});
+// Start the menu soundtrack on the first real touch/click, then retry on later menu taps.
+["pointerdown","touchend","click"].forEach(eventName=>{
+ document.addEventListener(eventName,()=>{
+  if(!started&&menuTrack.paused)startMenuMusic();
+ },{capture:true,passive:true});
+});
 
 // BUTTONS
 function hold(id,callback){
