@@ -74,7 +74,47 @@ body:not(.game-active) #hud .speed,body:not(.game-active) #hud #controls,body:no
 .menu-panel p{font-size:11px;line-height:1.7;color:#b5bdc8}
 .panel-status{margin-top:22px;padding-top:13px;border-top:1px solid #ffffff22;font-size:8px;letter-spacing:1.5px;color:#8e97a3}
 .panel-status b{display:block;margin-top:7px;color:#e32636;font-size:9px}
+/* REFINED CINEMATIC MENU — clean alignment and isolated car backdrop */
+#message{background:linear-gradient(90deg,rgba(5,7,10,.97) 0%,rgba(5,7,10,.88) 35%,rgba(5,7,10,.25) 76%,rgba(5,7,10,.45) 100%),linear-gradient(0deg,rgba(4,6,9,.55),transparent 55%);text-shadow:none}
+.menu-top{top:calc(env(safe-area-inset-top) + 18px);left:clamp(24px,5vw,64px);right:clamp(24px,5vw,64px)}
+.menu-brand{font-size:clamp(21px,2.8vw,28px);letter-spacing:4px;line-height:1}
+.menu-brand small{font-size:7px;letter-spacing:2.5px}
+.menu-hero{left:clamp(28px,6vw,78px);top:53%;transform:translateY(-50%);width:min(42vw,390px);max-width:390px}
+.menu-hero h1{font-size:clamp(48px,7.2vw,82px);line-height:.9;letter-spacing:-2px;white-space:nowrap}
+.menu-hero h1 em{-webkit-text-stroke:1px #f4f5f7}
+.primary-cta{width:218px;min-width:0;height:52px;margin-top:24px;padding:0 16px;gap:12px}
+.menu-nav{right:clamp(24px,5vw,64px);top:53%;transform:translateY(-50%);width:clamp(164px,20vw,205px);background:rgba(7,9,13,.64);border-top:1px solid #ffffff45}
+.nav-tile{height:49px;grid-template-columns:24px minmax(0,1fr) 16px;padding:0 10px;min-width:0}
+.nav-tile:hover,.nav-tile.active{padding-left:8px}
+.nav-number{font-size:7px}
+.nav-name{font-size:9px;letter-spacing:1.6px;white-space:nowrap}
+.nav-arrow{font-size:13px}
+.menu-panel{right:clamp(24px,5vw,64px);top:53%;transform:translate(12px,-50%);width:clamp(210px,25vw,270px);padding:22px 18px}
+.menu-panel.open{transform:translate(0,-50%)}
+.panel-close{font-size:22px}
+.menu-panel h2{font-size:20px;margin:14px 0 8px}
+.menu-panel p{font-size:10px;line-height:1.55}
+.panel-status{margin-top:16px}
+@media (max-height:500px) and (orientation:landscape){
+ .menu-top{top:calc(env(safe-area-inset-top) + 10px)}
+ .menu-brand{font-size:19px}
+ .menu-brand small{margin-top:3px;font-size:6px}
+ .menu-hero{left:6vw;top:54%;width:40vw}
+ .menu-hero h1{font-size:clamp(42px,8vh,64px)}
+ .primary-cta{height:44px;width:190px;margin-top:15px;font-size:9px}
+ .menu-nav{right:5vw;top:54%;width:175px}
+ .nav-tile{height:40px}
+ .menu-panel{top:54%;max-height:72vh;overflow:auto}
+}
+@media (max-width:700px) and (orientation:landscape){
+ .menu-hero{left:5vw;width:39vw}
+ .menu-hero h1{font-size:clamp(40px,7.5vw,62px)}
+ .menu-nav{right:4vw;width:165px}
+ .nav-tile{height:42px}
+ .menu-brand{letter-spacing:3px}
+}
 body.game-active #message{display:none}
+
 
 #portraitNotice{display:none;position:fixed;inset:0;z-index:30;background:#08090c;color:white;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:30px}
 #portraitNotice strong{font-size:20px;letter-spacing:3px}
@@ -119,14 +159,10 @@ body.game-active #message{display:none}
 <div id="message" aria-label="ELVAROX main menu">
  <header class="menu-top">
   <div class="menu-brand">ELVARO<span>X</span><small>XROS GAMES STUDIO</small></div>
-  <div class="menu-status"><i></i> OPEN WORLD <span>•</span> FREE DRIVE</div>
  </header>
  <section class="menu-hero">
-  <div class="hero-kicker"><span></span> THE NEW DRIVING EXPERIENCE</div>
   <h1>OWN THE<br/><em>NIGHT.</em></h1>
-  <p class="hero-copy">THE CITY IS YOURS.<br/>TAKE THE WHEEL.</p>
   <button id="start" class="primary-cta"><span>START DRIVING</span><b>↗</b></button>
-  <div class="hero-footnote">PORSCHE 911 TURBO S <span>—</span> PERFORMANCE SERIES</div>
  </section>
  <nav class="menu-nav" aria-label="Main navigation">
   <button class="nav-tile active" data-panel="garage"><span class="nav-number">01</span><span class="nav-name">GARAGE</span><span class="nav-arrow">↗</span></button>
@@ -135,7 +171,6 @@ body.game-active #message{display:none}
   <button class="nav-tile" data-panel="profile"><span class="nav-number">04</span><span class="nav-name">PROFILE</span><span class="nav-arrow">↗</span></button>
   <button class="nav-tile" data-panel="settings"><span class="nav-number">05</span><span class="nav-name">SETTINGS</span><span class="nav-arrow">↗</span></button>
  </nav>
- <footer class="menu-footer"><span>ELVAROX <b>///</b> RACING EXPERIENCE</span><span>BUILT TO DRIVE <i>●</i></span></footer>
  <div id="menuPanel" class="menu-panel" aria-live="polite">
   <button id="closePanel" class="panel-close" aria-label="Close">×</button>
   <div class="panel-kicker">ELVAROX / <span id="panelIndex">01</span></div>
@@ -158,8 +193,10 @@ import {RoomEnvironment} from "https://cdn.jsdelivr.net/npm/three@0.180.0/exampl
 
 // SCENE
 const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x8999a8);
+scene.background=new THREE.Color(0x07090d);
 scene.fog=new THREE.Fog(0x8999a8,75,220);
+const worldGroup=new THREE.Group();
+scene.add(worldGroup);
 
 const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,450);
 camera.position.set(0,4.3,10.5);
@@ -220,7 +257,7 @@ const paintMat=new THREE.MeshStandardMaterial({color:0xf2f3f5,metalness:.22,roug
 const chromeMat=new THREE.MeshStandardMaterial({color:0x9ca6b1,metalness:.8,roughness:.28});
 const redLightMat=new THREE.MeshStandardMaterial({color:0xff101c,emissive:0xc90012,emissiveIntensity:1.5});
 
-function box(w,h,d,material,x,y,z,parent=scene){
+function box(w,h,d,material,x,y,z,parent=worldGroup){
  const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);
  mesh.position.set(x,y,z);
  parent.add(mesh);
@@ -259,6 +296,7 @@ const vehicle=new THREE.Group();
 scene.add(vehicle);
 const wheels=[],frontWheels=[];
 vehicle.position.set(0,0,2.5);
+worldGroup.visible=false;
 
 const loader=new GLTFLoader();
 const dracoLoader=new DRACOLoader();
@@ -447,6 +485,8 @@ hold("right",v=>right=v);
 
 document.getElementById("start").addEventListener("click",()=>{
  started=true;
+ worldGroup.visible=true;
+ scene.background=new THREE.Color(0x8999a8);
  document.body.classList.add("game-active");
  startEngineAudio();
 });
@@ -537,11 +577,16 @@ function animate(now){
  }
 
  updateEngineAudio();
- const cameraTargetX=vehicle.position.x*.48;
- camera.position.x+=(cameraTargetX-camera.position.x)*Math.min(1,2.2*dt);
- camera.position.y+=(4.3-camera.position.y)*Math.min(1,2*dt);
- camera.position.z+=(10.5-camera.position.z)*Math.min(1,2*dt);
- camera.lookAt(vehicle.position.x,.95,-2.3);
+ if(started){
+  const cameraTargetX=vehicle.position.x*.48;
+  camera.position.x+=(cameraTargetX-camera.position.x)*Math.min(1,2.2*dt);
+  camera.position.y+=(4.3-camera.position.y)*Math.min(1,2*dt);
+  camera.position.z+=(10.5-camera.position.z)*Math.min(1,2*dt);
+  camera.lookAt(vehicle.position.x,.95,-2.3);
+ }else{
+  camera.position.set(5.8,3.1,8.5);
+  camera.lookAt(vehicle.position.x,.82,2.5);
+ }
  shadow.position.x=vehicle.position.x;
  renderer.render(scene,camera);
 }
