@@ -398,9 +398,8 @@ loader.load(modelURL,function(gltf){
    object.receiveShadow=true;
    object.frustumCulled=false;
    const mats=Array.isArray(object.material)?object.material:[object.material];
-   mats.forEach(material=>{if(material&&"envMapIntensity" in material){material.envMapIntensity=1.35;material.needsUpdate=true;}});
-   const mats=Array.isArray(object.material)?object.material:[object.material];
    mats.forEach(material=>{
+    if(material&&"envMapIntensity" in material){material.envMapIntensity=1.35;}
     if(material&&material.name==="Material.007"){
      material.color.set(0xf5f6f8);
      if("metalness" in material)material.metalness=.18;
