@@ -251,14 +251,24 @@ function prepareCarModel(gltf){
                            elvaroxPaint.g > elvaroxPaint.b * 1.12 &&
                            elvaroxPaint.r > 0.12 && elvaroxPaint.g > 0.055;
         if (elvaroxRust) {
-         vec3 elvaroxGraphite = vec3(elvaroxLuma * 0.30,
-                                     elvaroxLuma * 0.39,
-                                     elvaroxLuma * 0.52);
-         diffuseColor.rgb = mix(elvaroxPaint, elvaroxGraphite, 0.92);
+         // Deep black metallic paint: retain the original panel shading,
+         // but replace the rusty hue with a near-black neutral finish.
+         vec3 elvaroxBlackMetal = vec3(elvaroxLuma * 0.16,
+                                       elvaroxLuma * 0.19,
+                                       elvaroxLuma * 0.23);
+         diffuseColor.rgb = mix(elvaroxPaint, elvaroxBlackMetal, 0.98);
         }`
       );
      };
-     material.customProgramCacheKey=()=>"elvarox-rust-to-graphite-v1";
+     shader.fragmentShader=shader.fragmentShader.replace(
+      "#include <roughnessmap_fragment>",
+      "#include <roughnessmap_fragment>\\n        if (elvaroxRust) roughnessFactor = 0.20;"
+     );
+     shader.fragmentShader=shader.fragmentShader.replace(
+      "#include <metalnessmap_fragment>",
+      "#include <metalnessmap_fragment>\\n        if (elvaroxRust) metalnessFactor = 0.82;"
+     );
+     material.customProgramCacheKey=()=>"elvarox-black-metal-v2";
      material.needsUpdate=true;
     }
    });
