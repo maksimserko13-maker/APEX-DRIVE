@@ -381,9 +381,18 @@ loader.load(modelURL,function(gltf){
 
   model.traverse(object=>{
    if(object.isMesh){
-    object.castShadow=false;
-    object.receiveShadow=false;
+    object.castShadow=true;
+    object.receiveShadow=true;
     object.frustumCulled=false;
+    const materials=Array.isArray(object.material)?object.material:[object.material];
+    materials.forEach(material=>{
+     if(material && material.name==="Material.007"){
+      material.color.set(0xf4f5f7);
+      material.metalness=0.28;
+      material.roughness=0.22;
+      material.needsUpdate=true;
+     }
+    });
    }
   });
 
@@ -407,9 +416,9 @@ loader.load(modelURL,function(gltf){
 setTimeout(()=>{
  if(!porscheLoaded){
   car.visible=true;
-  console.warn("ELVAROX: using backup vehicle");
+  console.error("ELVAROX: Porsche GLB did not finish loading within 30 seconds; backup vehicle shown");
  }
-},9000);
+},30000);
 
 // GROUND SHADOW
 const shadow=new THREE.Mesh(
