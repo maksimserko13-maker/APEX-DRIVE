@@ -260,14 +260,6 @@ function prepareCarModel(gltf){
         }`
       );
      };
-     shader.fragmentShader=shader.fragmentShader.replace(
-      "#include <roughnessmap_fragment>",
-      "#include <roughnessmap_fragment>\\n        if (elvaroxRust) roughnessFactor = 0.20;"
-     );
-     shader.fragmentShader=shader.fragmentShader.replace(
-      "#include <metalnessmap_fragment>",
-      "#include <metalnessmap_fragment>\\n        if (elvaroxRust) metalnessFactor = 0.82;"
-     );
      material.customProgramCacheKey=()=>"elvarox-black-metal-v2";
      material.needsUpdate=true;
     }
