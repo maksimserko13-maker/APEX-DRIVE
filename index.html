@@ -77,6 +77,18 @@ body:not(.game-active) #hud .speed,body:not(.game-active) #hud #controls,body:no
 /* REFINED CINEMATIC MENU — clean alignment and isolated car backdrop */
 #message{background:linear-gradient(90deg,rgba(5,7,10,.96) 0%,rgba(5,7,10,.78) 30%,rgba(5,7,10,.08) 68%,rgba(5,7,10,.16) 100%),linear-gradient(0deg,rgba(4,6,9,.35),transparent 58%);text-shadow:none}
 #message:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 76% 48%,rgba(27,116,190,.17),transparent 35%),radial-gradient(ellipse at 88% 76%,rgba(227,38,54,.16),transparent 28%);mix-blend-mode:screen}
+/* REAL PHOTOGRAPHIC PORSCHE SHOWROOM BACKDROP */
+#message{
+ background-image:
+  linear-gradient(90deg,rgba(4,7,12,.94) 0%,rgba(4,7,12,.76) 27%,rgba(4,7,12,.20) 58%,rgba(4,7,12,.06) 100%),
+  linear-gradient(0deg,rgba(3,5,9,.42),transparent 48%),
+  url("https://a.storyblok.com/f/329189/1080x810/4eec970145/sanantonio-new-9113.jpeg/m/3840x0/filters%3Aquality%2875%29");
+ background-size:cover,cover,cover;
+ background-position:center,center,center 56%;
+ background-repeat:no-repeat;
+}
+#message:before{background:linear-gradient(115deg,rgba(15,35,55,.10),transparent 58%),linear-gradient(0deg,rgba(0,0,0,.12),transparent 55%);mix-blend-mode:normal}
+
 .menu-top,.menu-hero,.menu-nav,.menu-panel,.menu-footer{z-index:1}
 .menu-top{top:calc(env(safe-area-inset-top) + 18px);left:clamp(24px,5vw,64px);right:clamp(24px,5vw,64px)}
 .menu-brand{font-size:clamp(21px,2.8vw,28px);letter-spacing:4px;line-height:1}
@@ -309,12 +321,13 @@ const vehicle=new THREE.Group();
 scene.add(vehicle);
 const wheels=[],frontWheels=[];
 vehicle.position.set(0,0,2.5);
-vehicle.scale.setScalar(1.22);
+vehicle.visible=false;
 
 // A dedicated 3D night-showroom stage for the main menu.
 // It is separate from the driving world and disappears when the race starts.
 const menuStage=new THREE.Group();
 scene.add(menuStage);
+menuStage.visible=false;
 const stageFloorMat=new THREE.MeshStandardMaterial({color:0x101923,metalness:.78,roughness:.27});
 const stageWallMat=new THREE.MeshStandardMaterial({color:0x101a28,metalness:.58,roughness:.38});
 const stageBlackMat=new THREE.MeshStandardMaterial({color:0x05080d,metalness:.65,roughness:.3});
@@ -559,6 +572,7 @@ document.getElementById("start").addEventListener("click",()=>{
  started=true;
  worldGroup.visible=true;
  menuStage.visible=false;
+ vehicle.visible=true;
  vehicle.scale.setScalar(1);
  scene.background=new THREE.Color(0x8999a8);
  document.body.classList.add("game-active");
