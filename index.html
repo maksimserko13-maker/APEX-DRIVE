@@ -268,22 +268,9 @@ loader.load("/models/porsche_911_turbo_s_optimized.glb",gltf=>{
  console.error("ELVAROX: bundled Porsche fallback failed:",error);
 });
 
-// Try the higher-detail external Porsche. If it fails, the bundled car stays visible.
-const modelURLs=[
- "https://cdn.jsdelivr.net/gh/supercar3d/supercar_3D_asssets@main/basic/porsche/nine11/nine11.glb",
- "https://raw.githubusercontent.com/supercar3d/supercar_3D_asssets/main/basic/porsche/nine11/nine11.glb"
-];
-function loadExternalPorsche(attempt=0){
- const url=modelURLs[attempt];
- loader.load(url,gltf=>{
-  installCar(gltf,2,"external Porsche 911 Carrera 4S");
- },undefined,error=>{
-  console.error("ELVAROX: external Porsche load failed:",url,error);
-  if(attempt<modelURLs.length-1)loadExternalPorsche(attempt+1);
- });
-}
-loadExternalPorsche();
-
+// Use the bundled Porsche model only. The external model has different materials
+// and was replacing the correctly prepared car with the rusty-looking version.
+// This model has a separate body-paint material; its texture detail is retained.
 // GROUND SHADOW
 const shadow=new THREE.Mesh(
  new THREE.CircleGeometry(1.65,24),
