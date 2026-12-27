@@ -816,10 +816,48 @@ function startEngineAudio(){
  engineMaster.gain.linearRampToValueAtTime(.045,now+1.1);
 }
 
+// MENU MUSIC — soft cinematic night-drive synth ambience
+let menuMusicStarted=false,menuMusicGain=null,menuMusicNodes=[];
+function startMenuMusic(){
+ const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+ if(!AudioContextClass)return;
+ if(!audioContext){
+  audioContext=new AudioContextClass();
+ }
+ if(menuMusicStarted){
+  audioContext.resume();
+  if(menuMusicGain)menuMusicGain.gain.setTargetAtTime(.035,audioContext.currentTime,.7);
+  return;
+ }
+ menuMusicGain=audioContext.createGain();
+ menuMusicGain.gain.value=0;
+ menuMusicGain.connect(audioContext.destination);
+ const notes=[110,164.81,220,329.63];
+ notes.forEach((frequency,index)=>{
+  const osc=audioContext.createOscillator();
+  const voiceGain=audioContext.createGain();
+  osc.type=index===1?"triangle":"sine";
+  osc.frequency.value=frequency;
+  voiceGain.gain.value=index===0?.34:.13;
+  osc.connect(voiceGain);
+  voiceGain.connect(menuMusicGain);
+  osc.start();
+  menuMusicNodes.push(osc);
+ });
+ audioContext.resume();
+ menuMusicGain.gain.setTargetAtTime(.035,audioContext.currentTime,1.8);
+ menuMusicStarted=true;
+}
+function stopMenuMusic(){
+ if(menuMusicGain&&audioContext){
+  menuMusicGain.gain.setTargetAtTime(0,audioContext.currentTime,.22);
+ }
+}
+
 function updateEngineAudio(){
  if(!engineStarted||!audioContext)return;
  const now=audioContext.currentTime;
- if(paused){engineMaster.gain.setTargetAtTime(0,now,.06);return;}
+ if(!started||paused){engineMaster.gain.setTargetAtTime(0,now,.08);return;}
  const ratio=speed/220,throttle=gas?1:0;
  const rpm=1+ratio*2.7+throttle*.65;
  const baseFrequency=42+rpm*18;
@@ -828,6 +866,11 @@ function updateEngineAudio(){
  engineMaster.gain.setTargetAtTime(.035+ratio*.085+throttle*.035,now,.12);
  engineFilter.frequency.setTargetAtTime(380+ratio*1250+throttle*450,now,.1);
 }
+
+// Browsers require a user gesture before audio can start on mobile.
+document.addEventListener("pointerdown",()=>{
+ if(!started)startMenuMusic();
+},{once:true,capture:true});
 
 // BUTTONS
 function hold(id,callback){
@@ -847,6 +890,7 @@ hold("left",v=>left=v);
 hold("right",v=>right=v);
 
 document.getElementById("start").addEventListener("click",()=>{
+ stopMenuMusic();
  started=true;
  worldGroup.visible=true;
  menuStage.visible=false;
@@ -914,8 +958,10 @@ document.getElementById("exitToMenu").addEventListener("click",()=>{
  document.getElementById("speed").textContent="000";
  document.body.classList.remove("game-active");
  if(engineStarted&&audioContext){
-  engineMaster.gain.setTargetAtTime(0,audioContext.currentTime,.08);
+  engineMaster.gain.cancelScheduledValues(audioContext.currentTime);
+  engineMaster.gain.setTargetAtTime(0,audioContext.currentTime,.06);
  }
+ startMenuMusic();
 });
 
 // DRIVING PHYSICS
