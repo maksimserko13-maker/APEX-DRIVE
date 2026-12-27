@@ -1359,6 +1359,7 @@ function launchDrivingMode(mode){
  startTransitionActive=true;stopMenuMusic();loadingScreen.classList.add("active");
  const startRequestedAt=performance.now(),minimumTransitionMs=950,maximumTransitionMs=2450;
  const finishStart=()=>{
+  startTransitionActive=false;
   started=true;worldGroup.visible=true;menuStage.visible=false;vehicle.visible=true;vehicle.scale.setScalar(1);
   scene.background=new THREE.Color(0x030711);scene.fog=new THREE.Fog(0x050a16,185,470);
   document.body.classList.add("game-active");document.body.classList.toggle("race-mode",mode==="race");
@@ -1434,7 +1435,7 @@ document.getElementById("backFromSettings").addEventListener("click",()=>{
 });
 document.getElementById("exitToMenu").addEventListener("click",()=>{
  setPaused(false);
- started=false;raceActive=false;raceFinished=false;rivals.forEach(r=>r.mesh.visible=false);document.getElementById("raceCallout").classList.remove("show");speed=0;steer=0;steerInput=0;lateralVelocity=0;
+ startTransitionActive=false;started=false;raceActive=false;raceFinished=false;rivals.forEach(r=>r.mesh.visible=false);document.getElementById("raceCallout").classList.remove("show");speed=0;steer=0;steerInput=0;lateralVelocity=0;
  gas=false;brake=false;left=false;right=false;
  vehicle.visible=false;
  worldGroup.visible=false;
