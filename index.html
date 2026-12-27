@@ -20,7 +20,7 @@ canvas{position:fixed;inset:0;display:block;width:100%;height:100%;z-index:0!imp
 .speed{position:absolute;right:calc(env(safe-area-inset-right) + 20px);bottom:calc(env(safe-area-inset-bottom) + 112px);text-align:right;text-shadow:0 2px 12px #000}
 .speed strong{font-size:clamp(30px,7vw,48px);font-weight:800;letter-spacing:2px}
 .speed small{display:block;color:#ddd;letter-spacing:4px;font-size:10px}
-#controls{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 14px);left:calc(env(safe-area-inset-left) + 14px);right:calc(env(safe-area-inset-right) + 14px);display:flex;align-items:flex-end;justify-content:space-between;gap:10px;pointer-events:auto}
+#controls{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 14px);left:calc(env(safe-area-inset-left) + 14px);right:calc(env(safe-area-inset-right) + 14px);display:flex;align-items:flex-end;justify-content:space-between;gap:10px;pointer-events:auto;box-sizing:border-box}
 .control-group{display:flex;align-items:center;gap:clamp(6px,1.5vw,10px)}
 .control{width:clamp(55px,10vw,76px);height:clamp(55px,10vw,76px);border:1px solid #b9bec780;border-radius:18px;background:linear-gradient(145deg,#252a32ef,#101318ed);color:white;font-size:27px;font-weight:800;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;box-shadow:0 5px 18px #0008,inset 0 1px 0 #ffffff20}
 .control:active{transform:scale(.94);background:#424954}
@@ -458,14 +458,14 @@ body.game-active #raceHud{opacity:1}
 #raceCallout{position:fixed;z-index:30;inset:0;display:grid;place-items:center;background:#02050a44;opacity:0;pointer-events:none;transition:opacity .18s}
 #raceCallout.show{opacity:1}
 #raceCalloutText{font-size:clamp(72px,18vw,150px);font-weight:900;font-style:italic;color:white;text-shadow:0 0 32px #4baaff99,0 5px 25px #000;letter-spacing:-5px}
-#raceResult{position:fixed;z-index:40;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:radial-gradient(ellipse at center,#182a40f5,#03060df7 72%);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s}
+#raceResult{position:fixed;z-index:40;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:calc(env(safe-area-inset-top) + 18px) 18px calc(env(safe-area-inset-bottom) + 18px);box-sizing:border-box;overflow-y:auto;background:radial-gradient(ellipse at center,#182a40f5,#03060df7 72%);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s}
 #raceResult.show{opacity:1;visibility:visible;pointer-events:auto}
 .result-kicker{font-size:10px;letter-spacing:4px;color:#9eb8d4}.result-place{font-size:clamp(27px,6vw,48px);font-weight:900;letter-spacing:2px}.result-time{font-size:25px;font-variant-numeric:tabular-nums;color:#a8c9ec}
 #raceResult h2{margin:8px 0 0;font-size:clamp(42px,10vw,76px);letter-spacing:5px}
 #raceAgain,#raceToMenu{width:min(260px,72vw);padding:14px 18px;border:1px solid #9cb7d666;background:#13243a;color:white;font-weight:800;letter-spacing:2px;border-radius:5px}
 #raceAgain{background:#e32636;border-color:#e32636}
 #raceAgain b,#raceToMenu b{float:right}
-@media(max-width:600px){#raceHud{top:calc(env(safe-area-inset-top) + 9px);width:145px;padding:7px 9px}.race-top{font-size:8px}.race-top strong{font-size:19px}.race-meta{font-size:7px}}
+@media(max-width:600px){#raceHud{top:calc(env(safe-area-inset-top) + 9px);width:145px;padding:7px 9px}.race-top{font-size:8px}.race-top strong{font-size:19px}.race-meta{font-size:7px}#controls{left:calc(env(safe-area-inset-left) + 12px);right:calc(env(safe-area-inset-right) + 12px);bottom:calc(env(safe-area-inset-bottom) + 12px)}.control{width:clamp(54px,12vw,66px);height:clamp(54px,12vw,66px);border-radius:15px}.control-group{gap:7px}}
 </style></head>
 <body>
 
@@ -887,30 +887,42 @@ vehicle.visible=false;
 const RACE_LENGTH=1200;
 let raceActive=false,raceFinished=false,raceDistance=0,raceElapsed=0,raceStartAt=0;
 const rivals=[];
-function makeRivalCar(color){
+function makeRivalCar(color,style){
  const car=new THREE.Group();
- const bodyMat=new THREE.MeshStandardMaterial({color,metalness:.62,roughness:.27});
- const glass=new THREE.MeshStandardMaterial({color:0x101d2a,metalness:.35,roughness:.16});
- const tire=new THREE.MeshStandardMaterial({color:0x080a0d,roughness:.9});
- const body=new THREE.Mesh(new THREE.BoxGeometry(1.72,.52,3.45),bodyMat);body.position.y=.54;car.add(body);
- const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.32,.62,1.65),glass);cabin.position.set(0,1.02,.08);car.add(cabin);
- const hood=new THREE.Mesh(new THREE.BoxGeometry(1.55,.16,.92),bodyMat);hood.position.set(0,.82,-1.13);car.add(hood);
+ const bodyMat=new THREE.MeshStandardMaterial({color,metalness:.48,roughness:.32});
+ const glass=new THREE.MeshStandardMaterial({color:0x101b28,metalness:.48,roughness:.18});
+ const tire=new THREE.MeshStandardMaterial({color:0x080a0d,roughness:.94});
+ const trim=new THREE.MeshStandardMaterial({color:0x252b33,metalness:.72,roughness:.3});
  const lampMat=new THREE.MeshBasicMaterial({color:0xe9f4ff});
- for(const x of [-.57,.57]){const lamp=new THREE.Mesh(new THREE.BoxGeometry(.32,.12,.035),lampMat);lamp.position.set(x,.62,-1.74);car.add(lamp);}
  const tailMat=new THREE.MeshBasicMaterial({color:0xff2436});
- for(const x of [-.58,.58]){const lamp=new THREE.Mesh(new THREE.BoxGeometry(.32,.12,.035),tailMat);lamp.position.set(x,.62,1.74);car.add(lamp);}
- for(const x of [-.91,.91])for(const z of [-1.12,1.12]){
-  const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.19,12),tire);wheel.rotation.z=Math.PI/2;wheel.position.set(x,.34,z);car.add(wheel);
+ const width=style===1?1.82:1.72,length=style===2?3.9:3.55;
+ const lower=new THREE.Mesh(new THREE.BoxGeometry(width,.48,length),bodyMat);lower.position.y=.52;car.add(lower);
+ const cabin=new THREE.Mesh(new THREE.BoxGeometry(width*.78,.62,length*.47),glass);cabin.position.set(0,.99,style===0?.12:-.02);car.add(cabin);
+ const roof=new THREE.Mesh(new THREE.BoxGeometry(width*.69,.09,length*.32),bodyMat);roof.position.set(0,1.32,.02);car.add(roof);
+ const hood=new THREE.Mesh(new THREE.BoxGeometry(width*.9,.14,.95),bodyMat);hood.position.set(0,.79,-length*.34);car.add(hood);
+ const bumperFront=new THREE.Mesh(new THREE.BoxGeometry(width*1.02,.16,.12),trim);bumperFront.position.set(0,.34,-length*.5);car.add(bumperFront);
+ const bumperRear=new THREE.Mesh(new THREE.BoxGeometry(width*1.02,.16,.12),trim);bumperRear.position.set(0,.34,length*.5);car.add(bumperRear);
+ const grille=new THREE.Mesh(new THREE.BoxGeometry(.62,.14,.035),trim);grille.position.set(0,.48,-length*.5-.01);car.add(grille);
+ for(const x of [-.56,.56]){const lamp=new THREE.Mesh(new THREE.BoxGeometry(.34,.12,.04),lampMat);lamp.position.set(x,.65,-length*.5-.02);car.add(lamp);}
+ for(const x of [-.59,.59]){const lamp=new THREE.Mesh(new THREE.BoxGeometry(.36,.13,.04),tailMat);lamp.position.set(x,.62,length*.5+.02);car.add(lamp);}
+ for(const x of [-width*.53,width*.53])for(const z of [-length*.31,length*.31]){
+  const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.2,16),tire);wheel.rotation.z=Math.PI/2;wheel.position.set(x,.34,z);car.add(wheel);
+  const hub=new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,.207,12),trim);hub.rotation.z=Math.PI/2;hub.position.copy(wheel.position);car.add(hub);
  }
+ for(const x of [-width*.48,width*.48]){
+  const mirror=new THREE.Mesh(new THREE.BoxGeometry(.2,.13,.24),bodyMat);mirror.position.set(x,.91,-.43);car.add(mirror);
+ }
+ car.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
  car.visible=false;scene.add(car);return car;
 }
-const rivalColors=[0xd52b3c,0xdddddf,0x236eb0];
-const rivalCruise=[48,51,54];
-for(let i=0;i<3;i++)rivals.push({mesh:makeRivalCar(rivalColors[i]),speed:rivalCruise[i],distance:0,lane:[-3.1,3.1,0][i],phase:i*1.7});
+const rivalColors=[0xd52b3c,0xd8dce2,0x236eb0,0x35a47a,0xe0a12d];
+const rivalCruise=[44,49,53,46,51];
+const rivalLanes=[-3.15,3.15,0,-1.55,1.55];
+for(let i=0;i<5;i++)rivals.push({mesh:makeRivalCar(rivalColors[i],i%3),speed:rivalCruise[i],distance:0,lane:rivalLanes[i],phase:i*1.7});
 function formatRaceTime(t){const m=Math.floor(t/60),sec=t%60;return String(m).padStart(2,"0")+":"+sec.toFixed(1).padStart(4,"0");}
 function updateRaceHud(){
  const sorted=[{distance:raceDistance},...rivals].sort((a,b)=>b.distance-a.distance);
- const position=sorted.findIndex(x=>x.distance===raceDistance)+1;
+ const position=sorted.findIndex(x=>x===sorted.find(y=>y.distance===raceDistance))+1;
  document.getElementById("racePosition").innerHTML=position+'<small> / 4</small>';
  document.getElementById("raceProgressFill").style.width=Math.min(100,raceDistance/RACE_LENGTH*100)+"%";
  document.getElementById("raceDistance").textContent=Math.floor(raceDistance).toLocaleString("en-US")+" / 1,200 M";
@@ -918,7 +930,7 @@ function updateRaceHud(){
 }
 function startRaceCountdown(){
  raceActive=false;raceFinished=false;raceDistance=0;raceElapsed=0;
- rivals.forEach((r,i)=>{r.distance=0;r.mesh.position.set(r.lane,.02,-24-i*15);r.mesh.visible=true;});
+ rivals.forEach((r,i)=>{r.distance=0;r.mesh.position.set(r.lane,.02,-25-i*11);r.mesh.rotation.y=0;r.mesh.visible=true;});
  const callout=document.getElementById("raceCallout"),label=document.getElementById("raceCalloutText");
  callout.classList.add("show");
  let count=3;label.textContent="3";
@@ -1462,10 +1474,11 @@ function animate(now){
    raceDistance+=speedMS*dt;
    raceElapsed=(performance.now()-raceStartAt)/1000;
    rivals.forEach(r=>{
-    r.distance+=r.speed*dt;
-    r.mesh.position.x=r.lane+Math.sin(now*.00055+r.phase)*.42;
-    r.mesh.position.z=-22-(r.distance-raceDistance)*.82;
-    r.mesh.visible=r.mesh.position.z>-95&&r.mesh.position.z<13;
+    const rivalSpeed=Math.max(24,Math.min(72,speed+(r.speed-48)))/3.6;
+    r.distance+=rivalSpeed*dt;
+    r.mesh.position.x=r.lane+Math.sin(now*.00042+r.phase)*.22;
+    r.mesh.position.z=-25-(r.distance-raceDistance)*.72;
+    r.mesh.visible=r.mesh.position.z>-125&&r.mesh.position.z<10;
    });
    updateRaceHud();
    if(raceDistance>=RACE_LENGTH)finishRace();
