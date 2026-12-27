@@ -612,8 +612,9 @@ const cityLights=[];
 for(let i=0;i<34;i++){
  const side=i%2===0?-1:1;
  const z=-i*13-20;
- const x=side*(17+((i*7)%9));
- const h=10+((i*11)%18);
+ // Keep the first buildings close enough to the road to be clearly inside the driving camera view.
+ const x=side*(11.5+((i*7)%6));
+ const h=12+((i*11)%19);
  const w=7+((i*5)%5);
  const d=8+((i*3)%6);
  const building=box(w,h,d,buildingMats[i%buildingMats.length],x,h/2-.2,z);
@@ -643,7 +644,7 @@ for(let i=0;i<34;i++){
 for(let i=0;i<25;i++){
  const side=i%2===0?-1:1;
  const z=-i*17-12;
- const x=side*(10.3+((i*3)%2)*.7);
+ const x=side*(9.25+((i*3)%2)*.35);
  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.16,.23,2.7,7),treeTrunkMat);
  trunk.position.set(x,1.15,z);
  worldGroup.add(trunk);
@@ -660,7 +661,7 @@ for(let i=0;i<25;i++){
 for(let i=0;i<18;i++){
  const side=i%2===0?-1:1;
  const z=-i*24-8;
- const x=side*8.95;
+ const x=side*8.65;
  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.055,.085,6.4,7),lampPoleMat);
  pole.position.set(x,3.15,z);
  worldGroup.add(pole);
@@ -1075,6 +1076,9 @@ document.getElementById("exitToMenu").addEventListener("click",()=>{
  menuStage.visible=false;
  document.getElementById("speed").textContent="000";
  document.body.classList.remove("game-active");
+ // Every return to the main menu starts the menu soundtrack from the beginning.
+ menuTrack.pause();
+ try{menuTrack.currentTime=0;}catch(error){}
  if(engineStarted&&audioContext){
   engineMaster.gain.cancelScheduledValues(audioContext.currentTime);
   engineMaster.gain.setTargetAtTime(0,audioContext.currentTime,.06);
