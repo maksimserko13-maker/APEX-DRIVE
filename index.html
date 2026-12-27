@@ -75,21 +75,34 @@ body:not(.game-active) #hud .speed,body:not(.game-active) #hud #controls,body:no
 .panel-status{margin-top:22px;padding-top:13px;border-top:1px solid #ffffff22;font-size:8px;letter-spacing:1.5px;color:#8e97a3}
 .panel-status b{display:block;margin-top:7px;color:#e32636;font-size:9px}
 /* REFINED CINEMATIC MENU — clean alignment and isolated car backdrop */
-#message{background:linear-gradient(90deg,rgba(5,7,10,.97) 0%,rgba(5,7,10,.88) 35%,rgba(5,7,10,.25) 76%,rgba(5,7,10,.45) 100%),linear-gradient(0deg,rgba(4,6,9,.55),transparent 55%);text-shadow:none}
+#message{background:linear-gradient(90deg,rgba(5,7,10,.96) 0%,rgba(5,7,10,.78) 30%,rgba(5,7,10,.08) 68%,rgba(5,7,10,.16) 100%),linear-gradient(0deg,rgba(4,6,9,.35),transparent 58%);text-shadow:none}
+#message:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 76% 48%,rgba(27,116,190,.17),transparent 35%),radial-gradient(ellipse at 88% 76%,rgba(227,38,54,.16),transparent 28%);mix-blend-mode:screen}
+.menu-top,.menu-hero,.menu-nav,.menu-panel,.menu-footer{z-index:1}
 .menu-top{top:calc(env(safe-area-inset-top) + 18px);left:clamp(24px,5vw,64px);right:clamp(24px,5vw,64px)}
 .menu-brand{font-size:clamp(21px,2.8vw,28px);letter-spacing:4px;line-height:1}
 .menu-brand small{font-size:7px;letter-spacing:2.5px}
 .menu-hero{left:clamp(28px,6vw,78px);top:53%;transform:translateY(-50%);width:min(42vw,390px);max-width:390px}
 .menu-hero h1{font-size:clamp(48px,7.2vw,82px);line-height:.9;letter-spacing:-2px;white-space:nowrap}
 .menu-hero h1 em{-webkit-text-stroke:1px #f4f5f7}
-.primary-cta{width:218px;min-width:0;height:52px;margin-top:24px;padding:0 16px;gap:12px}
-.menu-nav{right:clamp(24px,5vw,64px);top:53%;transform:translateY(-50%);width:clamp(164px,20vw,205px);background:rgba(7,9,13,.64);border-top:1px solid #ffffff45}
-.nav-tile{height:49px;grid-template-columns:24px minmax(0,1fr) 16px;padding:0 10px;min-width:0}
-.nav-tile:hover,.nav-tile.active{padding-left:8px}
+.primary-cta{width:196px;min-width:0;height:46px;margin-top:21px;padding:0 15px;gap:12px;border:1px solid #ff7780;border-radius:4px;background:linear-gradient(112deg,#ff394b 0%,#d51b39 48%,#7922a8 100%);box-shadow:0 8px 26px #e3263650,inset 0 1px 0 #ffffff55;position:relative;overflow:hidden}
+.primary-cta:before{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 28%,#ffffff32 49%,transparent 68%);transform:translateX(-110%);transition:transform .55s ease}
+.primary-cta:hover:before{transform:translateX(110%)}
+.primary-cta span,.primary-cta b{position:relative;z-index:1}
+.menu-nav{right:clamp(24px,5vw,64px);top:53%;transform:translateY(-50%);width:clamp(154px,18vw,190px);background:linear-gradient(145deg,rgba(15,22,32,.88),rgba(7,10,16,.72));border:1px solid #ffffff30;border-radius:9px;padding:6px;box-shadow:0 15px 40px #0008,0 0 28px #2c83c522;backdrop-filter:blur(12px)}
+.nav-tile{height:42px;grid-template-columns:22px minmax(0,1fr) 16px;padding:0 9px;min-width:0;border:1px solid transparent;border-radius:5px;margin:2px 0;background:linear-gradient(100deg,rgba(255,255,255,.055),rgba(255,255,255,.012));transition:background .2s,border-color .2s,transform .2s}
+.nav-tile:nth-child(1){--tile:#35b9ff}
+.nav-tile:nth-child(2){--tile:#b879ff}
+.nav-tile:nth-child(3){--tile:#ff5265}
+.nav-tile:nth-child(4){--tile:#42d6b1}
+.nav-tile:nth-child(5){--tile:#f0b84c}
+.nav-tile:hover,.nav-tile.active{padding-left:9px;border-color:color-mix(in srgb,var(--tile) 62%,transparent);background:linear-gradient(100deg,color-mix(in srgb,var(--tile) 26%,transparent),rgba(255,255,255,.045));box-shadow:inset 3px 0 0 var(--tile),0 0 18px color-mix(in srgb,var(--tile) 18%,transparent);transform:translateX(-3px)}
+.nav-number{color:var(--tile);font-weight:800}
+.nav-name{font-size:8px;letter-spacing:1.5px}
+.nav-arrow{color:var(--tile);font-weight:800}
 .nav-number{font-size:7px}
 .nav-name{font-size:9px;letter-spacing:1.6px;white-space:nowrap}
 .nav-arrow{font-size:13px}
-.menu-panel{right:clamp(24px,5vw,64px);top:53%;transform:translate(12px,-50%);width:clamp(210px,25vw,270px);padding:22px 18px}
+.menu-panel{right:clamp(24px,5vw,64px);top:53%;transform:translate(12px,-50%);width:clamp(205px,24vw,260px);padding:22px 18px;border:1px solid #ffffff35;border-top:2px solid #4bbdff;border-radius:8px;background:linear-gradient(145deg,rgba(13,20,30,.96),rgba(7,10,16,.94));box-shadow:0 18px 48px #000a,0 0 26px #328ed522;backdrop-filter:blur(14px)}
 .menu-panel.open{transform:translate(0,-50%)}
 .panel-close{font-size:22px}
 .menu-panel h2{font-size:20px;margin:14px 0 8px}
@@ -584,8 +597,8 @@ function animate(now){
   camera.position.z+=(10.5-camera.position.z)*Math.min(1,2*dt);
   camera.lookAt(vehicle.position.x,.95,-2.3);
  }else{
-  camera.position.set(5.8,3.1,8.5);
-  camera.lookAt(vehicle.position.x,.82,2.5);
+  camera.position.set(5.1,2.65,7.2);
+  camera.lookAt(vehicle.position.x,.72,2.5);
  }
  shadow.position.x=vehicle.position.x;
  renderer.render(scene,camera);
