@@ -963,12 +963,13 @@ function prepareCarModel(gltf){
    object.castShadow=true;
    object.receiveShadow=true;
    object.frustumCulled=false;
+   const objectName=String(object.name||"").toLowerCase();
    const mats=Array.isArray(object.material)?object.material:[object.material];
    mats.forEach(material=>{
     if(material&&"envMapIntensity" in material)material.envMapIntensity=1.35;
     if(material){
-     const paintName=String(material.name||"").toLowerCase();
-     if(/paint|car.?body|body.?paint|exterior.?paint/.test(paintName)){
+     const paintName=String(material.name||"").toLowerCase()+" "+objectName;
+     if(/paint|car.?body|body.?paint|exterior.?paint|\bbody\b/.test(paintName)){
       material.color.set(0x397fbd);
       material.metalness=.72;
       material.roughness=.24;
