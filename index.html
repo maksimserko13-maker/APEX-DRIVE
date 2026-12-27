@@ -429,6 +429,20 @@ body.game-active #pauseButton{
  pointer-events:auto!important;
 }
 #pauseOverlay{z-index:1100!important}
+#cameraControls{
+ position:absolute;top:calc(env(safe-area-inset-top) + 64px);right:calc(env(safe-area-inset-right) + 16px);
+ display:none;flex-direction:column;align-items:stretch;gap:6px;pointer-events:auto;z-index:18;
+}
+body.game-active #cameraControls{display:flex}
+#cameraControls button{
+ min-width:42px;height:34px;border:1px solid #ffffff55;border-radius:8px;
+ background:linear-gradient(145deg,#293443ef,#0c1119ed);color:#fff;
+ font-size:12px;font-weight:800;letter-spacing:1px;box-shadow:0 4px 14px #0008;
+ touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+}
+#cameraControls .camera-zoom{display:flex;justify-content:flex-end;gap:6px}
+#cameraControls .camera-zoom button{width:38px;min-width:38px;font-size:19px}
+#cameraControls button:active{transform:scale(.94);background:#424d5b}
 </style>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js"}}
@@ -450,6 +464,13 @@ body.game-active #pauseButton{
   </div>
  </div>
 </div>
+ <div id="cameraControls" aria-label="Camera controls">
+  <button id="cameraView" type="button">VIEW: CHASE</button>
+  <div class="camera-zoom">
+   <button id="cameraZoomOut" type="button" aria-label="Zoom out">−</button>
+   <button id="cameraZoomIn" type="button" aria-label="Zoom in">+</button>
+  </div>
+ </div>
  <button id="pauseButton" type="button" aria-label="Pause game">Ⅱ <span>PAUSE</span></button>
 
 <div id="pauseOverlay" aria-live="polite">
@@ -547,9 +568,11 @@ moon.position.set(0,56,-225);scene.add(moon);
 
 const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,620);
 camera.position.set(0,4.3,10.5);
-const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:"high-performance",stencil:false,depth:true});
+let cameraViewMode=0;
+let cameraZoom=1;
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance",stencil:false,depth:true});
 renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.08));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.14));
 renderer.shadowMap.enabled=false;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
@@ -827,23 +850,19 @@ const wheels=[],frontWheels=[];
 vehicle.position.set(0,0,2.5);
 vehicle.visible=false;
 
-// Realistic forward-facing LED headlights: bright sources plus soft visible light cones.
-const headlightMat=new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xd9edff,emissiveIntensity:5.5,roughness:.18});
-const headlightBeamMat=new THREE.MeshBasicMaterial({color:0xb8dcff,transparent:true,opacity:.055,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending});
+// Exactly two compact front LED lamps; no extra side light bars or visible beam cones.
+const headlightMat=new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xe6f3ff,emissiveIntensity:4.2,roughness:.16,metalness:.08});
 const headlightTargets=[];
 for(const side of [-1,1]){
- const lamp=new THREE.Mesh(new THREE.BoxGeometry(.34,.12,.055),headlightMat);
- lamp.position.set(side*.78,.58,-1.88);
+ const lamp=new THREE.Mesh(new THREE.SphereGeometry(.105,18,12),headlightMat);
+ lamp.scale.set(1.35,.72,.42);
+ lamp.position.set(side*.78,.58,-1.91);
  vehicle.add(lamp);
- const beam=new THREE.Mesh(new THREE.ConeGeometry(3.2,25,24,1,true),headlightBeamMat);
- beam.rotation.x=-Math.PI/2;
- beam.position.set(side*.78,.53,-14.1);
- vehicle.add(beam);
  const target=new THREE.Object3D();
- target.position.set(side*1.1,.05,-30);
+ target.position.set(side*.92,.05,-30);
  vehicle.add(target);
- const spot=new THREE.SpotLight(0xdcecff,95,52,Math.PI/7,.62,1.35);
- spot.position.set(side*.78,.58,-1.88);
+ const spot=new THREE.SpotLight(0xdcecff,82,50,Math.PI/8,.7,1.35);
+ spot.position.set(side*.78,.58,-1.91);
  spot.target=target;
  vehicle.add(spot);
  vehicle.add(spot.target);
@@ -946,7 +965,16 @@ function prepareCarModel(gltf){
    object.frustumCulled=false;
    const mats=Array.isArray(object.material)?object.material:[object.material];
    mats.forEach(material=>{
-    if(material&&"envMapIntensity" in material)material.envMapIntensity=1.15;
+    if(material&&"envMapIntensity" in material)material.envMapIntensity=1.35;
+    if(material){
+     const paintName=String(material.name||"").toLowerCase();
+     if(/paint|car.?body|body.?paint|exterior.?paint/.test(paintName)){
+      material.color.set(0x397fbd);
+      material.metalness=.72;
+      material.roughness=.24;
+      material.needsUpdate=true;
+     }
+    }
     if(material&&material.map){
      material.map.anisotropy=renderer.capabilities.getMaxAnisotropy();
      // Recolor only rusty orange/brown pixels in the shared atlas.
@@ -962,13 +990,13 @@ function prepareCarModel(gltf){
                            elvaroxPaint.g > elvaroxPaint.b * 1.12 &&
                            elvaroxPaint.r > 0.12 && elvaroxPaint.g > 0.055;
         if (elvaroxRust) {
-         // Pearl-white body finish for the cinematic menu car.
-         vec3 elvaroxPearlWhite = vec3(0.94, 0.955, 0.98) * (0.78 + elvaroxLuma * 0.22);
-         diffuseColor.rgb = mix(elvaroxPaint, elvaroxPearlWhite, 0.98);
+         // Cool metallic-blue finish for the Porsche body, preserving atlas details.
+         vec3 elvaroxBlue = vec3(0.16, 0.39, 0.66) * (0.68 + elvaroxLuma * 0.32);
+         diffuseColor.rgb = mix(elvaroxPaint, elvaroxBlue, 0.98);
         }`
       );
      };
-     material.customProgramCacheKey=()=>"elvarox-pearl-white-v1";
+     material.customProgramCacheKey=()=>"elvarox-metallic-blue-v2";
      material.needsUpdate=true;
     }
    });
@@ -1219,6 +1247,17 @@ function resumeGame(){
  setPaused(false);
 }
 document.getElementById("pauseButton").addEventListener("click",()=>{if(started&&!paused)setPaused(true)});
+const cameraViewButton=document.getElementById("cameraView");
+cameraViewButton.addEventListener("click",()=>{
+ cameraViewMode=1-cameraViewMode;
+ cameraViewButton.textContent=cameraViewMode===0?"VIEW: CHASE":"VIEW: LOW";
+});
+document.getElementById("cameraZoomIn").addEventListener("click",()=>{
+ cameraZoom=Math.min(1.18,Number((cameraZoom+.06).toFixed(2)));
+});
+document.getElementById("cameraZoomOut").addEventListener("click",()=>{
+ cameraZoom=Math.max(.90,Number((cameraZoom-.06).toFixed(2)));
+});
 document.getElementById("resumeGame").addEventListener("click",resumeGame);
 document.getElementById("settingsResume").addEventListener("click",resumeGame);
 document.getElementById("openPauseSettings").addEventListener("click",()=>{
@@ -1327,10 +1366,15 @@ function animate(now){
  updateEngineAudio();
  if(started){
   const cameraTargetX=vehicle.position.x*.48;
+  const baseHeight=cameraViewMode===0?4.3:3.35;
+  const baseDistance=cameraViewMode===0?10.5:9.1;
+  const zoomHeight=baseHeight/Math.sqrt(cameraZoom);
+  const zoomDistance=baseDistance/cameraZoom;
+  const targetLookY=cameraViewMode===0?.95:.78;
   camera.position.x+=(cameraTargetX-camera.position.x)*Math.min(1,2.2*dt);
-  camera.position.y+=(4.3-camera.position.y)*Math.min(1,2*dt);
-  camera.position.z+=(10.5-camera.position.z)*Math.min(1,2*dt);
-  camera.lookAt(vehicle.position.x,.95,-2.3);
+  camera.position.y+=(zoomHeight-camera.position.y)*Math.min(1,2.2*dt);
+  camera.position.z+=(zoomDistance-camera.position.z)*Math.min(1,2.2*dt);
+  camera.lookAt(vehicle.position.x,targetLookY,-2.3);
  }else{
   camera.position.set(4.0,2.2,5.35);
   camera.lookAt(vehicle.position.x,.78,2.5);
