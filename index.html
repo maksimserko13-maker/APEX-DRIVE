@@ -1065,7 +1065,7 @@ for(const side of [-1,1]){
 // It is separate from the driving world and disappears when the race starts.
 const menuStage=new THREE.Group();
 scene.add(menuStage);
-menuStage.visible=false;
+menuStage.visible=true;
 const stageFloorMat=new THREE.MeshStandardMaterial({color:0x101923,metalness:.78,roughness:.27});
 const stageWallMat=new THREE.MeshStandardMaterial({color:0x101a28,metalness:.58,roughness:.38});
 const stageBlackMat=new THREE.MeshStandardMaterial({color:0x05080d,metalness:.65,roughness:.3});
@@ -1127,6 +1127,7 @@ dracoLoader.setDecoderPath("https://www.gstatic.com/draco/v1/decoders/");
 loader.setDRACOLoader(dracoLoader);
 
 let activeCarModel=null;
+let showroomCar=null;
 let activeCarPriority=0;
 
 function prepareCarModel(gltf){
@@ -1205,6 +1206,8 @@ function installCar(gltf,priority,source){
  if(activeCarModel)vehicle.remove(activeCarModel);
  vehicle.add(model);
  activeCarModel=model;
+ if(showroomCar)menuStage.remove(showroomCar);
+ showroomCar=model.clone(true);showroomCar.position.set(0,0,2.5);showroomCar.rotation.y=Math.PI-.32;showroomCar.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;}});menuStage.add(showroomCar);menuStage.visible=true;
  activeCarPriority=priority;
  // Rival cars keep their own distinct supercar geometry and paint.
  console.log("ELVAROX: vehicle loaded:",source);
@@ -1486,7 +1489,7 @@ document.getElementById("exitToMenu").addEventListener("click",()=>{
  gas=false;brake=false;left=false;right=false;
  vehicle.visible=false;
  worldGroup.visible=false;
- menuStage.visible=false;
+ menuStage.visible=true;
  document.getElementById("speed").textContent="000";
  document.body.classList.remove("game-active","race-mode");
  // Every return to the main menu starts the menu soundtrack from the beginning.
@@ -1564,9 +1567,10 @@ function animate(now){
    raceDistance+=speedMS*dt;
    raceElapsed=(performance.now()-raceStartAt)/1000;
    rivals.forEach(r=>{
-    if(!r.mesh.visible)return;
+    if(!r.activeForRace)return;
     const gap=raceDistance-r.distance;
-    const pace=campaignStage<=2?0:Math.min(12,(campaignStage-2)*1.5);\n    const targetKmh=Math.max(68,Math.min(208,speed+(gap>95?12:gap>35?6:gap< -35?-7:0)+(r.speed-60)*.28+pace));
+    const pace=campaignStage<=2?0:Math.min(12,(campaignStage-2)*1.5);
+    const targetKmh=Math.max(68,Math.min(208,speed+(gap>95?12:gap>35?6:gap< -35?-7:0)+(r.speed-60)*.28+pace));
     const rivalSpeed=targetKmh/3.6;
     r.distance+=rivalSpeed*dt;
     r.mesh.position.x=r.lane+Math.sin(now*.00042+r.phase)*.08;
