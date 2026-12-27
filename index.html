@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="uk">
 <head>
@@ -9,60 +10,232 @@
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08090c;color:white;font-family:Arial,sans-serif;touch-action:none}
 canvas{display:block}
+button{font-family:inherit;cursor:pointer}
 #hud{position:absolute;inset:0;pointer-events:none}
-.logo{position:absolute;top:24px;left:22px;font-size:25px;font-weight:900;letter-spacing:5px;color:#e7e9ed;text-shadow:0 2px 18px #000}
+.logo{position:absolute;top:20px;left:24px;font-size:25px;font-weight:900;letter-spacing:5px;color:#e7e9ed;text-shadow:0 2px 18px #000;z-index:5}
 .logo span{color:#e32636}
 .logo-sub{display:block;margin-top:5px;font-size:8px;letter-spacing:4px;color:#aeb3bd;font-weight:500}
-.speed{position:absolute;right:22px;bottom:145px;text-align:right;text-shadow:0 2px 12px #000}
+.speed{position:absolute;right:25px;bottom:145px;text-align:right;text-shadow:0 2px 12px #000}
 .speed strong{font-size:48px;font-weight:800;letter-spacing:2px}
 .speed small{display:block;color:#ddd;letter-spacing:4px;font-size:10px}
-#controls{position:absolute;bottom:22px;left:0;right:0;display:flex;align-items:flex-end;justify-content:space-between;padding:0 18px;gap:12px;pointer-events:auto}
-.control-group{display:flex;align-items:center;gap:10px}
-.control{width:76px;height:76px;border:1px solid #b9bec780;border-radius:22px;background:linear-gradient(145deg,#252a32ef,#101318ed);color:white;font-size:29px;font-weight:800;touch-action:none;user-select:none;-webkit-tap-highlight-color:transparent;box-shadow:0 5px 18px #0008,inset 0 1px 0 #ffffff20}
+#controls{position:absolute;bottom:22px;left:0;right:0;display:none;align-items:flex-end;justify-content:space-between;padding:0 24px;gap:12px;pointer-events:auto}
+.control-group{display:flex;align-items:center;gap:12px}
+.control{width:76px;height:76px;border:1px solid #b9bec780;border-radius:20px;background:linear-gradient(145deg,#252a32ef,#101318ed);color:white;font-size:29px;font-weight:800;touch-action:none;user-select:none;-webkit-tap-highlight-color:transparent;box-shadow:0 5px 18px #0008,inset 0 1px 0 #ffffff20}
 .control:active{transform:scale(.94);background:#424954}
 .control-label{display:block;font-size:9px;letter-spacing:1.5px;margin-top:4px;color:#cbd0d8;font-weight:700}
 .control-content{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%}
 #gas{border:1px solid #e32636;background:linear-gradient(145deg,#d92332,#790d18);box-shadow:0 0 22px #e3263640}
 #brake{border:1px solid #aeb8c8;background:linear-gradient(145deg,#596474,#252c37)}
-#message{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;pointer-events:none;background:radial-gradient(ellipse at center,transparent 0%,#05060855 55%,#050608b8 100%);text-shadow:0 3px 25px #000}
-#message .brand{font-size:clamp(38px,10vw,62px);font-weight:900;letter-spacing:clamp(5px,1.5vw,11px);color:#e7e9ed;margin:0}
-#message .brand span{color:#e32636}
-#message .line{width:75px;height:2px;background:#e32636;margin:17px auto;box-shadow:0 0 15px #e32636}
-#message p{color:#c2c5cb;letter-spacing:5px;font-size:10px;margin:0 0 34px}
-#message .studio{position:absolute;bottom:32px;color:#777d87;font-size:9px;letter-spacing:3px}
-#message button{pointer-events:auto;background:linear-gradient(135deg,#ed303b,#a90e1b);color:white;border:1px solid #ff6470;padding:17px 42px;border-radius:2px;font-weight:bold;font-size:13px;letter-spacing:3px;box-shadow:0 0 28px #e3263640}
-#message button:active{transform:scale(.97)}
-@media(max-width:390px){#controls{padding:0 12px;gap:6px}.control-group{gap:7px}.control{width:68px;height:72px;border-radius:19px}.control-label{font-size:8px}}
-@media(max-height:500px){#message .brand{font-size:38px}#message .line{margin:8px auto}#message p{margin-bottom:15px}#message .studio{bottom:12px}#controls{bottom:10px}.control{width:60px;height:58px;border-radius:15px}.speed{bottom:95px}}
+
+/* MAIN MENU */
+#mainMenu{
+ position:absolute;inset:0;z-index:10;display:flex;align-items:center;
+ justify-content:center;padding:35px 7%;
+ background:linear-gradient(90deg,#050609f2 0%,#08090cce 42%,#08090c45 100%);
+}
+.menu-content{width:min(440px,48vw);position:relative;z-index:2}
+.menu-kicker{font-size:10px;letter-spacing:5px;color:#e32636;font-weight:bold;margin-bottom:15px}
+.menu-title{font-size:clamp(48px,8vw,88px);line-height:.95;font-weight:900;letter-spacing:8px;margin:0;color:#f0f1f3;text-shadow:0 5px 30px #000}
+.menu-title span{color:#e32636}
+.menu-subtitle{font-size:10px;letter-spacing:5px;color:#aeb3bd;margin:18px 0 32px}
+.menu-buttons{display:flex;flex-direction:column;align-items:flex-start;gap:11px}
+.menu-btn{
+ min-width:245px;padding:15px 22px;text-align:left;
+ border:1px solid #ffffff30;background:#11151bdc;color:#e8eaf0;
+ font-size:11px;font-weight:800;letter-spacing:3px;
+ transition:.2s;
+}
+.menu-btn.primary{background:linear-gradient(110deg,#e32636,#9b101c);border-color:#ff5965;box-shadow:0 0 25px #e3263635}
+.menu-btn:active{transform:scale(.97)}
+.menu-btn:hover{border-color:#e32636}
+.menu-footer{margin-top:32px;font-size:9px;letter-spacing:3px;color:#858b95}
+.menu-language{position:absolute;right:26px;top:24px;z-index:3;display:flex;gap:6px;pointer-events:auto}
+.lang-btn{background:#11151bcc;border:1px solid #626873;color:#b9bec7;padding:9px 13px;font-size:10px;letter-spacing:2px}
+.lang-btn.active{background:#e32636;border-color:#e32636;color:white}
+#menuPanel{
+ position:absolute;inset:0;z-index:12;display:none;align-items:center;justify-content:center;
+ background:#050609eF;padding:25px;
+}
+.panel-box{width:min(440px,85vw);border:1px solid #ffffff30;background:linear-gradient(145deg,#171b22f5,#080a0ef5);padding:30px;box-shadow:0 20px 70px #000b}
+.panel-title{font-size:25px;letter-spacing:5px;margin:0 0 25px}
+.panel-text{font-size:12px;line-height:1.8;color:#bfc4cd;letter-spacing:1px}
+.panel-action{margin-top:25px;padding:13px 22px;background:#e32636;border:1px solid #ff6470;color:white;font-weight:bold;letter-spacing:3px}
+.setting-row{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:13px 0;border-bottom:1px solid #ffffff20;color:#d9dce2;font-size:12px;letter-spacing:1px}
+#soundToggle{background:#252b34;border:1px solid #707985;color:white;padding:9px 13px;letter-spacing:2px;font-size:10px}
+#portraitNotice{
+ display:none;position:absolute;inset:0;z-index:30;background:#08090c;
+ align-items:center;justify-content:center;text-align:center;padding:30px;
+}
+.rotate-icon{font-size:52px;color:#e32636;margin-bottom:20px}
+.rotate-title{font-size:22px;letter-spacing:3px;font-weight:900}
+.rotate-copy{font-size:11px;letter-spacing:2px;color:#aeb3bd;line-height:1.8;margin-top:12px}
+#raceMessage{
+ position:absolute;inset:0;z-index:8;display:none;align-items:center;justify-content:center;
+ pointer-events:none;background:radial-gradient(ellipse at center,transparent 0%,#05060835 60%,#05060880 100%);
+}
+@media (orientation:portrait){
+ #portraitNotice{display:flex}
+}
+@media(max-height:500px) and (orientation:landscape){
+ .logo{top:12px;left:17px;font-size:20px}
+ #controls{bottom:10px;padding:0 18px}
+ .control{width:61px;height:58px;border-radius:14px}
+ .control-group{gap:8px}
+ .speed{bottom:85px}
+ .speed strong{font-size:38px}
+ .menu-title{font-size:48px}
+ .menu-subtitle{margin:10px 0 17px}
+ .menu-btn{padding:10px 17px;min-width:210px}
+ .menu-buttons{gap:7px}
+ .menu-footer{margin-top:15px}
+}
+@media(max-width:600px) and (orientation:landscape){
+ #mainMenu{padding:20px 6%}
+ .menu-content{width:52vw}
+ .menu-title{font-size:clamp(38px,8vw,58px);letter-spacing:5px}
+ .menu-subtitle{font-size:8px;letter-spacing:3px}
+ .menu-btn{min-width:190px;padding:11px 15px;font-size:9px}
+ .menu-language{right:12px;top:12px}
+ .lang-btn{padding:7px 9px}
+}
 </style>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js"}}
 </script>
 </head>
 <body>
+
 <div id="hud">
  <div class="logo">ELVARO<span>X</span><span class="logo-sub">RACING EXPERIENCE</span></div>
  <div class="speed"><strong id="speed">000</strong><small>KM/H</small></div>
  <div id="controls">
   <div class="control-group">
-   <button class="control" id="left"><span class="control-content">←<span class="control-label">LEFT</span></span></button>
-   <button class="control" id="right"><span class="control-content">→<span class="control-label">RIGHT</span></span></button>
+   <button class="control" id="left"><span class="control-content">←<span class="control-label" data-en="LEFT" data-ua="ЛІВОРУЧ">ЛІВОРУЧ</span></span></button>
+   <button class="control" id="right"><span class="control-content">→<span class="control-label" data-en="RIGHT" data-ua="ПРАВОРУЧ">ПРАВОРУЧ</span></span></button>
   </div>
   <div class="control-group">
-   <button class="control" id="brake"><span class="control-content">▾<span class="control-label">BRAKE</span></span></button>
-   <button class="control" id="gas"><span class="control-content">▲<span class="control-label">GAS</span></span></button>
+   <button class="control" id="brake"><span class="control-content">▾<span class="control-label" data-en="BRAKE" data-ua="ГАЛЬМО">ГАЛЬМО</span></span></button>
+   <button class="control" id="gas"><span class="control-content">▲<span class="control-label" data-en="GAS" data-ua="ГАЗ">ГАЗ</span></span></button>
   </div>
  </div>
 </div>
-<div id="message">
- <h1 class="brand">ELVARO<span>X</span></h1><div class="line"></div>
- <p>RACING EXPERIENCE</p><button id="start">START ENGINE</button>
- <div class="studio">AN XROS GAMES STUDIO PROJECT</div>
+
+<div id="mainMenu">
+ <div class="menu-language">
+  <button class="lang-btn active" id="langEN">EN</button>
+  <button class="lang-btn" id="langUA">UA</button>
+ </div>
+ <div class="menu-content">
+  <div class="menu-kicker" id="menuKicker">XROS GAMES STUDIO PRESENTS</div>
+  <h1 class="menu-title">ELVARO<span>X</span></h1>
+  <div class="menu-subtitle" id="menuSubtitle">RACING EXPERIENCE</div>
+  <div class="menu-buttons">
+   <button class="menu-btn primary" id="start" data-en="START RACE  →" data-ua="ПОЧАТИ ГОНКУ  →">START RACE →</button>
+   <button class="menu-btn" id="garage" data-en="GARAGE" data-ua="ГАРАЖ">GARAGE</button>
+   <button class="menu-btn" id="settings" data-en="SETTINGS" data-ua="НАЛАШТУВАННЯ">SETTINGS</button>
+   <button class="menu-btn" id="about" data-en="ABOUT" data-ua="ПРО ГРУ">ABOUT</button>
+  </div>
+  <div class="menu-footer" id="menuFooter">AN XROS GAMES STUDIO PROJECT</div>
+ </div>
 </div>
+
+<div id="menuPanel">
+ <div class="panel-box">
+  <h2 class="panel-title" id="panelTitle"></h2>
+  <div class="panel-text" id="panelText"></div>
+  <div id="panelExtra"></div>
+  <button class="panel-action" id="panelBack">BACK</button>
+ </div>
+</div>
+
+<div id="portraitNotice">
+ <div>
+  <div class="rotate-icon">↻</div>
+  <div class="rotate-title" id="rotateTitle">ROTATE YOUR DEVICE</div>
+  <div class="rotate-copy" id="rotateCopy">PLEASE TURN YOUR PHONE HORIZONTALLY TO PLAY ELVAROX</div>
+ </div>
+</div>
+
 <script type="module">
 import * as THREE from "three";
 import {GLTFLoader} from "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/loaders/GLTFLoader.js";
 import {DRACOLoader} from "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/loaders/DRACOLoader.js";
+
+// LANGUAGE
+let language="en";
+const translations={
+ en:{
+  kicker:"XROS GAMES STUDIO PRESENTS",subtitle:"RACING EXPERIENCE",footer:"AN XROS GAMES STUDIO PROJECT",
+  start:"START RACE  →",garage:"GARAGE",settings:"SETTINGS",about:"ABOUT",
+  back:"BACK",garageTitle:"GARAGE",garageText:"YOUR CAR<br><br>PORSCHE 911 TURBO S<br><br>More cars and customization options are planned for future updates.",
+  settingsTitle:"SETTINGS",settingsText:"GAME AUDIO",soundOn:"SOUND ON",soundOff:"SOUND OFF",
+  aboutTitle:"ABOUT ELVAROX",aboutText:"ELVAROX — RACING EXPERIENCE<br><br>A racing game project created by XROS GAMES STUDIO.<br><br>WE CREATE GAMES. WE BUILD WORLDS.",
+  rotateTitle:"ROTATE YOUR DEVICE",rotateCopy:"PLEASE TURN YOUR PHONE HORIZONTALLY TO PLAY ELVAROX",
+  left:"LEFT",right:"RIGHT",brake:"BRAKE",gas:"GAS"
+ },
+ ua:{
+  kicker:"ПРЕДСТАВЛЯЄ XROS GAMES STUDIO",subtitle:"ГОНОЧНИЙ СИМУЛЯТОР",footer:"ПРОЄКТ XROS GAMES STUDIO",
+  start:"ПОЧАТИ ГОНКУ  →",garage:"ГАРАЖ",settings:"НАЛАШТУВАННЯ",about:"ПРО ГРУ",
+  back:"НАЗАД",garageTitle:"ГАРАЖ",garageText:"ТВІЙ АВТОМОБІЛЬ<br><br>PORSCHE 911 TURBO S<br><br>Інші автомобілі та можливості налаштування з'являться в майбутніх оновленнях.",
+  settingsTitle:"НАЛАШТУВАННЯ",settingsText:"ЗВУК ГРИ",soundOn:"ЗВУК УВІМКНЕНО",soundOff:"ЗВУК ВИМКНЕНО",
+  aboutTitle:"ПРО ELVAROX",aboutText:"ELVAROX — ГОНОЧНИЙ ПРОЄКТ<br><br>Гра створюється студією XROS GAMES STUDIO.<br><br>WE CREATE GAMES. WE BUILD WORLDS.",
+  rotateTitle:"ПОВЕРНИ ТЕЛЕФОН",rotateCopy:"ПОВЕРНИ ТЕЛЕФОН ГОРИЗОНТАЛЬНО, ЩОБ ГРАТИ В ELVAROX",
+  left:"ЛІВОРУЧ",right:"ПРАВОРУЧ",brake:"ГАЛЬМО",gas:"ГАЗ"
+ }
+};
+function setLanguage(lang){
+ language=lang;
+ document.documentElement.lang=lang==="ua"?"uk":"en";
+ const t=translations[lang];
+ document.getElementById("menuKicker").textContent=t.kicker;
+ document.getElementById("menuSubtitle").textContent=t.subtitle;
+ document.getElementById("menuFooter").textContent=t.footer;
+ document.getElementById("start").textContent=t.start;
+ document.getElementById("garage").textContent=t.garage;
+ document.getElementById("settings").textContent=t.settings;
+ document.getElementById("about").textContent=t.about;
+ document.getElementById("panelBack").textContent=t.back;
+ document.getElementById("rotateTitle").textContent=t.rotateTitle;
+ document.getElementById("rotateCopy").textContent=t.rotateCopy;
+ document.querySelectorAll(".control-label").forEach(el=>{
+  const key=el.dataset.en.toLowerCase();
+  el.textContent=t[key]||el.dataset.en;
+ });
+ document.getElementById("langEN").classList.toggle("active",lang==="en");
+ document.getElementById("langUA").classList.toggle("active",lang==="ua");
+ if(document.getElementById("menuPanel").style.display==="flex")refreshPanel();
+}
+document.getElementById("langEN").onclick=()=>setLanguage("en");
+document.getElementById("langUA").onclick=()=>setLanguage("ua");
+
+// MENU PANELS
+let currentPanel="";
+function refreshPanel(){
+ const t=translations[language];
+ const title=document.getElementById("panelTitle");
+ const text=document.getElementById("panelText");
+ const extra=document.getElementById("panelExtra");
+ extra.innerHTML="";
+ if(currentPanel==="garage"){title.textContent=t.garageTitle;text.innerHTML=t.garageText;}
+ if(currentPanel==="about"){title.textContent=t.aboutTitle;text.innerHTML=t.aboutText;}
+ if(currentPanel==="settings"){
+  title.textContent=t.settingsTitle;text.textContent=t.settingsText;
+  const row=document.createElement("div");row.className="setting-row";
+  const label=document.createElement("span");label.textContent=t.settingsText;
+  const toggle=document.createElement("button");toggle.id="soundToggle";
+  toggle.textContent=soundEnabled?t.soundOn:t.soundOff;
+  toggle.onclick=()=>{soundEnabled=!soundEnabled;updateSound();toggle.textContent=soundEnabled?t.soundOn:t.soundOff;};
+  row.append(label,toggle);extra.appendChild(row);
+ }
+ document.getElementById("panelBack").textContent=t.back;
+}
+function openPanel(name){
+ currentPanel=name;refreshPanel();document.getElementById("menuPanel").style.display="flex";
+}
+document.getElementById("garage").onclick=()=>openPanel("garage");
+document.getElementById("settings").onclick=()=>openPanel("settings");
+document.getElementById("about").onclick=()=>openPanel("about");
+document.getElementById("panelBack").onclick=()=>document.getElementById("menuPanel").style.display="none";
 
 // SCENE
 const scene=new THREE.Scene();
@@ -216,8 +389,14 @@ shadow.rotation.x=-Math.PI/2;shadow.scale.set(1,1.65,1);shadow.position.set(0,.0
 let speed=0,steer=0,steerInput=0,lateralVelocity=0;
 let started=false,gas=false,brake=false,left=false,right=false;
 
-// PROCEDURAL ENGINE AUDIO
+// ENGINE AUDIO
 let audioContext=null,engineMaster=null,engineOsc1=null,engineOsc2=null,engineFilter=null,engineStarted=false;
+let soundEnabled=true;
+function updateSound(){
+ if(engineMaster&&audioContext){
+  engineMaster.gain.setTargetAtTime(soundEnabled?.06:0,audioContext.currentTime,.12);
+ }
+}
 function startEngineAudio(){
  if(engineStarted)return;
  const AudioContextClass=window.AudioContext||window.webkitAudioContext;if(!AudioContextClass)return;
@@ -229,7 +408,7 @@ function startEngineAudio(){
  const secondGain=audioContext.createGain();secondGain.gain.value=.45;engineOsc2.connect(secondGain);secondGain.connect(engineFilter);engineOsc2.start();
  audioContext.resume();engineStarted=true;
  const now=audioContext.currentTime;engineMaster.gain.cancelScheduledValues(now);engineMaster.gain.setValueAtTime(0,now);
- engineMaster.gain.linearRampToValueAtTime(.13,now+.18);engineMaster.gain.linearRampToValueAtTime(.045,now+1.1);
+ engineMaster.gain.linearRampToValueAtTime(soundEnabled?.13:0,now+.18);
 }
 function updateEngineAudio(){
  if(!engineStarted||!audioContext)return;
@@ -237,7 +416,7 @@ function updateEngineAudio(){
  const rpm=1+ratio*2.7+throttle*.65,baseFrequency=42+rpm*18;
  engineOsc1.frequency.setTargetAtTime(baseFrequency,now,.08);
  engineOsc2.frequency.setTargetAtTime(baseFrequency*.48,now,.1);
- engineMaster.gain.setTargetAtTime(.035+ratio*.085+throttle*.035,now,.12);
+ engineMaster.gain.setTargetAtTime(soundEnabled?(.035+ratio*.085+throttle*.035):0,now,.12);
  engineFilter.frequency.setTargetAtTime(380+ratio*1250+throttle*450,now,.1);
 }
 
@@ -248,8 +427,13 @@ function hold(id,callback){
  ["pointerup","pointercancel","lostpointercapture"].forEach(event=>el.addEventListener(event,()=>callback(false)));
 }
 hold("gas",v=>gas=v);hold("brake",v=>brake=v);hold("left",v=>left=v);hold("right",v=>right=v);
+
 document.getElementById("start").addEventListener("click",()=>{
- started=true;document.getElementById("message").style.display="none";startEngineAudio();
+ started=true;
+ document.getElementById("mainMenu").style.display="none";
+ document.getElementById("menuPanel").style.display="none";
+ document.getElementById("controls").style.display="flex";
+ startEngineAudio();
 });
 
 // IMPROVED DRIVING PHYSICS
@@ -310,10 +494,15 @@ function animate(now){
 requestAnimationFrame(animate);
 
 // RESIZE
-addEventListener("resize",()=>{
+function resizeGame(){
  camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
- renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.15));
-});
+ renderer.setSize(innerWidth,innerHeight);
+ renderer.setPixelRatio(Math.min(devicePixelRatio,1.15));
+}
+addEventListener("resize",resizeGame);
+addEventListener("orientationchange",()=>setTimeout(resizeGame,250));
+
+setLanguage("en");
 </script>
 </body>
 </html>
