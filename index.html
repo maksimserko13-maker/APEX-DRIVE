@@ -339,77 +339,66 @@ box(.06,.12,.035,chromeMat,0,.68,-2.14,car);
 
 vehicle.position.set(0,0,2.5);
 
-// REAL PORSCHE 911 TURBO S — ORIGINAL GLB MODEL
+// REAL PORSCHE 911 TURBO S — RESTORED WORKING DECODER
 const modelURL="/models/porsche_911_turbo_s_optimized.glb";
 
 const dracoLoader=new DRACOLoader();
-dracoLoader.setDecoderPath("https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/libs/draco/");
+dracoLoader.setDecoderPath("https://www.gstatic.com/draco/versioned/decoders/1.5.7/");
 dracoLoader.setDecoderConfig({type:"js"});
 dracoLoader.preload();
 
 const loader=new GLTFLoader();
 loader.setDRACOLoader(dracoLoader);
 
-// The procedural placeholder must never appear over the real car.
-car.visible=false;
-
 let porscheLoaded=false;
 
 loader.load(modelURL,function(gltf){
- try{
-  const model=gltf.scene;
-  model.rotation.y=Math.PI;
-  model.updateMatrixWorld(true);
+ const model=gltf.scene;
+ model.rotation.y=Math.PI;
+ model.updateMatrixWorld(true);
 
-  const bounds=new THREE.Box3().setFromObject(model);
-  const size=bounds.getSize(new THREE.Vector3());
-  const center=bounds.getCenter(new THREE.Vector3());
-  const largest=Math.max(size.x,size.z);
+ const bounds=new THREE.Box3().setFromObject(model);
+ const size=bounds.getSize(new THREE.Vector3());
+ const center=bounds.getCenter(new THREE.Vector3());
+ const largest=Math.max(size.x,size.z);
 
-  if(bounds.isEmpty()||!largest||!Number.isFinite(largest)){
-   console.error("ELVAROX: Porsche GLB has invalid dimensions");
-   return;
-  }
+ if(bounds.isEmpty()||!largest||!Number.isFinite(largest)){
+  console.error("Porsche model has invalid dimensions");
+  return;
+ }
 
-  const scale=4.2/largest;
-  model.scale.setScalar(scale);
-  model.position.x=-center.x*scale;
-  model.position.z=-center.z*scale;
-  model.position.y=-bounds.min.y*scale;
+ const scale=4.2/largest;
+ model.scale.setScalar(scale);
+ model.position.x=-center.x*scale;
+ model.position.z=-center.z*scale;
+ model.position.y=-bounds.min.y*scale;
 
-  model.traverse(object=>{
-   if(!object.isMesh)return;
+ model.traverse(object=>{
+  if(object.isMesh){
    object.castShadow=false;
    object.receiveShadow=false;
    object.frustumCulled=false;
-
-   const materials=Array.isArray(object.material)?object.material:[object.material];
-   materials.forEach(material=>{
-    if(!material)return;
-    // The source GLB uses Material.007 for its red paint surface.
-    // Repaint that surface in pearl white while preserving glass,
-    // rubber, wheels, lights and all other original model materials.
-    if(material.name==="Material.007"){
+   const mats=Array.isArray(object.material)?object.material:[object.material];
+   mats.forEach(material=>{
+    if(material&&material.name==="Material.007"){
      material.color.set(0xf5f6f8);
-     if("metalness" in material)material.metalness=0.18;
-     if("roughness" in material)material.roughness=0.27;
+     if("metalness" in material)material.metalness=.18;
+     if("roughness" in material)material.roughness=.27;
      material.needsUpdate=true;
     }
    });
-  });
+  }
+ });
 
-  vehicle.add(model);
-  car.visible=false;
-  porscheLoaded=true;
-  console.log("ELVAROX: original Porsche 911 Turbo S loaded",size);
- }catch(error){
-  console.error("ELVAROX: Porsche setup failed",error);
-  car.visible=false;
- }
-},undefined,error=>{
- console.error("ELVAROX: Porsche GLB loading failed",error);
- // Never replace a failed real model with the low-quality placeholder.
+ model.visible=true;
+ vehicle.add(model);
  car.visible=false;
+ porscheLoaded=true;
+ console.log("ELVAROX: real white Porsche 911 Turbo S loaded",size);
+},undefined,error=>{
+ console.error("Porsche loading error:",error);
+ // Keep the fallback visible only if the real GLB cannot be loaded.
+ car.visible=true;
 });
 
 // GROUND SHADOW
