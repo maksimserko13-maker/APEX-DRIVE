@@ -378,6 +378,11 @@ body.game-active #pauseButton{display:flex}
 }
 
 
+
+/* MAIN MENU CREDITS BALANCE */
+.menu-credits{display:flex;align-items:center;gap:12px;padding:11px 15px;border:1px solid #75bfff55;border-left:2px solid #e32636;background:linear-gradient(110deg,#111c2aee,#080d15e8);color:#aebdd0;font-size:9px;font-weight:800;letter-spacing:2px;box-shadow:0 8px 26px #0007}
+.menu-credits b{color:#75d7ff;font-size:16px;letter-spacing:1px;font-variant-numeric:tabular-nums}
+@media(max-width:600px){.menu-credits{gap:7px;padding:9px 10px;font-size:8px}.menu-credits b{font-size:14px}.menu-top{top:calc(env(safe-area-inset-top) + 14px)}}
 /* FINAL ALIGNMENT + ALWAYS-VISIBLE IN-GAME PAUSE */
 .menu-nav{
  display:grid!important;
@@ -444,7 +449,7 @@ body.game-active #cameraControls{display:flex}
 #cameraControls .camera-zoom button{width:38px;min-width:38px;font-size:19px}
 #cameraControls button:active{transform:scale(.94);background:#424d5b}
 
-#raceReward{margin-top:12px;color:#75d7ff;font-weight:900;letter-spacing:2px}#raceWallet,#raceWalletHud{color:#d8e3f0;font-size:11px;letter-spacing:2px}#raceWalletHud{position:fixed;top:calc(env(safe-area-inset-top) + 52px);right:18px;z-index:12;pointer-events:none;background:#07111dcc;border:1px solid #ffffff2a;padding:8px 12px;border-radius:4px}#raceWalletHud b{color:#75d7ff}#upgradePanel{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:#03070bdc;padding:22px}#upgradePanel.open{display:flex}#upgradePanel section{width:min(390px,92vw);padding:26px;background:#0b121d;border:1px solid #75bfff66;border-top:3px solid #55bfff;color:#fff}#upgradePanel h2{letter-spacing:3px}#upgradePanel p{color:#b9c5d3;font-size:12px;line-height:1.6}#upgradePanel button{display:block;width:100%;margin-top:10px;padding:14px;background:#142b43;color:white;border:1px solid #7abfff77;font-weight:800;letter-spacing:1.5px}
+#raceReward{margin-top:12px;color:#75d7ff;font-weight:900;letter-spacing:2px}#raceWallet{color:#d8e3f0;font-size:11px;letter-spacing:2px}
 
 #menuPanel{width:min(390px,44vw);max-height:76vh;overflow-y:auto}#panelText{max-height:60vh;overflow-y:auto}.garage-preview{height:92px;margin:10px 0 12px;padding:13px;background:linear-gradient(120deg,#14263a,#070b12 72%);border:1px solid #6abaff55;display:flex;flex-direction:column;justify-content:flex-end;gap:4px}.garage-preview span,.event-card span{font-size:8px;letter-spacing:2px;color:#75c9ff}.garage-preview strong{font-size:13px;letter-spacing:1.5px;color:#fff}.garage-preview small,.event-card small{font-size:8px;color:#9daaba;letter-spacing:1px}.garage-balance{padding:9px 0;color:#aab8c9;font-size:10px;letter-spacing:1.5px}.garage-balance b{color:#75d7ff}.upgrade-list{display:flex;flex-direction:column;gap:7px}.upgrade-row{display:flex;align-items:center;justify-content:space-between;gap:7px;padding:9px;background:#111b29;border:1px solid #ffffff16}.upgrade-row div{display:flex;flex-direction:column;gap:4px}.upgrade-row b{font-size:9px;letter-spacing:1px;color:#fff}.upgrade-row small{font-size:8px;color:#9eafbf}.upgrade-row button,.event-card button{border:1px solid #75bfff66;background:#17334d;color:#fff;padding:9px 8px;font-size:8px;font-weight:900;letter-spacing:.6px}.upgrade-row button:disabled{opacity:.5}.garage-notice,.event-lock{font-size:8px;line-height:1.5;color:#8da0b5;margin-top:12px;letter-spacing:1px}.event-card{padding:15px;background:linear-gradient(130deg,#14263a,#080d15);border:1px solid #6abaff55;display:flex;flex-direction:column;gap:9px}.event-card b{font-size:17px;letter-spacing:2px}.event-card button{margin-top:7px;padding:13px;background:#c51f31;border-color:#ef4757;font-size:10px}@media(max-width:650px){#menuPanel{width:min(340px,88vw);right:6vw;top:auto;bottom:calc(env(safe-area-inset-bottom) + 10px);transform:translateY(12px);max-height:68vh;padding:20px 16px}#menuPanel.open{transform:translateY(0)}#panelText{max-height:53vh}.upgrade-row{padding:7px}.upgrade-row button{font-size:7px;padding:8px 6px}}\n
 #message{background-image:linear-gradient(90deg,rgba(4,7,12,.94) 0%,rgba(4,7,12,.76) 27%,rgba(4,7,12,.22) 58%,rgba(4,7,12,.08) 100%),linear-gradient(0deg,rgba(3,5,9,.42),transparent 48%)}\n</style>
@@ -515,7 +520,7 @@ body.game-active #raceHud{opacity:1}body.game-active:not(.race-mode) #raceHud{op
  </section>
 </div>
 
-<div id="raceWalletHud">CREDITS: <b id="walletHudValue">0</b></div><div id="upgradePanel"><section><div class="pause-kicker">ELVAROX / PERFORMANCE</div><h2>CAR UPGRADES</h2><p id="upgradeInfo">Покращуй характеристики машини.</p><button id="buyUpgrade">UPGRADE · 500 CREDITS</button><button id="closeUpgrades">CLOSE</button></section></div>
+
 <div id="raceHud" aria-live="polite">
  <div class="race-top"><span>STREET RACE</span><strong id="racePosition">6<small> / 6</small></strong></div>
  <div class="race-progress"><span id="raceProgressFill"></span></div>
@@ -561,7 +566,6 @@ body.game-active #raceHud{opacity:1}body.game-active:not(.race-mode) #raceHud{op
   <p id="pauseDescription">Гра призупинена. Обери, що робити далі.</p>
   <div class="pause-actions pause-main">
    <button class="pause-action primary" id="resumeGame"><span>ПОВЕРНУТИСЯ ДО ГРИ</span><b>▶</b></button>
-   <button class="pause-action" id="openUpgrades"><span>ПРОКАЧАТИ АВТО</span><b>↑</b></button>
    <button class="pause-action" id="openPauseSettings"><span>НАЛАШТУВАННЯ</span><b>⚙</b></button>
    <button class="pause-action" id="exitToMenu"><span>ГОЛОВНЕ МЕНЮ</span><b>↗</b></button>
   </div>
@@ -575,6 +579,7 @@ body.game-active #raceHud{opacity:1}body.game-active:not(.race-mode) #raceHud{op
 <div id="message" aria-label="ELVAROX main menu">
  <header class="menu-top">
   <div class="menu-brand">ELVARO<span>X</span><small>XROS GAMES STUDIO</small></div>
+  <div class="menu-credits">CREDITS <b id="menuCreditsValue">0</b></div>
  </header>
  <section class="menu-hero">
   <h1>OWN THE<br/><em>NIGHT.</em></h1>
@@ -1058,7 +1063,7 @@ function finishRace(){
  campaignCoins+=raceReward;localStorage.setItem("elvarox_coins",String(campaignCoins));
  document.getElementById("raceReward").textContent="+"+raceReward+" CREDITS";
  document.getElementById("raceWallet").textContent=campaignCoins+" CREDITS";
- document.getElementById("walletHudValue").textContent=campaignCoins;
+ updateMenuCredits();
  if(place===1&&selectedRaceIndex===unlockedRaceIndex&&unlockedRaceIndex<raceEvents.length-1){unlockedRaceIndex++;localStorage.setItem("elvarox_unlocked_race",String(unlockedRaceIndex));}
  const nextButton=document.getElementById("raceNext");
  nextButton.style.display=place===1&&selectedRaceIndex<unlockedRaceIndex?"block":"none";
@@ -1454,9 +1459,9 @@ function applyPartStats(){
  upgradeLevel=total;localStorage.setItem("elvarox_upgrade",String(total));
 }
 function renderGarage(){
- applyPartStats();
+ applyPartStats();updateMenuCredits();
  panelText.innerHTML='<div class="garage-preview"><span>YOUR CAR</span><strong>PORSCHE 911 TURBO S</strong><small>ELVAROX PERFORMANCE DIVISION</small></div><div class="garage-balance">CREDITS: <b>'+campaignCoins+'</b></div><div class="upgrade-list">'+Object.keys(partNames).map(key=>{const level=partLevels[key]||0,cost=350+level*275;return '<div class="upgrade-row"><div><b>'+partNames[key]+'</b><small>LEVEL '+level+' / 5</small></div><button data-upgrade="'+key+'" '+(level>=5?'disabled':'')+'>'+(level>=5?'MAX':'UPGRADE · '+cost)+'</button></div>';}).join("")+'</div>';
- panelText.querySelectorAll("[data-upgrade]").forEach(btn=>btn.addEventListener("click",()=>{const key=btn.dataset.upgrade,level=partLevels[key]||0,cost=350+level*275;if(level>=5)return;if(campaignCoins<cost){document.getElementById("garageNotice").textContent="NOT ENOUGH CREDITS — FINISH RACES TO EARN MORE.";return;}campaignCoins-=cost;partLevels[key]=level+1;localStorage.setItem("elvarox_coins",String(campaignCoins));localStorage.setItem("elvarox_parts",JSON.stringify(partLevels));renderGarage();}));
+ panelText.querySelectorAll("[data-upgrade]").forEach(btn=>btn.addEventListener("click",()=>{const key=btn.dataset.upgrade,level=partLevels[key]||0,cost=350+level*275;if(level>=5)return;if(campaignCoins<cost){document.getElementById("garageNotice").textContent="NOT ENOUGH CREDITS — FINISH RACES TO EARN MORE.";return;}campaignCoins-=cost;partLevels[key]=level+1;localStorage.setItem("elvarox_coins",String(campaignCoins));localStorage.setItem("elvarox_parts",JSON.stringify(partLevels));updateMenuCredits();renderGarage();}));
  panelText.insertAdjacentHTML("beforeend",'<div id="garageNotice" class="garage-notice">UPGRADE YOUR CAR TO WIN MORE RACES</div>');
 }
 function renderRaces(){
@@ -1489,8 +1494,8 @@ document.querySelectorAll(".nav-tile").forEach(button=>{
 document.getElementById("closePanel").addEventListener("click",()=>menuPanel.classList.remove("open"));
 
 const pauseOverlay=document.getElementById("pauseOverlay");
-function refreshWallet(){document.getElementById("walletHudValue").textContent=campaignCoins;document.getElementById("upgradeInfo").textContent="РІВЕНЬ "+upgradeLevel+" · ШВИДКІСТЬ "+maxSpeed+" KM/H · БАЛАНС "+campaignCoins+" CREDITS";document.getElementById("buyUpgrade").textContent="UPGRADE · "+(500+upgradeLevel*350)+" CREDITS";}
-refreshWallet();document.getElementById("openUpgrades").addEventListener("click",()=>{refreshWallet();document.getElementById("upgradePanel").classList.add("open");});document.getElementById("closeUpgrades").addEventListener("click",()=>document.getElementById("upgradePanel").classList.remove("open"));document.getElementById("buyUpgrade").addEventListener("click",()=>{const cost=500+upgradeLevel*350;if(campaignCoins<cost){document.getElementById("upgradeInfo").textContent="НЕ ВИСТАЧАЄ МОНЕТ. ЗАРОБИ ЇХ У КАМПАНІЇ.";return;}campaignCoins-=cost;upgradeLevel++;localStorage.setItem("elvarox_coins",String(campaignCoins));localStorage.setItem("elvarox_upgrade",String(upgradeLevel));maxSpeed=220+upgradeLevel*12;acceleration=34+upgradeLevel*3;braking=68+upgradeLevel*2;refreshWallet();});
+function updateMenuCredits(){const balance=document.getElementById("menuCreditsValue");if(balance)balance.textContent=campaignCoins.toLocaleString("en-US");}
+updateMenuCredits();
 const pauseTitle=document.getElementById("pauseTitle");
 const pauseDescription=document.getElementById("pauseDescription");
 function setPaused(value){
