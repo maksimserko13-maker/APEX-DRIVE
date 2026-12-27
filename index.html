@@ -102,13 +102,13 @@ scene.fog=new THREE.Fog(0x8999a8,75,220);
 const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,450);
 camera.position.set(0,4.3,10.5);
 
-const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:"high-performance"});
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});
 renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.15));
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
 renderer.shadowMap.enabled=false;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.35;
+renderer.toneMappingExposure=1.5;
 renderer.domElement.style.position="fixed";
 renderer.domElement.style.inset="0";
 renderer.domElement.style.width="100%";
@@ -138,7 +138,7 @@ const roadMat=new THREE.MeshStandardMaterial({color:0x252a31,roughness:.95});
 const whiteMat=new THREE.MeshStandardMaterial({color:0xe8e8e8,roughness:.8});
 const blackMat=new THREE.MeshStandardMaterial({color:0x090b0e,roughness:.4});
 const glassMat=new THREE.MeshStandardMaterial({color:0x142b3c,metalness:.5,roughness:.2});
-const paintMat=new THREE.MeshStandardMaterial({color:0x080a0d,metalness:.55,roughness:.3});
+const paintMat=new THREE.MeshStandardMaterial({color:0xf2f3f5,metalness:.22,roughness:.24});
 const chromeMat=new THREE.MeshStandardMaterial({color:0x9ca6b1,metalness:.8,roughness:.28});
 const redLightMat=new THREE.MeshStandardMaterial({color:0xff101c,emissive:0xc90012,emissiveIntensity:1.5});
 
@@ -342,7 +342,8 @@ vehicle.position.set(0,0,2.5);
 // REAL PORSCHE MODEL
 const modelURL="/models/porsche_911_turbo_s_optimized.glb";
 const dracoLoader=new DRACOLoader();
-dracoLoader.setDecoderPath("https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/libs/draco/");
+dracoLoader.setDecoderPath("https://www.gstatic.com/draco/versioned/decoders/1.5.7/");
+dracoLoader.setDecoderConfig({type:"js"});
 dracoLoader.preload();
 
 const loader=new GLTFLoader();
@@ -580,7 +581,7 @@ function resizeGame(){
  camera.aspect=width/height;
  camera.updateProjectionMatrix();
  renderer.setSize(width,height,false);
- renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.15));
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
  renderer.domElement.style.width="100%";
  renderer.domElement.style.height="100%";
 }
