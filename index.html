@@ -8,110 +8,58 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>ELVAROX — Racing Experience</title>
-
 <style>
 *{box-sizing:border-box}
-html,body{
- margin:0;padding:0;width:100%;height:100%;min-height:100%;
- overflow:hidden;background:#08090c;color:white;
- font-family:Arial,sans-serif;touch-action:none;overscroll-behavior:none;
-}
-body{position:fixed;inset:0;width:100%;height:100%;height:100dvh}
-canvas{
- position:fixed;inset:0;display:block;width:100%;height:100%;
- z-index:0!important;pointer-events:none;
-}
-#hud{
- position:fixed;inset:0;width:100%;height:100%;height:100dvh;
- z-index:10;pointer-events:none;overflow:hidden;
- padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
-}
-.logo{
- position:absolute;top:calc(env(safe-area-inset-top) + 15px);
- left:calc(env(safe-area-inset-left) + 18px);
- font-size:clamp(17px,3.5vw,25px);font-weight:900;
- letter-spacing:clamp(3px,1vw,5px);color:#e7e9ed;text-shadow:0 2px 18px #000;
-}
+html,body{margin:0;padding:0;width:100%;height:100%;min-height:100%;overflow:hidden;background:#08090c;color:white;font-family:Arial,sans-serif;touch-action:none;overscroll-behavior:none}
+body{position:fixed;inset:0;width:100%;height:100dvh}
+canvas{position:fixed;inset:0;display:block;width:100%;height:100%;z-index:0!important;pointer-events:none}
+#hud{position:fixed;inset:0;width:100%;height:100dvh;z-index:10;pointer-events:none;overflow:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.logo{position:absolute;top:calc(env(safe-area-inset-top) + 15px);left:calc(env(safe-area-inset-left) + 18px);font-size:clamp(17px,3.5vw,25px);font-weight:900;letter-spacing:clamp(3px,1vw,5px);color:#e7e9ed;text-shadow:0 2px 18px #000}
 .logo span{color:#e32636}
 .logo .logo-sub{display:block;margin-top:4px;font-size:8px;letter-spacing:3px;color:#aeb3bd;font-weight:500}
-.speed{
- position:absolute;right:calc(env(safe-area-inset-right) + 20px);
- bottom:calc(env(safe-area-inset-bottom) + 112px);
- text-align:right;text-shadow:0 2px 12px #000;
-}
+.speed{position:absolute;right:calc(env(safe-area-inset-right) + 20px);bottom:calc(env(safe-area-inset-bottom) + 112px);text-align:right;text-shadow:0 2px 12px #000}
 .speed strong{font-size:clamp(30px,7vw,48px);font-weight:800;letter-spacing:2px}
 .speed small{display:block;color:#ddd;letter-spacing:4px;font-size:10px}
-#controls{
- position:absolute;bottom:calc(env(safe-area-inset-bottom) + 14px);
- left:calc(env(safe-area-inset-left) + 14px);
- right:calc(env(safe-area-inset-right) + 14px);
- display:flex;align-items:flex-end;justify-content:space-between;gap:10px;
- pointer-events:auto;
-}
+#controls{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 14px);left:calc(env(safe-area-inset-left) + 14px);right:calc(env(safe-area-inset-right) + 14px);display:flex;align-items:flex-end;justify-content:space-between;gap:10px;pointer-events:auto}
 .control-group{display:flex;align-items:center;gap:clamp(6px,1.5vw,10px)}
-.control{
- width:clamp(55px,10vw,76px);height:clamp(55px,10vw,76px);
- border:1px solid #b9bec780;border-radius:18px;
- background:linear-gradient(145deg,#252a32ef,#101318ed);
- color:white;font-size:27px;font-weight:800;touch-action:none;
- user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;
- box-shadow:0 5px 18px #0008,inset 0 1px 0 #ffffff20;
-}
+.control{width:clamp(55px,10vw,76px);height:clamp(55px,10vw,76px);border:1px solid #b9bec780;border-radius:18px;background:linear-gradient(145deg,#252a32ef,#101318ed);color:white;font-size:27px;font-weight:800;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;box-shadow:0 5px 18px #0008,inset 0 1px 0 #ffffff20}
 .control:active{transform:scale(.94);background:#424954}
 .control-label{display:block;font-size:8px;letter-spacing:1.2px;margin-top:3px;color:#cbd0d8;font-weight:700}
 .control-content{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%}
 #gas{border:1px solid #e32636;background:linear-gradient(145deg,#d92332,#790d18);box-shadow:0 0 22px #e3263640}
 #brake{border:1px solid #aeb8c8;background:linear-gradient(145deg,#596474,#252c37)}
-#message{
- position:fixed;inset:0;z-index:20;
- display:flex;flex-direction:column;align-items:center;justify-content:center;
- text-align:center;padding:calc(env(safe-area-inset-top) + 15px) calc(env(safe-area-inset-right) + 18px) calc(env(safe-area-inset-bottom) + 15px) calc(env(safe-area-inset-left) + 18px);
- pointer-events:none;
- background:radial-gradient(ellipse at center,transparent 0%,#05060855 55%,#050608b8 100%);
- text-shadow:0 3px 25px #000;
-}
+#message{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:calc(env(safe-area-inset-top) + 15px) calc(env(safe-area-inset-right) + 18px) calc(env(safe-area-inset-bottom) + 15px) calc(env(safe-area-inset-left) + 18px);pointer-events:none;background:radial-gradient(ellipse at center,transparent 0%,#05060855 55%,#050608b8 100%);text-shadow:0 3px 25px #000}
 #message .brand{font-size:clamp(34px,9vw,62px);font-weight:900;letter-spacing:clamp(4px,1.5vw,11px);color:#e7e9ed;margin:0}
 #message .brand span{color:#e32636}
 #message .line{width:75px;height:2px;background:#e32636;margin:clamp(8px,2vh,17px) auto;box-shadow:0 0 15px #e32636}
 #message p{color:#c2c5cb;letter-spacing:clamp(2px,1vw,5px);font-size:10px;margin:0 0 clamp(16px,4vh,34px)}
 #message .studio{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 15px);color:#777d87;font-size:8px;letter-spacing:2px}
-#message button{
- pointer-events:auto;background:linear-gradient(135deg,#ed303b,#a90e1b);
- color:white;border:1px solid #ff6470;padding:15px 34px;border-radius:2px;
- font-weight:bold;font-size:12px;letter-spacing:3px;box-shadow:0 0 28px #e3263640;
-}
+#message button{pointer-events:auto;background:linear-gradient(135deg,#ed303b,#a90e1b);color:white;border:1px solid #ff6470;padding:15px 34px;border-radius:2px;font-weight:bold;font-size:12px;letter-spacing:3px;box-shadow:0 0 28px #e3263640}
 #message button:active{transform:scale(.97)}
-#portraitNotice{
- display:none;position:fixed;inset:0;z-index:30;background:#08090c;color:white;
- align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:30px;
-}
+#portraitNotice{display:none;position:fixed;inset:0;z-index:30;background:#08090c;color:white;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:30px}
 #portraitNotice strong{font-size:20px;letter-spacing:3px}
 #portraitNotice span{margin-top:12px;color:#aeb3bd;font-size:12px;letter-spacing:1px;line-height:1.6}
 @media (orientation:portrait){#portraitNotice{display:flex}}
 @media (max-height:430px) and (orientation:landscape){
- .logo{top:calc(env(safe-area-inset-top) + 8px);font-size:17px}
- .logo .logo-sub{font-size:7px;margin-top:2px}
- #controls{bottom:calc(env(safe-area-inset-bottom) + 7px)}
- .control{width:clamp(48px,9vh,60px);height:clamp(48px,15vh,60px);border-radius:14px}
- .speed{bottom:calc(env(safe-area-inset-bottom) + 78px);right:calc(env(safe-area-inset-right) + 14px)}
- .speed strong{font-size:32px}
- #message .brand{font-size:36px}
- #message .line{margin:7px auto}
- #message p{margin-bottom:13px;font-size:9px}
- #message button{padding:11px 26px;font-size:11px}
- #message .studio{font-size:7px;bottom:calc(env(safe-area-inset-bottom) + 7px)}
+.logo{top:calc(env(safe-area-inset-top) + 8px);font-size:17px}
+.logo .logo-sub{font-size:7px;margin-top:2px}
+#controls{bottom:calc(env(safe-area-inset-bottom) + 7px)}
+.control{width:clamp(48px,9vh,60px);height:clamp(48px,15vh,60px);border-radius:14px}
+.speed{bottom:calc(env(safe-area-inset-bottom) + 78px);right:calc(env(safe-area-inset-right) + 14px)}
+.speed strong{font-size:32px}
+#message .brand{font-size:36px}
+#message .line{margin:7px auto}
+#message p{margin-bottom:13px;font-size:9px}
+#message button{padding:11px 26px;font-size:11px}
+#message .studio{font-size:7px;bottom:calc(env(safe-area-inset-bottom) + 7px)}
 }
-@media (max-width:650px) and (orientation:landscape){
- #controls{gap:5px}.control-group{gap:6px}
-}
+@media (max-width:650px) and (orientation:landscape){#controls{gap:5px}.control-group{gap:6px}}
 </style>
-
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js"}}
 </script>
 </head>
 <body>
-
 <div id="hud">
  <div class="logo">ELVARO<span>X</span><span class="logo-sub">RACING EXPERIENCE</span></div>
  <div class="speed"><strong id="speed">000</strong><small>KM/H</small></div>
@@ -168,22 +116,18 @@ renderer.domElement.style.zIndex="0";
 renderer.domElement.style.pointerEvents="none";
 document.body.appendChild(renderer.domElement);
 
-// LIGHTING — посилене освітлення автомобіля
+// LIGHTING
 scene.add(new THREE.HemisphereLight(0xe8f2ff,0x596575,3.2));
 scene.add(new THREE.AmbientLight(0xffffff,1.15));
-
 const sun=new THREE.DirectionalLight(0xffe8d0,3.5);
 sun.position.set(-25,35,20);
 scene.add(sun);
-
 const frontFill=new THREE.DirectionalLight(0xffffff,2.4);
 frontFill.position.set(5,12,25);
 scene.add(frontFill);
-
 const sideFill=new THREE.PointLight(0x8dbaff,2.2,90);
 sideFill.position.set(12,8,5);
 scene.add(sideFill);
-
 const rearFill=new THREE.PointLight(0xff3344,1.5,35);
 rearFill.position.set(-4,5,-5);
 scene.add(rearFill);
@@ -199,7 +143,9 @@ const redLightMat=new THREE.MeshStandardMaterial({color:0xff101c,emissive:0xc900
 
 function box(w,h,d,material,x,y,z,parent=scene){
  const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);
- mesh.position.set(x,y,z);parent.add(mesh);return mesh;
+ mesh.position.set(x,y,z);
+ parent.add(mesh);
+ return mesh;
 }
 
 // ROAD
@@ -213,7 +159,7 @@ for(let z=-350;z<30;z+=16)laneLines.push(box(.16,.035,5,whiteMat,0,.015,z));
 const grassMat=new THREE.MeshStandardMaterial({color:0x354b3c,roughness:1});
 box(500,.2,500,grassMat,0,-.3,-170);
 
-// LIGHTWEIGHT CITY
+// CITY
 const buildingMats=[
  new THREE.MeshStandardMaterial({color:0x354251,roughness:.9}),
  new THREE.MeshStandardMaterial({color:0x485563,roughness:.9}),
@@ -227,10 +173,14 @@ for(let i=0;i<34;i++){
  for(let floor=0;floor<Math.floor(h/5);floor++)box(.8,.8,.05,windowMat,x,.9+floor*4.5,z+d/2+.03);
 }
 
-// VEHICLE — резервна модель
+// VEHICLE
 const vehicle=new THREE.Group();
 scene.add(vehicle);
+
+// Резервна модель створюється, але прихована від самого початку.
+// Вона не буде показуватися замість справжнього Porsche.
 const car=new THREE.Group();
+car.visible=false;
 vehicle.add(car);
 
 function makeBody(){
@@ -241,14 +191,20 @@ function makeBody(){
   {z:2.05,w:.72,h:.27,y:.75}
  ];
  const vertices=[],indices=[],sides=12;
- sections.forEach(s=>{for(let j=0;j<sides;j++){const a=j/sides*Math.PI*2;vertices.push(Math.cos(a)*s.w,s.y+Math.sin(a)*s.h,s.z)}});
+ sections.forEach(s=>{
+  for(let j=0;j<sides;j++){
+   const a=j/sides*Math.PI*2;
+   vertices.push(Math.cos(a)*s.w,s.y+Math.sin(a)*s.h,s.z);
+  }
+ });
  for(let i=0;i<sections.length-1;i++)for(let j=0;j<sides;j++){
   const a=i*sides+j,b=i*sides+(j+1)%sides,c=(i+1)*sides+(j+1)%sides,d=(i+1)*sides+j;
   indices.push(a,b,d,b,c,d);
  }
  const geo=new THREE.BufferGeometry();
  geo.setAttribute("position",new THREE.Float32BufferAttribute(vertices,3));
- geo.setIndex(indices);geo.computeVertexNormals();
+ geo.setIndex(indices);
+ geo.computeVertexNormals();
  car.add(new THREE.Mesh(geo,paintMat));
 }
 makeBody();
@@ -261,14 +217,20 @@ const cabinShape=[
  {z:.45,w:.76,y:1.49,h:.39},{z:1.05,w:.83,y:1.12,h:.10}
 ];
 const cabinVertices=[],cabinIndices=[],n=10;
-cabinShape.forEach(s=>{for(let j=0;j<n;j++){const a=j/n*Math.PI*2;cabinVertices.push(Math.cos(a)*s.w,s.y+Math.sin(a)*s.h,s.z)}});
+cabinShape.forEach(s=>{
+ for(let j=0;j<n;j++){
+  const a=j/n*Math.PI*2;
+  cabinVertices.push(Math.cos(a)*s.w,s.y+Math.sin(a)*s.h,s.z);
+ }
+});
 for(let i=0;i<cabinShape.length-1;i++)for(let j=0;j<n;j++){
  const a=i*n+j,b=i*n+(j+1)%n,c=(i+1)*n+(j+1)%n,d=(i+1)*n+j;
  cabinIndices.push(a,b,d,b,c,d);
 }
 const cabinGeo=new THREE.BufferGeometry();
 cabinGeo.setAttribute("position",new THREE.Float32BufferAttribute(cabinVertices,3));
-cabinGeo.setIndex(cabinIndices);cabinGeo.computeVertexNormals();
+cabinGeo.setIndex(cabinIndices);
+cabinGeo.computeVertexNormals();
 car.add(new THREE.Mesh(cabinGeo,glassMat));
 box(1.35,.09,1,blackMat,0,1.83,-.02,car);
 const rearWindow=box(1.38,.035,.65,glassMat,0,1.45,.82,car);
@@ -278,21 +240,31 @@ for(const side of [-1,1]){
  mirror.rotation.z=side*.15;
 }
 
-// WHEELS
+// WHEELS — резервної моделі
 const wheels=[],frontWheels=[];
 for(const x of [-1.12,1.12])for(const z of [-1.28,1.28]){
- const wheelGroup=new THREE.Group();wheelGroup.position.set(x,.49,z);car.add(wheelGroup);
- const tire=new THREE.Mesh(new THREE.CylinderGeometry(.43,.43,.32,20),new THREE.MeshStandardMaterial({color:0x08090a,roughness:1}));
- tire.rotation.z=Math.PI/2;wheelGroup.add(tire);
+ const wheelGroup=new THREE.Group();
+ wheelGroup.position.set(x,.49,z);
+ car.add(wheelGroup);
+ const tire=new THREE.Mesh(
+  new THREE.CylinderGeometry(.43,.43,.32,20),
+  new THREE.MeshStandardMaterial({color:0x08090a,roughness:1})
+ );
+ tire.rotation.z=Math.PI/2;
+ wheelGroup.add(tire);
  const rim=new THREE.Mesh(new THREE.CylinderGeometry(.29,.29,.34,20),chromeMat);
- rim.rotation.z=Math.PI/2;wheelGroup.add(rim);
- wheels.push(wheelGroup);if(z<0)frontWheels.push(wheelGroup);
+ rim.rotation.z=Math.PI/2;
+ wheelGroup.add(rim);
+ wheels.push(wheelGroup);
+ if(z<0)frontWheels.push(wheelGroup);
 }
 box(1.65,.10,.045,redLightMat,0,1.03,2.015,car);
 box(1.15,.22,.045,blackMat,0,.78,2.03,car);
 for(const x of[-.67,.67]){
  const exhaust=new THREE.Mesh(new THREE.CylinderGeometry(.105,.105,.18,12),chromeMat);
- exhaust.rotation.x=Math.PI/2;exhaust.position.set(x,.55,2.08);car.add(exhaust);
+ exhaust.rotation.x=Math.PI/2;
+ exhaust.position.set(x,.55,2.08);
+ car.add(exhaust);
 }
 box(1.55,.09,.27,blackMat,0,1.25,1.68,car);
 for(const x of[-.58,.58])box(.07,.22,.08,chromeMat,x,1.14,1.68,car);
@@ -302,8 +274,7 @@ for(const x of[-.7,.7]){
 }
 vehicle.position.set(0,0,2.5);
 
-// REAL PORSCHE MODEL
-// Увага: файли з папки public відкриваються від кореня сайту — без /public у URL.
+// REAL PORSCHE 911 TURBO S
 const modelURL="/models/porsche_911_turbo_s_optimized.glb";
 
 const dracoLoader=new DRACOLoader();
@@ -314,8 +285,11 @@ dracoLoader.preload();
 const loader=new GLTFLoader();
 loader.setDRACOLoader(dracoLoader);
 
+let porscheLoaded=false;
+
 loader.load(modelURL,function(gltf){
  const model=gltf.scene;
+
  model.rotation.y=Math.PI;
  model.updateMatrixWorld(true);
 
@@ -323,6 +297,7 @@ loader.load(modelURL,function(gltf){
  const size=bounds.getSize(new THREE.Vector3());
  const center=bounds.getCenter(new THREE.Vector3());
  const largest=Math.max(size.x,size.z);
+
  if(!largest||!Number.isFinite(largest)){
   console.error("Porsche model has invalid dimensions");
   return;
@@ -334,31 +309,26 @@ loader.load(modelURL,function(gltf){
  model.position.z=-center.z*scale;
  model.position.y=-bounds.min.y*scale;
 
+ // Не змінюємо оригінальні матеріали та кольори Porsche.
  model.traverse(object=>{
   if(object.isMesh){
    object.castShadow=false;
    object.receiveShadow=false;
    object.frustumCulled=false;
-
-   const materials=Array.isArray(object.material)?object.material:[object.material];
-   materials.forEach(m=>{
-    if(!m)return;
-    // Робимо матеріали менш залежними від відбиттів, яких немає в цій сцені.
-    if("metalness" in m)m.metalness=Math.min(m.metalness,.35);
-    if("roughness" in m)m.roughness=Math.max(m.roughness,.38);
-    if(m.color && m.color.r+m.color.g+m.color.b<.025){
-     m.color.setRGB(.10,.11,.13);
-    }
-    m.needsUpdate=true;
-   });
   }
  });
 
+ model.visible=true;
  vehicle.add(model);
+
+ // Справжній Porsche завантажений — резервна машина залишається прихованою.
  car.visible=false;
- console.log("ELVAROX Porsche loaded successfully");
+ porscheLoaded=true;
+ console.log("ELVAROX: real Porsche 911 Turbo S loaded");
 },undefined,error=>{
  console.error("Porsche loading error:",error);
+ // Якщо GLB не завантажився, не показуємо квадратну резервну машину.
+ car.visible=false;
 });
 
 // GROUND SHADOW
@@ -375,7 +345,7 @@ scene.add(shadow);
 let speed=0,steer=0,steerInput=0,lateralVelocity=0;
 let started=false,gas=false,brake=false,left=false,right=false;
 
-// PROCEDURAL ENGINE AUDIO
+// ENGINE AUDIO
 let audioContext=null,engineMaster=null,engineOsc1=null,engineOsc2=null,engineFilter=null,engineStarted=false;
 
 function startEngineAudio(){
@@ -387,21 +357,32 @@ function startEngineAudio(){
  engineMaster.gain.value=0;
  engineMaster.connect(audioContext.destination);
  engineFilter=audioContext.createBiquadFilter();
- engineFilter.type="lowpass";engineFilter.frequency.value=500;engineFilter.Q.value=1.1;
+ engineFilter.type="lowpass";
+ engineFilter.frequency.value=500;
+ engineFilter.Q.value=1.1;
  engineFilter.connect(engineMaster);
  engineOsc1=audioContext.createOscillator();
- engineOsc1.type="sawtooth";engineOsc1.frequency.value=48;engineOsc1.connect(engineFilter);engineOsc1.start();
+ engineOsc1.type="sawtooth";
+ engineOsc1.frequency.value=48;
+ engineOsc1.connect(engineFilter);
+ engineOsc1.start();
  engineOsc2=audioContext.createOscillator();
- engineOsc2.type="triangle";engineOsc2.frequency.value=24;
- const secondGain=audioContext.createGain();secondGain.gain.value=.45;
- engineOsc2.connect(secondGain);secondGain.connect(engineFilter);engineOsc2.start();
- audioContext.resume();engineStarted=true;
+ engineOsc2.type="triangle";
+ engineOsc2.frequency.value=24;
+ const secondGain=audioContext.createGain();
+ secondGain.gain.value=.45;
+ engineOsc2.connect(secondGain);
+ secondGain.connect(engineFilter);
+ engineOsc2.start();
+ audioContext.resume();
+ engineStarted=true;
  const now=audioContext.currentTime;
  engineMaster.gain.cancelScheduledValues(now);
  engineMaster.gain.setValueAtTime(0,now);
  engineMaster.gain.linearRampToValueAtTime(.13,now+.18);
  engineMaster.gain.linearRampToValueAtTime(.045,now+1.1);
 }
+
 function updateEngineAudio(){
  if(!engineStarted||!audioContext)return;
  const now=audioContext.currentTime,ratio=speed/220,throttle=gas?1:0;
@@ -416,7 +397,9 @@ function updateEngineAudio(){
 function hold(id,callback){
  const el=document.getElementById(id);
  el.addEventListener("pointerdown",e=>{
-  e.preventDefault();el.setPointerCapture(e.pointerId);callback(true);
+  e.preventDefault();
+  el.setPointerCapture(e.pointerId);
+  callback(true);
  });
  ["pointerup","pointercancel","lostpointercapture"].forEach(event=>{
   el.addEventListener(event,()=>callback(false));
@@ -478,10 +461,16 @@ function animate(now){
   vehicle.rotation.z+=(targetRoll-vehicle.rotation.z)*Math.min(1,3.8*dt);
   const suspension=Math.sin(now*.012)*.006*currentRatio;
   vehicle.position.y+=(suspension-vehicle.position.y)*Math.min(1,3.5*dt);
+
+  // Анімація коліс резервної моделі не впливає на Porsche.
   frontWheels.forEach(w=>{w.rotation.y=-steerInput*.48});
   wheels.forEach(w=>{w.rotation.x+=speedMS*.12*dt});
+
   const roadSpeed=speedMS*.8;
-  laneLines.forEach(line=>{line.position.z+=roadSpeed*dt;if(line.position.z>12)line.position.z-=390});
+  laneLines.forEach(line=>{
+   line.position.z+=roadSpeed*dt;
+   if(line.position.z>12)line.position.z-=390;
+  });
   document.getElementById("speed").textContent=String(Math.round(speed)).padStart(3,"0");
  }
 
