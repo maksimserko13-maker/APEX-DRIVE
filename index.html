@@ -60,6 +60,7 @@ canvas{position:fixed;inset:0;display:block;width:100%;height:100%;z-index:0!imp
 </script>
 </head>
 <body>
+
 <div id="hud">
  <div class="logo">ELVARO<span>X</span><span class="logo-sub">RACING EXPERIENCE</span></div>
  <div class="speed"><strong id="speed">000</strong><small>KM/H</small></div>
@@ -137,8 +138,8 @@ const roadMat=new THREE.MeshStandardMaterial({color:0x252a31,roughness:.95});
 const whiteMat=new THREE.MeshStandardMaterial({color:0xe8e8e8,roughness:.8});
 const blackMat=new THREE.MeshStandardMaterial({color:0x090b0e,roughness:.4});
 const glassMat=new THREE.MeshStandardMaterial({color:0x142b3c,metalness:.5,roughness:.2});
-const paintMat=new THREE.MeshStandardMaterial({color:0x080a0d,metalness:.75,roughness:.25});
-const chromeMat=new THREE.MeshStandardMaterial({color:0x9ca6b1,metalness:.9,roughness:.25});
+const paintMat=new THREE.MeshStandardMaterial({color:0x080a0d,metalness:.55,roughness:.3});
+const chromeMat=new THREE.MeshStandardMaterial({color:0x9ca6b1,metalness:.8,roughness:.28});
 const redLightMat=new THREE.MeshStandardMaterial({color:0xff101c,emissive:0xc90012,emissiveIntensity:1.5});
 
 function box(w,h,d,material,x,y,z,parent=scene){
@@ -177,106 +178,169 @@ for(let i=0;i<34;i++){
 const vehicle=new THREE.Group();
 scene.add(vehicle);
 
-// Резервна модель створюється, але прихована від самого початку.
-// Вона не буде показуватися замість справжнього Porsche.
+// Резервний автомобіль залишається видимим, поки Porsche не пройде перевірку.
 const car=new THREE.Group();
-car.visible=false;
 vehicle.add(car);
 
+// Плавний кузов із багатьох перерізів
 function makeBody(){
  const sections=[
-  {z:-2.05,w:.72,h:.30,y:.75},{z:-1.65,w:.98,h:.43,y:.77},
-  {z:-.95,w:1.08,h:.48,y:.78},{z:0,w:1.12,h:.48,y:.78},
-  {z:1.15,w:1.10,h:.46,y:.77},{z:1.75,w:.96,h:.38,y:.76},
-  {z:2.05,w:.72,h:.27,y:.75}
+  {z:-2.12,w:.58,h:.20,y:.76},
+  {z:-1.98,w:.78,h:.29,y:.76},
+  {z:-1.65,w:.96,h:.38,y:.77},
+  {z:-1.25,w:1.04,h:.43,y:.78},
+  {z:-.75,w:1.08,h:.45,y:.79},
+  {z:0,w:1.10,h:.46,y:.79},
+  {z:.70,w:1.12,h:.45,y:.78},
+  {z:1.20,w:1.08,h:.42,y:.77},
+  {z:1.65,w:.98,h:.36,y:.76},
+  {z:1.95,w:.82,h:.28,y:.75},
+  {z:2.10,w:.58,h:.20,y:.75}
  ];
- const vertices=[],indices=[],sides=12;
+ const vertices=[],indices=[],sides=24;
  sections.forEach(s=>{
   for(let j=0;j<sides;j++){
    const a=j/sides*Math.PI*2;
    vertices.push(Math.cos(a)*s.w,s.y+Math.sin(a)*s.h,s.z);
   }
  });
- for(let i=0;i<sections.length-1;i++)for(let j=0;j<sides;j++){
-  const a=i*sides+j,b=i*sides+(j+1)%sides,c=(i+1)*sides+(j+1)%sides,d=(i+1)*sides+j;
-  indices.push(a,b,d,b,c,d);
+ for(let i=0;i<sections.length-1;i++){
+  for(let j=0;j<sides;j++){
+   const a=i*sides+j,b=i*sides+(j+1)%sides,c=(i+1)*sides+(j+1)%sides,d=(i+1)*sides+j;
+   indices.push(a,b,d,b,c,d);
+  }
  }
  const geo=new THREE.BufferGeometry();
  geo.setAttribute("position",new THREE.Float32BufferAttribute(vertices,3));
  geo.setIndex(indices);
  geo.computeVertexNormals();
- car.add(new THREE.Mesh(geo,paintMat));
+ const body=new THREE.Mesh(geo,paintMat);
+ body.material.side=THREE.DoubleSide;
+ car.add(body);
 }
 makeBody();
-box(1.85,.22,.28,blackMat,0,.59,-1.96,car);
-box(1.95,.25,.28,blackMat,0,.57,1.94,car);
-box(1.35,.035,1.05,paintMat,0,1.04,-1.22,car);
 
+// Нижня частина та бампери
+box(1.82,.18,.30,blackMat,0,.59,-1.98,car);
+box(1.92,.20,.30,blackMat,0,.57,1.98,car);
+box(1.62,.12,.30,chromeMat,0,.55,-2.08,car);
+box(1.65,.10,.26,blackMat,0,.54,2.08,car);
+
+// Капот
+const hood=box(1.52,.045,1.02,paintMat,0,1.02,-1.25,car);
+hood.rotation.x=-.025;
+
+// Кабіна
 const cabinShape=[
- {z:-.95,w:.78,y:1.12,h:.10},{z:-.48,w:.79,y:1.48,h:.39},
- {z:.45,w:.76,y:1.49,h:.39},{z:1.05,w:.83,y:1.12,h:.10}
+ {z:-1.02,w:.73,y:1.10,h:.09},
+ {z:-.76,w:.75,y:1.27,h:.25},
+ {z:-.43,w:.73,y:1.48,h:.39},
+ {z:.38,w:.72,y:1.49,h:.39},
+ {z:.78,w:.79,y:1.27,h:.25},
+ {z:1.02,w:.84,y:1.09,h:.08}
 ];
-const cabinVertices=[],cabinIndices=[],n=10;
+const cabinVertices=[],cabinIndices=[],n=20;
 cabinShape.forEach(s=>{
  for(let j=0;j<n;j++){
   const a=j/n*Math.PI*2;
   cabinVertices.push(Math.cos(a)*s.w,s.y+Math.sin(a)*s.h,s.z);
  }
 });
-for(let i=0;i<cabinShape.length-1;i++)for(let j=0;j<n;j++){
- const a=i*n+j,b=i*n+(j+1)%n,c=(i+1)*n+(j+1)%n,d=(i+1)*n+j;
- cabinIndices.push(a,b,d,b,c,d);
+for(let i=0;i<cabinShape.length-1;i++){
+ for(let j=0;j<n;j++){
+  const a=i*n+j,b=i*n+(j+1)%n,c=(i+1)*n+(j+1)%n,d=(i+1)*n+j;
+  cabinIndices.push(a,b,d,b,c,d);
+ }
 }
 const cabinGeo=new THREE.BufferGeometry();
 cabinGeo.setAttribute("position",new THREE.Float32BufferAttribute(cabinVertices,3));
 cabinGeo.setIndex(cabinIndices);
 cabinGeo.computeVertexNormals();
-car.add(new THREE.Mesh(cabinGeo,glassMat));
-box(1.35,.09,1,blackMat,0,1.83,-.02,car);
-const rearWindow=box(1.38,.035,.65,glassMat,0,1.45,.82,car);
-rearWindow.rotation.x=-.3;
+const cabinMesh=new THREE.Mesh(cabinGeo,glassMat);
+cabinMesh.material.side=THREE.DoubleSide;
+car.add(cabinMesh);
+
+// Дах
+const roof=box(1.35,.055,.88,blackMat,0,1.83,-.02,car);
+roof.rotation.x=-.02;
+
+// Скло
+const windshield=box(1.40,.035,.43,glassMat,0,1.37,-.63,car);
+windshield.rotation.x=-.55;
+const rearGlass=box(1.40,.035,.42,glassMat,0,1.37,.68,car);
+rearGlass.rotation.x=.55;
+
+// Дзеркала та бокові елементи
 for(const side of [-1,1]){
- const mirror=box(.24,.13,.22,paintMat,side*1.04,1.35,-.65,car);
- mirror.rotation.z=side*.15;
+ const mirror=box(.22,.12,.20,paintMat,side*1.04,1.32,-.66,car);
+ mirror.rotation.z=side*.12;
+ box(.035,.18,1.35,blackMat,side*1.065,.91,.05,car);
 }
 
-// WHEELS — резервної моделі
+// Колеса та диски
 const wheels=[],frontWheels=[];
-for(const x of [-1.12,1.12])for(const z of [-1.28,1.28]){
- const wheelGroup=new THREE.Group();
- wheelGroup.position.set(x,.49,z);
- car.add(wheelGroup);
- const tire=new THREE.Mesh(
-  new THREE.CylinderGeometry(.43,.43,.32,20),
-  new THREE.MeshStandardMaterial({color:0x08090a,roughness:1})
- );
- tire.rotation.z=Math.PI/2;
- wheelGroup.add(tire);
- const rim=new THREE.Mesh(new THREE.CylinderGeometry(.29,.29,.34,20),chromeMat);
- rim.rotation.z=Math.PI/2;
- wheelGroup.add(rim);
- wheels.push(wheelGroup);
- if(z<0)frontWheels.push(wheelGroup);
+const tireMat=new THREE.MeshStandardMaterial({color:0x08090a,roughness:.95});
+const rimMat=new THREE.MeshStandardMaterial({color:0x9ca6b1,metalness:.85,roughness:.25});
+const hubMat=new THREE.MeshStandardMaterial({color:0x20252c,metalness:.7,roughness:.3});
+for(const x of [-1.12,1.12]){
+ for(const z of [-1.28,1.28]){
+  const wheelGroup=new THREE.Group();
+  wheelGroup.position.set(x,.49,z);
+  car.add(wheelGroup);
+
+  const tire=new THREE.Mesh(new THREE.CylinderGeometry(.43,.43,.32,32),tireMat);
+  tire.rotation.z=Math.PI/2;
+  wheelGroup.add(tire);
+
+  const rim=new THREE.Mesh(new THREE.CylinderGeometry(.30,.30,.34,32),rimMat);
+  rim.rotation.z=Math.PI/2;
+  wheelGroup.add(rim);
+
+  const hub=new THREE.Mesh(new THREE.CylinderGeometry(.105,.105,.355,20),hubMat);
+  hub.rotation.z=Math.PI/2;
+  wheelGroup.add(hub);
+
+  for(let k=0;k<10;k++){
+   const spoke=new THREE.Mesh(new THREE.BoxGeometry(.035,.28,.045),chromeMat);
+   spoke.position.set(x>0?.18:-.18,Math.cos(k*Math.PI/5)*.13,Math.sin(k*Math.PI/5)*.13);
+   spoke.rotation.x=k*Math.PI/5;
+   wheelGroup.add(spoke);
+  }
+
+  wheels.push(wheelGroup);
+  if(z<0)frontWheels.push(wheelGroup);
+ }
 }
-box(1.65,.10,.045,redLightMat,0,1.03,2.015,car);
-box(1.15,.22,.045,blackMat,0,.78,2.03,car);
+
+// Задні ліхтарі, вихлоп і спойлер
+box(1.62,.10,.05,redLightMat,0,1.03,2.015,car);
+box(1.15,.20,.05,blackMat,0,.78,2.03,car);
 for(const x of[-.67,.67]){
- const exhaust=new THREE.Mesh(new THREE.CylinderGeometry(.105,.105,.18,12),chromeMat);
+ const exhaust=new THREE.Mesh(new THREE.CylinderGeometry(.105,.105,.18,16),chromeMat);
  exhaust.rotation.x=Math.PI/2;
  exhaust.position.set(x,.55,2.08);
  car.add(exhaust);
 }
 box(1.55,.09,.27,blackMat,0,1.25,1.68,car);
 for(const x of[-.58,.58])box(.07,.22,.08,chromeMat,x,1.14,1.68,car);
-for(const x of[-.7,.7]){
- const light=box(.42,.09,.055,whiteMat,x,.91,-2.015,car);
- light.material=new THREE.MeshStandardMaterial({color:0xffffff,emissive:0x9ebdff,emissiveIntensity:1.2});
+
+// Передні фари
+const headlightMat=new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xaacbff,emissiveIntensity:1.6});
+for(const x of[-.70,.70]){
+ const light=box(.42,.09,.055,headlightMat,x,.91,-2.015,car);
+ light.rotation.z=x*.08;
 }
+
+// Додаткові повітрозабірники
+for(const x of[-.48,.48]){
+ box(.38,.12,.035,blackMat,x,.68,-2.13,car);
+}
+box(.06,.12,.035,chromeMat,0,.68,-2.14,car);
+
 vehicle.position.set(0,0,2.5);
 
-// REAL PORSCHE 911 TURBO S
+// REAL PORSCHE MODEL
 const modelURL="/models/porsche_911_turbo_s_optimized.glb";
-
 const dracoLoader=new DRACOLoader();
 dracoLoader.setDecoderPath("https://www.gstatic.com/draco/versioned/decoders/1.5.7/");
 dracoLoader.setDecoderConfig({type:"js"});
@@ -288,52 +352,68 @@ loader.setDRACOLoader(dracoLoader);
 let porscheLoaded=false;
 
 loader.load(modelURL,function(gltf){
- const model=gltf.scene;
+ try{
+  const model=gltf.scene;
+  model.rotation.y=Math.PI;
+  model.updateMatrixWorld(true);
 
- model.rotation.y=Math.PI;
- model.updateMatrixWorld(true);
+  const bounds=new THREE.Box3().setFromObject(model);
+  const size=bounds.getSize(new THREE.Vector3());
+  const center=bounds.getCenter(new THREE.Vector3());
+  const largest=Math.max(size.x,size.z);
 
- const bounds=new THREE.Box3().setFromObject(model);
- const size=bounds.getSize(new THREE.Vector3());
- const center=bounds.getCenter(new THREE.Vector3());
- const largest=Math.max(size.x,size.z);
+  let meshCount=0;
+  model.traverse(object=>{
+   if(object.isMesh)meshCount++;
+  });
 
- if(!largest||!Number.isFinite(largest)){
-  console.error("Porsche model has invalid dimensions");
-  return;
- }
-
- const scale=4.2/largest;
- model.scale.setScalar(scale);
- model.position.x=-center.x*scale;
- model.position.z=-center.z*scale;
- model.position.y=-bounds.min.y*scale;
-
- // Не змінюємо оригінальні матеріали та кольори Porsche.
- model.traverse(object=>{
-  if(object.isMesh){
-   object.castShadow=false;
-   object.receiveShadow=false;
-   object.frustumCulled=false;
+  // Не ховаємо робочу машину, якщо GLB порожній або пошкоджений.
+  if(meshCount===0||bounds.isEmpty()||!largest||!Number.isFinite(largest)){
+   console.error("Porsche model invalid; keeping backup vehicle visible");
+   return;
   }
- });
 
- model.visible=true;
- vehicle.add(model);
+  const scale=4.2/largest;
+  model.scale.setScalar(scale);
+  model.position.x=-center.x*scale;
+  model.position.z=-center.z*scale;
+  model.position.y=-bounds.min.y*scale;
 
- // Справжній Porsche завантажений — резервна машина залишається прихованою.
- car.visible=false;
- porscheLoaded=true;
- console.log("ELVAROX: real Porsche 911 Turbo S loaded");
+  model.traverse(object=>{
+   if(object.isMesh){
+    object.castShadow=false;
+    object.receiveShadow=false;
+    object.frustumCulled=false;
+   }
+  });
+
+  model.visible=true;
+  vehicle.add(model);
+
+  // Тільки після успішної перевірки моделі прибираємо резервний кузов.
+  porscheLoaded=true;
+  car.visible=false;
+  console.log("ELVAROX: Porsche loaded",size,meshCount);
+ }catch(error){
+  console.error("Porsche setup error; backup vehicle remains visible",error);
+  car.visible=true;
+ }
 },undefined,error=>{
- console.error("Porsche loading error:",error);
- // Якщо GLB не завантажився, не показуємо квадратну резервну машину.
- car.visible=false;
+ console.error("Porsche loading error; backup vehicle remains visible:",error);
+ car.visible=true;
 });
+
+// Якщо GLB не відповів, резервна машина залишається доступною.
+setTimeout(()=>{
+ if(!porscheLoaded){
+  car.visible=true;
+  console.warn("ELVAROX: using backup vehicle");
+ }
+},9000);
 
 // GROUND SHADOW
 const shadow=new THREE.Mesh(
- new THREE.CircleGeometry(1.65,20),
+ new THREE.CircleGeometry(1.65,24),
  new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.3})
 );
 shadow.rotation.x=-Math.PI/2;
@@ -386,7 +466,8 @@ function startEngineAudio(){
 function updateEngineAudio(){
  if(!engineStarted||!audioContext)return;
  const now=audioContext.currentTime,ratio=speed/220,throttle=gas?1:0;
- const rpm=1+ratio*2.7+throttle*.65,baseFrequency=42+rpm*18;
+ const rpm=1+ratio*2.7+throttle*.65;
+ const baseFrequency=42+rpm*18;
  engineOsc1.frequency.setTargetAtTime(baseFrequency,now,.08);
  engineOsc2.frequency.setTargetAtTime(baseFrequency*.48,now,.1);
  engineMaster.gain.setTargetAtTime(.035+ratio*.085+throttle*.035,now,.12);
@@ -452,8 +533,15 @@ function animate(now){
   lateralVelocity+=(desiredLateralVelocity-lateralVelocity)*Math.min(1,lateralGrip*gripFactor*dt);
   if(targetSteer===0)lateralVelocity*=Math.exp(-1.6*dt);
   vehicle.position.x+=lateralVelocity*dt;
-  if(vehicle.position.x>5){vehicle.position.x=5;lateralVelocity=Math.min(0,lateralVelocity)*.25}
-  if(vehicle.position.x< -5){vehicle.position.x=-5;lateralVelocity=Math.max(0,lateralVelocity)*.25}
+
+  if(vehicle.position.x>5){
+   vehicle.position.x=5;
+   lateralVelocity=Math.min(0,lateralVelocity)*.25;
+  }
+  if(vehicle.position.x< -5){
+   vehicle.position.x=-5;
+   lateralVelocity=Math.max(0,lateralVelocity)*.25;
+  }
 
   const targetYaw=-steerInput*(.12+currentRatio*.48);
   vehicle.rotation.y+=(targetYaw-vehicle.rotation.y)*Math.min(1,2.8*dt);
@@ -462,7 +550,6 @@ function animate(now){
   const suspension=Math.sin(now*.012)*.006*currentRatio;
   vehicle.position.y+=(suspension-vehicle.position.y)*Math.min(1,3.5*dt);
 
-  // Анімація коліс резервної моделі не впливає на Porsche.
   frontWheels.forEach(w=>{w.rotation.y=-steerInput*.48});
   wheels.forEach(w=>{w.rotation.x+=speedMS*.12*dt});
 
@@ -471,6 +558,7 @@ function animate(now){
    line.position.z+=roadSpeed*dt;
    if(line.position.z>12)line.position.z-=390;
   });
+
   document.getElementById("speed").textContent=String(Math.round(speed)).padStart(3,"0");
  }
 
