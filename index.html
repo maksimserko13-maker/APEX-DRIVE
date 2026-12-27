@@ -587,74 +587,110 @@ const grassMat=new THREE.MeshStandardMaterial({color:0x111f20,roughness:1});
 const groundSurface=box(500,.2,500,grassMat,0,-.3,-170);
 groundSurface.receiveShadow=true;
 
-// CITY — compact, readable low-poly downtown built for mobile performance.
+// CITY — moving low-poly roadside scenery, grouped for cheap updates on mobile.
 const buildingMats=[
- new THREE.MeshStandardMaterial({color:0x26384b,roughness:.92,metalness:.06}),
- new THREE.MeshStandardMaterial({color:0x354456,roughness:.92,metalness:.04}),
- new THREE.MeshStandardMaterial({color:0x1d3042,roughness:.92,metalness:.06})
+ new THREE.MeshStandardMaterial({color:0x26384b,roughness:.92,metalness:.04}),
+ new THREE.MeshStandardMaterial({color:0x354456,roughness:.92,metalness:.03}),
+ new THREE.MeshStandardMaterial({color:0x1d3042,roughness:.92,metalness:.04}),
+ new THREE.MeshStandardMaterial({color:0x3c4652,roughness:.95,metalness:.02})
 ];
 const windowMats=[
- new THREE.MeshStandardMaterial({color:0xffdca0,emissive:0xffa43a,emissiveIntensity:1.55,roughness:.5}),
- new THREE.MeshStandardMaterial({color:0x9edcff,emissive:0x398acb,emissiveIntensity:1.15,roughness:.5}),
- new THREE.MeshStandardMaterial({color:0x344c61,emissive:0x101e2b,emissiveIntensity:.2,roughness:.6})
+ new THREE.MeshStandardMaterial({color:0xffdca0,emissive:0xffa43a,emissiveIntensity:1.55,roughness:.55}),
+ new THREE.MeshStandardMaterial({color:0x9edcff,emissive:0x398acb,emissiveIntensity:1.1,roughness:.55})
 ];
-const facadeTrimMat=new THREE.MeshStandardMaterial({color:0x65788a,metalness:.35,roughness:.55});
+const facadeTrimMat=new THREE.MeshStandardMaterial({color:0x65788a,metalness:.25,roughness:.6});
 const treeTrunkMat=new THREE.MeshStandardMaterial({color:0x30251e,roughness:1});
 const foliageMats=[
  new THREE.MeshStandardMaterial({color:0x245342,roughness:1}),
- new THREE.MeshStandardMaterial({color:0x2d6248,roughness:1})
+ new THREE.MeshStandardMaterial({color:0x2d6248,roughness:1}),
+ new THREE.MeshStandardMaterial({color:0x416b43,roughness:1})
 ];
-const lampPoleMat=new THREE.MeshStandardMaterial({color:0x273342,metalness:.45,roughness:.55});
+const lampPoleMat=new THREE.MeshStandardMaterial({color:0x273342,metalness:.35,roughness:.6});
 const lampGlowMat=new THREE.MeshStandardMaterial({color:0xffe6b2,emissive:0xffbd68,emissiveIntensity:4});
-const cityLights=[];
-for(let i=0;i<20;i++){
+const roadMarkMat=new THREE.MeshStandardMaterial({color:0xf2f2e9,roughness:.8});
+const planterMat=new THREE.MeshStandardMaterial({color:0x344c39,roughness:1});
+const sceneryObjects=[];
+function makeScenery(z){
+ const group=new THREE.Group();
+ group.position.z=z;
+ worldGroup.add(group);
+ sceneryObjects.push(group);
+ return group;
+}
+// Separate roadside buildings with visible shop floors, varied roofs and illuminated windows.
+for(let i=0;i<18;i++){
  const side=i%2===0?-1:1;
- const z=-i*18-24;
- const x=side*(9.2+((i*5)%4)*1.15);
- const h=13+((i*7)%15);
+ const z=-i*20-30;
+ const x=side*(9.6+((i*5)%4)*1.0);
+ const h=12+((i*7)%14);
  const w=7+((i*3)%4);
  const d=8+((i*5)%4);
- box(w,h,d,buildingMats[i%buildingMats.length],x,h/2-.2,z);
- // Large, bright windows: fewer meshes, easier to read from the road.
- const floors=Math.max(3,Math.floor(h/3.6));
- for(let floor=0;floor<floors;floor++){
+ const g=makeScenery(z);
+ box(w,h,d,buildingMats[i%buildingMats.length],x,h/2-.2,0,g);
+ box(w+.35,.32,d+.35,facadeTrimMat,x,h+.02,0,g);
+ for(let floor=0;floor<Math.max(3,Math.floor(h/3.6));floor++){
   for(let bay=0;bay<2;bay++){
-   if((i+floor+bay)%4===0)continue;
+   if((i+floor+bay)%5===0)continue;
    const wx=x+(bay===0?-1.65:1.65);
-   const wy=1.6+floor*3.1;
-   box(1.05,1.35,.07,windowMats[(i+floor+bay)%2],wx,wy,z+d/2+.06);
+   const wy=1.65+floor*3.1;
+   box(1.15,1.42,.075,windowMats[(i+floor+bay)%2],wx,wy,d/2+.055,g);
+   box(.055,1.5,.09,facadeTrimMat,wx,wy,d/2+.1,g);
   }
  }
- // Bright shopfronts make the first city blocks obvious at street level.
- if(i%3===0){
-  box(w*.68,2.1,.09,windowMats[1],x,1.25,z+d/2+.09);
-  box(w*.72,.14,.16,facadeTrimMat,x,2.42,z+d/2+.13);
+ if(i%2===0){
+  box(w*.66,2.0,.1,windowMats[i%2],x,1.25,d/2+.09,g);
+  box(w*.72,.16,.17,facadeTrimMat,x,2.36,d/2+.14,g);
+  box(.9,2.2,.12,buildingMats[(i+1)%buildingMats.length],x-w*.25,.95,d/2+.11,g);
  }
- box(.12,h*.78,.12,facadeTrimMat,x-side*(w*.39),h*.43,z+d/2+.08);
+ if(i%3===0)box(1.6,.9,1.5,facadeTrimMat,x+w*.22,h+.48,-.4,g);
 }
-// A smaller row of simple trees; no per-tree dynamic lights or shadow maps.
-for(let i=0;i<14;i++){
+// Trees, low hedges and planters also move past the player.
+for(let i=0;i<16;i++){
  const side=i%2===0?-1:1;
- const z=-i*25-20;
- const x=side*8.9;
+ const z=-i*23-18;
+ const x=side*8.95;
+ const g=makeScenery(z);
+ box(2.2,.34,5,planterMat,x,.08,0,g);
  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.14,.2,2.5,6),treeTrunkMat);
- trunk.position.set(x,1.05,z);
- worldGroup.add(trunk);
- const crown=new THREE.Mesh(new THREE.ConeGeometry(1.35,3.2,7),foliageMats[i%2]);
- crown.position.set(x,3.25,z);
- worldGroup.add(crown);
+ trunk.position.set(x,1.35,0);
+ g.add(trunk);
+ const crown=new THREE.Mesh(new THREE.ConeGeometry(1.42,3.4,7),foliageMats[i%foliageMats.length]);
+ crown.position.set(x,3.35,0);
+ g.add(crown);
+ const crownLow=new THREE.Mesh(new THREE.ConeGeometry(.92,1.9,7),foliageMats[(i+1)%foliageMats.length]);
+ crownLow.position.set(x,2.65,.12);
+ g.add(crownLow);
+ if(i%2===0){
+  const bush=new THREE.Mesh(new THREE.SphereGeometry(.55,7,5),foliageMats[(i+2)%foliageMats.length]);
+  bush.position.set(x+side*.8,.58,.5);
+  g.add(bush);
+ }
 }
-// Street lamps use emissive bulbs instead of many expensive point lights.
+// Street lamps and occasional road signs.
 for(let i=0;i<10;i++){
  const side=i%2===0?-1:1;
- const z=-i*34-18;
- const x=side*8.45;
+ const z=-i*36-22;
+ const x=side*8.5;
+ const g=makeScenery(z);
  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.055,.085,6.1,6),lampPoleMat);
- pole.position.set(x,3.0,z);
- worldGroup.add(pole);
- const arm=box(.9,.07,.07,lampPoleMat,x-side*.4,5.95,z);
+ pole.position.set(x,3.0,0);
+ g.add(pole);
+ const arm=box(.95,.075,.075,lampPoleMat,x-side*.42,5.95,0,g);
  arm.rotation.z=side*.16;
- box(.42,.14,.25,lampGlowMat,x-side*.78,5.85,z);
+ box(.42,.14,.25,lampGlowMat,x-side*.8,5.85,0,g);
+ if(i%2===0){
+  const post=new THREE.Mesh(new THREE.CylinderGeometry(.055,.07,2.2,6),lampPoleMat);
+  post.position.set(side*7.75,1.05,1.3);
+  g.add(post);
+  box(.85,.85,.08,windowMats[1],side*7.75,2.15,1.3,g);
+ }
+}
+// Pedestrian crossings: repeated white stripes that approach and pass the car.
+for(let c=0;c<3;c++){
+ const g=makeScenery(-95-c*135);
+ for(let stripe=0;stripe<11;stripe++){
+  box(.62,.045,3.4,roadMarkMat,-5.7+stripe*1.14,.025,0,g);
+ }
 }
 // VEHICLE — always load the bundled car first; replace it only if the detailed external Porsche loads.
 const vehicle=new THREE.Group();
@@ -1132,6 +1168,11 @@ function animate(now){
   laneLines.forEach(line=>{
    line.position.z+=roadSpeed*dt;
    if(line.position.z>12)line.position.z-=390;
+  });
+  // Buildings, trees, lamps and crosswalks now travel toward the car and recycle ahead.
+  sceneryObjects.forEach(object=>{
+   object.position.z+=roadSpeed*dt;
+   if(object.position.z>20)object.position.z-=390;
   });
 
   document.getElementById("speed").textContent=String(Math.round(speed)).padStart(3,"0");
