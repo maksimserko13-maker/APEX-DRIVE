@@ -816,11 +816,11 @@ function startEngineAudio(){
  engineMaster.gain.linearRampToValueAtTime(.045,now+1.1);
 }
 
-// MENU MUSIC — "Hardwave" by Soft and Furious (CC0 1.0, Free Music Archive).
-// Primary direct MP3 URL; keep the previously used CC0 track as a fallback.
+// MENU MUSIC — "Phonk sample" by Zanahary (CC0 1.0, Wikimedia Commons).
+// 14-second drift-phonk loop; CC0 permits reuse and modification.
 const menuTrack=document.createElement("audio");
 menuTrack.id="elvaroxMenuMusic";
-menuTrack.src="https://files.freemusicarchive.org/storage-freemusicarchive-org/music/ccCommunity/Soft_and_Furious/Fluid/Soft_and_Furious_-_Fluid_-_03_Hardwave.mp3";
+menuTrack.src="https://upload.wikimedia.org/wikipedia/commons/2/2c/Phonk_sample.ogg";
 menuTrack.preload="auto";
 menuTrack.loop=true;
 menuTrack.volume=.42;
