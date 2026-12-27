@@ -636,12 +636,15 @@ for(let row=0;row<8;row++){
 let skylineSeed=92741;
 function skylineRand(){skylineSeed=(skylineSeed*1664525+1013904223)>>>0;return skylineSeed/4294967296;}
 const skylineBodyMats=[
- new THREE.MeshStandardMaterial({color:0x101a2a,roughness:.94,metalness:.08}),
- new THREE.MeshStandardMaterial({color:0x131e30,roughness:.92,metalness:.1}),
- new THREE.MeshStandardMaterial({color:0x182338,roughness:.9,metalness:.12}),
- new THREE.MeshStandardMaterial({color:0x0b1423,roughness:.96,metalness:.06})
+ new THREE.MeshStandardMaterial({color:0x65504a,emissive:0x160b08,emissiveIntensity:.28,roughness:.9,metalness:.04}),
+ new THREE.MeshStandardMaterial({color:0x657181,emissive:0x0b111b,emissiveIntensity:.3,roughness:.92,metalness:.08}),
+ new THREE.MeshStandardMaterial({color:0x68765f,emissive:0x0b1308,emissiveIntensity:.28,roughness:.94,metalness:.03}),
+ new THREE.MeshStandardMaterial({color:0x8a755e,emissive:0x1b1007,emissiveIntensity:.3,roughness:.9,metalness:.03}),
+ new THREE.MeshStandardMaterial({color:0x655e79,emissive:0x100b1b,emissiveIntensity:.32,roughness:.9,metalness:.06}),
+ new THREE.MeshStandardMaterial({color:0x777b80,emissive:0x11151a,emissiveIntensity:.3,roughness:.92,metalness:.05}),
+ new THREE.MeshStandardMaterial({color:0x795b63,emissive:0x1a080d,emissiveIntensity:.28,roughness:.9,metalness:.04})
 ];
-const skylineRoofMat=new THREE.MeshStandardMaterial({color:0x080e19,roughness:.9,metalness:.12});
+const skylineRoofMat=new THREE.MeshStandardMaterial({color:0x343b48,roughness:.88,metalness:.12});
 const skylineTrimMat=new THREE.MeshStandardMaterial({color:0x26374d,roughness:.72,metalness:.28});
 const skylineWindowMats=[
  new THREE.MeshStandardMaterial({color:0x34465a,emissive:0x8bb9e8,emissiveIntensity:.42,roughness:.5}),
