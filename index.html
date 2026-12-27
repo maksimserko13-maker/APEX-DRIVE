@@ -657,27 +657,28 @@ cityAssetDefs.forEach((asset,index)=>{
  },undefined,error=>console.warn("ELVAROX: city asset unavailable:",asset.id,error));
 });
 
-// Real street lamps, repeated along both sidewalks.
+// Real street lamps, fetched once and instanced along both sidewalks.
 const lampUrl="https://mint.gg/free-3d-models/download/double-arm-street-lamp.glb";
+const lampSlots=[];
 for(let i=0;i<9;i++){
- for(const side of [-1,1]){
-  const slot=makeScenery(-30-i*76,side*10.4);
-  cityLoader.load(lampUrl,gltf=>{
-   const model=gltf.scene.clone(true);
-   const bounds=new THREE.Box3().setFromObject(model);
-   const size=bounds.getSize(new THREE.Vector3());
-   const center=bounds.getCenter(new THREE.Vector3());
-   if(!size.y)return;
-   const scale=8/size.y;
-   model.scale.setScalar(scale);
-   model.position.set(-center.x*scale,-bounds.min.y*scale,-center.z*scale);
-   model.traverse(object=>{if(object.isMesh){object.castShadow=false;object.receiveShadow=false;}});
-   slot.add(model);
-   const glow=new THREE.PointLight(0xffdca2,2.0,19,2);
-   glow.position.set(0,7.2,0);slot.add(glow);
-  },undefined,error=>console.warn("ELVAROX: street lamp unavailable",error));
- }
+ for(const side of [-1,1])lampSlots.push({slot:makeScenery(-30-i*76,side*10.4),side});
 }
+cityLoader.load(lampUrl,gltf=>{
+ const bounds=new THREE.Box3().setFromObject(gltf.scene);
+ const size=bounds.getSize(new THREE.Vector3());
+ const center=bounds.getCenter(new THREE.Vector3());
+ if(size.y)lampSlots.forEach(({slot,side})=>{
+  const model=gltf.scene.clone(true);
+  const scale=8/size.y;
+  model.scale.setScalar(scale);
+  model.position.set(-center.x*scale,-bounds.min.y*scale,-center.z*scale);
+  model.rotation.y=side<0?Math.PI/2:-Math.PI/2;
+  model.traverse(object=>{if(object.isMesh){object.castShadow=false;object.receiveShadow=false;}});
+  slot.add(model);
+  const glow=new THREE.PointLight(0xffdca2,1.35,17,2);
+  glow.position.set(0,7.2,0);slot.add(glow);
+ });
+},undefined,error=>console.warn("ELVAROX: street lamp unavailable",error));
 
 // Premium night lighting accents, without generating fake building facades.
 const roadGlow=new THREE.PointLight(0x397bb5,.32,44);
@@ -1022,8 +1023,8 @@ document.getElementById("start").addEventListener("click",()=>{
  menuStage.visible=false;
  vehicle.visible=true;
  vehicle.scale.setScalar(1);
- scene.background=new THREE.Color(0x243b59);
- scene.fog=new THREE.Fog(0x263b50,125,330);
+ scene.background=new THREE.Color(0x172b43);
+ scene.fog=new THREE.Fog(0x172b43,145,390);
  document.body.classList.add("game-active");
  startEngineAudio();
 });
