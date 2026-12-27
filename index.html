@@ -339,8 +339,9 @@ box(.06,.12,.035,chromeMat,0,.68,-2.14,car);
 
 vehicle.position.set(0,0,2.5);
 
-// REAL PORSCHE MODEL
+// REAL PORSCHE 911 TURBO S — ORIGINAL GLB MODEL
 const modelURL="/models/porsche_911_turbo_s_optimized.glb";
+
 const dracoLoader=new DRACOLoader();
 dracoLoader.setDecoderPath("https://www.gstatic.com/draco/versioned/decoders/1.5.7/");
 dracoLoader.setDecoderConfig({type:"js"});
@@ -348,6 +349,9 @@ dracoLoader.preload();
 
 const loader=new GLTFLoader();
 loader.setDRACOLoader(dracoLoader);
+
+// The procedural placeholder must never appear over the real car.
+car.visible=false;
 
 let porscheLoaded=false;
 
@@ -362,14 +366,8 @@ loader.load(modelURL,function(gltf){
   const center=bounds.getCenter(new THREE.Vector3());
   const largest=Math.max(size.x,size.z);
 
-  let meshCount=0;
-  model.traverse(object=>{
-   if(object.isMesh)meshCount++;
-  });
-
-  // Не ховаємо робочу машину, якщо GLB порожній або пошкоджений.
-  if(meshCount===0||bounds.isEmpty()||!largest||!Number.isFinite(largest)){
-   console.error("Porsche model invalid; keeping backup vehicle visible");
+  if(bounds.isEmpty()||!largest||!Number.isFinite(largest)){
+   console.error("ELVAROX: Porsche GLB has invalid dimensions");
    return;
   }
 
@@ -380,45 +378,39 @@ loader.load(modelURL,function(gltf){
   model.position.y=-bounds.min.y*scale;
 
   model.traverse(object=>{
-   if(object.isMesh){
-    object.castShadow=true;
-    object.receiveShadow=true;
-    object.frustumCulled=false;
-    const materials=Array.isArray(object.material)?object.material:[object.material];
-    materials.forEach(material=>{
-     if(material && material.name==="Material.007"){
-      material.color.set(0xf4f5f7);
-      material.metalness=0.28;
-      material.roughness=0.22;
-      material.needsUpdate=true;
-     }
-    });
-   }
+   if(!object.isMesh)return;
+   object.castShadow=false;
+   object.receiveShadow=false;
+   object.frustumCulled=false;
+
+   const materials=Array.isArray(object.material)?object.material:[object.material];
+   materials.forEach(material=>{
+    if(!material)return;
+    // The source GLB uses Material.007 for its red paint surface.
+    // Repaint that surface in pearl white while preserving glass,
+    // rubber, wheels, lights and all other original model materials.
+    if(material.name==="Material.007"){
+     material.color.set(0xf5f6f8);
+     if("metalness" in material)material.metalness=0.18;
+     if("roughness" in material)material.roughness=0.27;
+     material.needsUpdate=true;
+    }
+   });
   });
 
-  model.visible=true;
   vehicle.add(model);
-
-  // Тільки після успішної перевірки моделі прибираємо резервний кузов.
-  porscheLoaded=true;
   car.visible=false;
-  console.log("ELVAROX: Porsche loaded",size,meshCount);
+  porscheLoaded=true;
+  console.log("ELVAROX: original Porsche 911 Turbo S loaded",size);
  }catch(error){
-  console.error("Porsche setup error; backup vehicle remains visible",error);
-  car.visible=true;
+  console.error("ELVAROX: Porsche setup failed",error);
+  car.visible=false;
  }
 },undefined,error=>{
- console.error("Porsche loading error; backup vehicle remains visible:",error);
- car.visible=true;
+ console.error("ELVAROX: Porsche GLB loading failed",error);
+ // Never replace a failed real model with the low-quality placeholder.
+ car.visible=false;
 });
-
-// Якщо GLB не відповів, резервна машина залишається доступною.
-setTimeout(()=>{
- if(!porscheLoaded){
-  car.visible=true;
-  console.error("ELVAROX: Porsche GLB did not finish loading within 30 seconds; backup vehicle shown");
- }
-},30000);
 
 // GROUND SHADOW
 const shadow=new THREE.Mesh(
