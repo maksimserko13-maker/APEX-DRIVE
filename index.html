@@ -443,7 +443,7 @@ body.game-active #cameraControls{display:flex}
 #cameraControls .camera-zoom{display:flex;justify-content:flex-end;gap:6px}
 #cameraControls .camera-zoom button{width:38px;min-width:38px;font-size:19px}
 #cameraControls button:active{transform:scale(.94);background:#424d5b}
-</style>
+\n#raceReward{margin-top:12px;color:#75d7ff;font-weight:900;letter-spacing:2px}#raceWallet,#raceWalletHud{color:#d8e3f0;font-size:11px;letter-spacing:2px}#raceWalletHud{position:fixed;top:calc(env(safe-area-inset-top) + 52px);right:18px;z-index:12;pointer-events:none;background:#07111dcc;border:1px solid #ffffff2a;padding:8px 12px;border-radius:4px}#raceWalletHud b{color:#75d7ff}#upgradePanel{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:#03070bdc;padding:22px}#upgradePanel.open{display:flex}#upgradePanel section{width:min(390px,92vw);padding:26px;background:#0b121d;border:1px solid #75bfff66;border-top:3px solid #55bfff;color:#fff}#upgradePanel h2{letter-spacing:3px}#upgradePanel p{color:#b9c5d3;font-size:12px;line-height:1.6}#upgradePanel button{display:block;width:100%;margin-top:10px;padding:14px;background:#142b43;color:white;border:1px solid #7abfff77;font-weight:800;letter-spacing:1.5px}\n</style>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js"}}
 </script>
@@ -483,16 +483,16 @@ body.game-active #raceHud{opacity:1}body.game-active:not(.race-mode) #raceHud{op
 <div id="modeSelect" aria-label="Choose driving mode" aria-modal="true" role="dialog">
  <section class="mode-card">
   <div class="mode-kicker">ELVAROX / DRIVE MODE</div><h2>CHOOSE YOUR DRIVE</h2>
-  <p>Обери, як хочеш виїхати на вулиці міста.</p>
+  <p>Обери режим: проходь кампанію або досліджуй місто у вільній їзді.</p>
   <div class="mode-choice">
-   <button id="modeRace" class="primary">STREET RACE <strong>↗</strong></button>
+   <button id="modeRace" class="primary">CAMPAIGN <strong>↗</strong></button>
    <button id="modeFree">FREE DRIVE <strong>↗</strong></button>
   </div>
   <button id="modeBack">← BACK TO MENU</button>
  </section>
 </div>
 
-<div id="raceHud" aria-live="polite">
+<div id="raceWalletHud">CREDITS: <b id="walletHudValue">0</b></div><div id="upgradePanel"><section><div class="pause-kicker">ELVAROX / PERFORMANCE</div><h2>CAR UPGRADES</h2><p id="upgradeInfo">Покращуй характеристики машини.</p><button id="buyUpgrade">UPGRADE · 500 CREDITS</button><button id="closeUpgrades">CLOSE</button></section></div>\n<div id="raceHud" aria-live="polite">
  <div class="race-top"><span>STREET RACE</span><strong id="racePosition">6<small> / 6</small></strong></div>
  <div class="race-progress"><span id="raceProgressFill"></span></div>
  <div class="race-meta"><span id="raceDistance">0 / 1,200 M</span><span id="raceClock">00:00.0</span></div>
@@ -502,7 +502,7 @@ body.game-active #raceHud{opacity:1}body.game-active:not(.race-mode) #raceHud{op
  <div class="result-kicker">ELVAROX / STREET RACE</div>
  <h2 id="raceResultTitle">FINISH</h2>
  <div class="result-place" id="raceResultPlace">1ST PLACE</div>
- <div class="result-time" id="raceResultTime">00:00.0</div>
+ <div class="result-time" id="raceResultTime">00:00.0</div><div id="raceReward">+0 CREDITS</div><div id="raceWallet">0 CREDITS</div>
  <button id="raceAgain">RACE AGAIN <b>↻</b></button>
  <button id="raceToMenu">MAIN MENU <b>↗</b></button>
 </div>
@@ -536,7 +536,7 @@ body.game-active #raceHud{opacity:1}body.game-active:not(.race-mode) #raceHud{op
   <p id="pauseDescription">Гра призупинена. Обери, що робити далі.</p>
   <div class="pause-actions pause-main">
    <button class="pause-action primary" id="resumeGame"><span>ПОВЕРНУТИСЯ ДО ГРИ</span><b>▶</b></button>
-   <button class="pause-action" id="openPauseSettings"><span>НАЛАШТУВАННЯ</span><b>⚙</b></button>
+   <button class="pause-action" id="openUpgrades"><span>ПРОКАЧАТИ АВТО</span><b>↑</b></button>\n   <button class="pause-action" id="openPauseSettings"><span>НАЛАШТУВАННЯ</span><b>⚙</b></button>
    <button class="pause-action" id="exitToMenu"><span>ГОЛОВНЕ МЕНЮ</span><b>↗</b></button>
   </div>
   <div class="pause-actions pause-secondary">
@@ -907,7 +907,7 @@ vehicle.position.set(0,0,2.5);
 vehicle.visible=false;
 
 // STREET RACE — three AI rivals, live position, distance and finish.
-const RACE_LENGTH=1200;
+const RACE_LENGTH=1200;\nlet campaignStage=Number(localStorage.getItem("elvarox_campaign_stage")||1),campaignCoins=Number(localStorage.getItem("elvarox_coins")||0),upgradeLevel=Number(localStorage.getItem("elvarox_upgrade")||0),raceReward=0;
 let raceActive=false,raceFinished=false,raceDistance=0,raceElapsed=0,raceStartAt=0;
 const rivals=[];
 function makeRivalCar(color,style){
@@ -938,8 +938,22 @@ function makeRivalCar(color,style){
  car.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
  car.visible=false;scene.add(car);return car;
 }
-const rivalColors=[0xe32636,0xb8c5d4],rivalCruise=[49,53],rivalLanes=[-2.65,2.65];
-for(let i=0;i<2;i++)rivals.push({mesh:makeRivalCar(rivalColors[i],i===0?2:1),speed:rivalCruise[i],distance:0,lane:rivalLanes[i],phase:i*1.7,usesAsset:false});
+const rivalColors=[0xe32636,0x24a8dc],rivalCruise=[58,62],rivalLanes=[-2.25,2.25];
+for(let i=0;i<2;i++)rivals.push({mesh:makeRivalCar(rivalColors[i],i),speed:rivalCruise[i],distance:0,lane:rivalLanes[i],phase:i*1.7,usesAsset:false});
+function makeDistinctRival(style,color){
+ const car=new THREE.Group(),paint=new THREE.MeshStandardMaterial({color,metalness:.72,roughness:.24}),glass=new THREE.MeshStandardMaterial({color:0x07111d,metalness:.45,roughness:.16}),rubber=new THREE.MeshStandardMaterial({color:0x080a0d,roughness:.9}),metal=new THREE.MeshStandardMaterial({color:0x68717b,metalness:.85,roughness:.22});
+ const body=new THREE.Mesh(new THREE.SphereGeometry(1,28,18),paint);body.scale.set(style===0?0.91:0.84,.25,1.92);body.position.y=.48;car.add(body);
+ const nose=new THREE.Mesh(new THREE.SphereGeometry(1,24,16),paint);nose.scale.set(.78,.18,.72);nose.position.set(0,.51,-1.23);car.add(nose);
+ const cabin=new THREE.Mesh(new THREE.SphereGeometry(1,24,16),glass);cabin.scale.set(style===0?0.67:0.59,.34,.88);cabin.position.set(0,.78,.08);car.add(cabin);
+ const roof=new THREE.Mesh(new THREE.SphereGeometry(1,20,12),paint);roof.scale.set(.55,.055,.55);roof.position.set(0,1.08,.06);car.add(roof);
+ const splitter=new THREE.Mesh(new THREE.BoxGeometry(1.7,.07,.28),metal);splitter.position.set(0,.29,-1.76);car.add(splitter);
+ for(const x of [-.57,.57]){const head=new THREE.Mesh(new THREE.BoxGeometry(.35,.07,.045),new THREE.MeshBasicMaterial({color:0xe9f6ff}));head.position.set(x,.55,-1.83);car.add(head);const tail=new THREE.Mesh(new THREE.BoxGeometry(.42,.075,.05),new THREE.MeshBasicMaterial({color:0xff1837}));tail.position.set(x,.53,1.83);car.add(tail);}
+ for(const x of [-.77,.77])for(const z of [-1.12,1.12]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.22,20),rubber);w.rotation.z=Math.PI/2;w.position.set(x,.34,z);car.add(w);const hub=new THREE.Mesh(new THREE.CylinderGeometry(.17,.17,.23,16),metal);hub.rotation.z=Math.PI/2;hub.position.copy(w.position);car.add(hub);}
+ if(style===0){const wing=new THREE.Mesh(new THREE.BoxGeometry(1.55,.07,.18),paint);wing.position.set(0,.88,1.5);car.add(wing);}
+ else{const rear=new THREE.Mesh(new THREE.SphereGeometry(1,20,12),paint);rear.scale.set(.88,.16,.42);rear.position.set(0,.48,1.45);car.add(rear);}
+ car.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});car.visible=false;scene.add(car);return car;
+}
+rivals.forEach((r,i)=>{scene.remove(r.mesh);r.mesh=makeDistinctRival(i,rivalColors[i]);});
 function applyRivalModels(){
  if(!activeCarModel)return;
  const paintColors=[0xc52c3b,0xb8c5d4];
@@ -979,7 +993,7 @@ function updateRaceHud(){
 }
 function startRaceCountdown(){
  raceActive=false;raceFinished=false;raceDistance=0;raceElapsed=0;
- rivals.forEach((r,i)=>{r.distance=0;r.mesh.position.set(r.lane,0,2.5);r.mesh.rotation.y=0;r.mesh.visible=true;});
+ const bossRace=campaignStage%4===0;rivals.forEach((r,i)=>{r.distance=0;r.mesh.position.set(r.lane,0,2.5);r.mesh.rotation.y=0;r.mesh.visible=!bossRace||i===0;});document.querySelector("#raceHud .race-top span").textContent=bossRace?"BOSS RACE · "+campaignStage:"CAMPAIGN · "+campaignStage;
  const callout=document.getElementById("raceCallout"),label=document.getElementById("raceCalloutText");
  callout.classList.add("show");
  let count=3;label.textContent="3";
@@ -1395,7 +1409,7 @@ document.querySelectorAll(".nav-tile").forEach(button=>{
 });
 document.getElementById("closePanel").addEventListener("click",()=>menuPanel.classList.remove("open"));
 
-const pauseOverlay=document.getElementById("pauseOverlay");
+const pauseOverlay=document.getElementById("pauseOverlay");\nfunction refreshWallet(){document.getElementById("walletHudValue").textContent=campaignCoins;document.getElementById("upgradeInfo").textContent="РІВЕНЬ "+upgradeLevel+" · ШВИДКІСТЬ "+maxSpeed+" KM/H · БАЛАНС "+campaignCoins+" CREDITS";document.getElementById("buyUpgrade").textContent="UPGRADE · "+(500+upgradeLevel*350)+" CREDITS";}\nrefreshWallet();document.getElementById("openUpgrades").addEventListener("click",()=>{refreshWallet();document.getElementById("upgradePanel").classList.add("open");});document.getElementById("closeUpgrades").addEventListener("click",()=>document.getElementById("upgradePanel").classList.remove("open"));document.getElementById("buyUpgrade").addEventListener("click",()=>{const cost=500+upgradeLevel*350;if(campaignCoins<cost){document.getElementById("upgradeInfo").textContent="НЕ ВИСТАЧАЄ МОНЕТ. ЗАРОБИ ЇХ У КАМПАНІЇ.";return;}campaignCoins-=cost;upgradeLevel++;localStorage.setItem("elvarox_coins",String(campaignCoins));localStorage.setItem("elvarox_upgrade",String(upgradeLevel));maxSpeed=220+upgradeLevel*12;acceleration=34+upgradeLevel*3;braking=68+upgradeLevel*2;refreshWallet();});
 const pauseTitle=document.getElementById("pauseTitle");
 const pauseDescription=document.getElementById("pauseDescription");
 function setPaused(value){
@@ -1453,7 +1467,7 @@ document.getElementById("exitToMenu").addEventListener("click",()=>{
 });
 
 // DRIVING PHYSICS
-const maxSpeed=220,acceleration=34,braking=68,naturalDrag=3.5;
+let maxSpeed=220+upgradeLevel*12,acceleration=34+upgradeLevel*3,braking=68+upgradeLevel*2;const naturalDrag=3.5;
 const steeringResponse=5.0,steeringReturn=3.5;
 const maxSteeringLowSpeed=.50,maxSteeringHighSpeed=.27;
 const lateralGrip=3.8,bodyRollAmount=.065;
