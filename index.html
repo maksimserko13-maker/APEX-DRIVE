@@ -907,7 +907,7 @@ vehicle.position.set(0,0,2.5);
 vehicle.visible=false;
 
 // STREET RACE — three AI rivals, live position, distance and finish.
-const RACE_LENGTH=1200;\nlet campaignStage=Number(localStorage.getItem("elvarox_campaign_stage")||1),campaignCoins=Number(localStorage.getItem("elvarox_coins")||0),upgradeLevel=Number(localStorage.getItem("elvarox_upgrade")||0),raceReward=0;
+const RACE_LENGTH=1200;\nlet campaignStage=Number(localStorage.getItem("elvarox_campaign_stage")||1),campaignCoins=Number(localStorage.getItem("elvarox_coins")||0),upgradeLevel=Number(localStorage.getItem("elvarox_upgrade")||0),raceReward=0;\nlet maxSpeed=220+upgradeLevel*12,acceleration=34+upgradeLevel*3,braking=68+upgradeLevel*2;
 let raceActive=false,raceFinished=false,raceDistance=0,raceElapsed=0,raceStartAt=0;
 const rivals=[];
 function makeRivalCar(color,style){
@@ -1193,7 +1193,7 @@ function installCar(gltf,priority,source){
  vehicle.add(model);
  activeCarModel=model;
  activeCarPriority=priority;
- applyRivalModels();
+ // Rival cars keep their own distinct supercar geometry and paint.
  console.log("ELVAROX: vehicle loaded:",source);
 }
 
@@ -1467,7 +1467,7 @@ document.getElementById("exitToMenu").addEventListener("click",()=>{
 });
 
 // DRIVING PHYSICS
-let maxSpeed=220+upgradeLevel*12,acceleration=34+upgradeLevel*3,braking=68+upgradeLevel*2;const naturalDrag=3.5;
+const naturalDrag=3.5;
 const steeringResponse=5.0,steeringReturn=3.5;
 const maxSteeringLowSpeed=.50,maxSteeringHighSpeed=.27;
 const lateralGrip=3.8,bodyRollAmount=.065;
