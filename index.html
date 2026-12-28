@@ -570,6 +570,7 @@ body.game-active #raceHud{opacity:1}body.game-active:not(.race-mode) #raceHud{op
   <p id="pauseDescription">Гра призупинена. Обери, що робити далі.</p>
   <div class="pause-actions pause-main">
    <button class="pause-action primary" id="resumeGame"><span>ПОВЕРНУТИСЯ ДО ГРИ</span><b>▶</b></button>
+   <button class="pause-action" id="restartDrive"><span>ПОЧАТИ ЗАНОВО</span><b>↻</b></button>
    <button class="pause-action" id="openPauseSettings"><span>НАЛАШТУВАННЯ</span><b>⚙</b></button>
    <button class="pause-action" id="exitToMenu"><span>ГОЛОВНЕ МЕНЮ</span><b>↗</b></button>
   </div>
@@ -958,7 +959,7 @@ let selectedRaceIndex=0;
 let unlockedRaceIndex=Math.max(0,Math.min(raceEvents.length-1,Number(localStorage.getItem("elvarox_unlocked_race")||0)));
 
 let maxSpeed=220+upgradeLevel*12,acceleration=34+upgradeLevel*3,braking=68+upgradeLevel*2;
-let raceActive=false,raceFinished=false,raceDistance=0,raceElapsed=0,raceStartAt=0;
+let raceActive=false,raceFinished=false,raceDistance=0,raceElapsed=0,raceStartAt=0,raceCountdownToken=0;
 const rivals=[];
 function makeRivalCar(color,style){
  const car=new THREE.Group();
@@ -1042,6 +1043,7 @@ function updateRaceHud(){
  document.getElementById("raceClock").textContent=formatRaceTime(raceElapsed);
 }
 function startRaceCountdown(){
+ const countdownToken=++raceCountdownToken;
  raceActive=false;raceFinished=false;raceDistance=0;raceElapsed=0;speed=0;gas=false;brake=false;left=false;right=false;
  const event=raceEvents[selectedRaceIndex]||raceEvents[0];campaignStage=selectedRaceIndex+1;RACE_LENGTH=event.distance;
  rivals.forEach((r,i)=>{r.distance=-4.5;r.mesh.position.set(r.lane,0,5.74);r.mesh.rotation.y=0;r.activeForRace=i<event.rivals;r.mesh.visible=r.activeForRace;});document.querySelector("#raceHud .race-top span").textContent=event.type+" · "+event.name;
@@ -1050,12 +1052,12 @@ function startRaceCountdown(){
  const setLamp=active=>{red.classList.toggle("active",active==="red");amber.classList.toggle("active",active==="amber");green.classList.toggle("active",active==="green");};
  callout.classList.add("show");setLamp("red");
  window.setTimeout(()=>{
-  if(!started){callout.classList.remove("show");return;}
+  if(!started||countdownToken!==raceCountdownToken){if(countdownToken===raceCountdownToken)callout.classList.remove("show");return;}
   setLamp("amber");
   window.setTimeout(()=>{
-   if(!started){callout.classList.remove("show");return;}
+   if(!started||countdownToken!==raceCountdownToken){if(countdownToken===raceCountdownToken)callout.classList.remove("show");return;}
    setLamp("green");raceActive=true;raceStartAt=performance.now();
-   window.setTimeout(()=>callout.classList.remove("show"),700);
+   window.setTimeout(()=>{if(countdownToken===raceCountdownToken)callout.classList.remove("show");},700);
   },850);
  },850);
 }
@@ -1520,6 +1522,23 @@ function setPaused(value){
 function resumeGame(){
  setPaused(false);
 }
+function restartCurrentDrive(){
+ setPaused(false);
+ if(document.body.classList.contains("race-mode")){
+  resetRace();
+  return;
+ }
+ raceCountdownToken++;
+ raceActive=false;raceFinished=false;raceDistance=0;raceElapsed=0;
+ document.getElementById("raceCallout").classList.remove("show");
+ document.getElementById("raceResult").classList.remove("show");
+ speed=0;steer=0;steerInput=0;lateralVelocity=0;
+ gas=false;brake=false;left=false;right=false;
+ vehicle.position.set(0,0,2.5);vehicle.rotation.set(0,0,0);
+ rivals.forEach(r=>{r.mesh.visible=false;r.distance=0;});
+ document.getElementById("speed").textContent="000";
+}
+document.getElementById("restartDrive").addEventListener("click",restartCurrentDrive);
 document.getElementById("pauseButton").addEventListener("click",()=>{if(started&&!paused)setPaused(true)});
 const cameraViewButton=document.getElementById("cameraView");
 cameraViewButton.addEventListener("click",()=>{
