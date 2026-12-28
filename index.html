@@ -662,9 +662,9 @@ const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,620);
 camera.position.set(0,4.3,10.5);
 let cameraViewMode=0;
 let cameraZoom=1;
-const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance",stencil:false,depth:true});
+const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:"high-performance",stencil:false,depth:true});
 renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.14));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.0));
 renderer.shadowMap.enabled=false;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
@@ -896,17 +896,12 @@ function addCityModel(gltf,slot,side,targetHeight){
  slot.add(pivot);
 }
 let cityAssetsLoaded=0;
-function warmCityShaders(){
- if(typeof renderer.compileAsync!=="function")return;
- const wasVisible=worldGroup.visible;
- worldGroup.visible=true;
- renderer.compileAsync(scene,camera).catch(error=>console.warn("ELVAROX: city shader warm-up skipped",error)).finally(()=>{worldGroup.visible=wasVisible;});
-}
+function warmCityShaders(){ /* Disabled on mobile: background shader compilation caused race-start frame drops. */ }
 cityAssetDefs.forEach((asset,index)=>{
  cityLoader.load(asset.url,gltf=>{
   cityAssetsLoaded++;
   cityAssetSlots.filter(slot=>slot.assetIndex===index).forEach(slot=>addCityModel(gltf,slot.slot,slot.side,slot.height));
-  if(cityAssetsLoaded===2||cityAssetsLoaded===cityAssetDefs.length)warmCityShaders();
+  /* City models are compiled naturally as they enter the visible scene. */
  },undefined,error=>console.warn("ELVAROX: city asset unavailable:",asset.id,error));
 });
 
@@ -1588,13 +1583,9 @@ const maxSteeringLowSpeed=.50,maxSteeringHighSpeed=.27;
 let lateralGrip=3.8;const bodyRollAmount=.065;
 let lastTime=performance.now();
 let lastRender=0;
-const targetFrameMs=1000/45;
-
 function animate(now){
  requestAnimationFrame(animate);
- if(now-lastRender<targetFrameMs)return;
- lastRender=now;
- const dt=Math.min((now-lastTime)/1000,.035);
+ const dt=Math.min(Math.max((now-lastTime)/1000,0),.05);
  lastTime=now;
 
  if(started&&!paused){
@@ -1642,7 +1633,7 @@ function animate(now){
   frontWheels.forEach(w=>{w.rotation.y=-steerInput*.48});
   wheels.forEach(w=>{w.rotation.x+=speedMS*.12*dt});
 
-  const roadSpeed=speedMS*.8;
+  const roadSpeed=speedMS*1.15;
   if(raceActive){
    raceDistance+=speedMS*dt;
    raceElapsed=(performance.now()-raceStartAt)/1000;
@@ -1698,17 +1689,7 @@ function animate(now){
 }
 requestAnimationFrame(animate);
 
-// Precompile the driving district in the background while the menu is open.
-if(typeof renderer.compileAsync==="function"){
- const previousWorldVisibility=worldGroup.visible;
- const previousStageVisibility=menuStage.visible;
- worldGroup.visible=true;
- menuStage.visible=false;
- renderer.compileAsync(scene,camera).catch(error=>console.warn("ELVAROX: shader warm-up skipped",error)).finally(()=>{
-  worldGroup.visible=previousWorldVisibility;
-  menuStage.visible=previousStageVisibility;
- });
-}
+// Avoid a full-scene background shader compile on mobile; it caused frame drops.
 
 // RESPONSIVE RESIZE
 function resizeGame(){
@@ -1718,7 +1699,7 @@ function resizeGame(){
  camera.aspect=width/height;
  camera.updateProjectionMatrix();
  renderer.setSize(width,height,false);
- renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.15));
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.0));
  renderer.domElement.style.width="100%";
  renderer.domElement.style.height="100%";
 }
