@@ -712,9 +712,11 @@ box(500,.2,500,grassMat,0,-.34,-185);
 box(1,.035,440,pavementMat,-8.95,.055,-190);
 box(1,.035,440,pavementMat,8.95,.055,-190);
 const laneLines=[];
-const lanePaint=new THREE.MeshStandardMaterial({color:0xe5e6df,roughness:.85});
-for(const x of [-4.25,4.25])for(let z=-420;z<20;z+=13)laneLines.push(box(.13,.035,5.5,lanePaint,x,.015,z));
-for(let z=-420;z<20;z+=18)laneLines.push(box(.18,.04,7,lanePaint,0,.02,z));
+const lanePaint=new THREE.MeshStandardMaterial({color:0xf0f2ed,roughness:.76,metalness:.02,emissive:0x202830,emissiveIntensity:.16});
+// Three wide, clearly marked lanes: player in the centre, rivals in the outer lanes.
+for(const x of [-2.83,2.83]){
+ for(let z=-420;z<20;z+=14)laneLines.push(box(.16,.04,6.2,lanePaint,x,.018,z));
+}
 const edgePaint=new THREE.MeshStandardMaterial({color:0xf5f2e8,roughness:.85});
 box(.14,.035,440,edgePaint,-7.95,.02,-190);
 box(.14,.035,440,edgePaint,7.95,.02,-190);
@@ -982,7 +984,7 @@ function makeRivalCar(color,style){
  car.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
  car.visible=false;scene.add(car);return car;
 }
-const rivalColors=[0xe32636,0x24a8dc],rivalCruise=[58,62],rivalLanes=[-2.25,2.25];
+const rivalColors=[0xe32636,0x24a8dc],rivalCruise=[58,62],rivalLanes=[-5.25,5.25];
 for(let i=0;i<2;i++)rivals.push({mesh:makeRivalCar(rivalColors[i],i),speed:rivalCruise[i],distance:0,lane:rivalLanes[i],phase:i*1.7,usesAsset:false});
 function makeDistinctRival(style,color){
  const car=new THREE.Group(),paint=new THREE.MeshStandardMaterial({color,metalness:.72,roughness:.24}),glass=new THREE.MeshStandardMaterial({color:0x07111d,metalness:.45,roughness:.16}),rubber=new THREE.MeshStandardMaterial({color:0x080a0d,roughness:.9}),metal=new THREE.MeshStandardMaterial({color:0x68717b,metalness:.85,roughness:.22});
@@ -1038,7 +1040,7 @@ function updateRaceHud(){
 function startRaceCountdown(){
  raceActive=false;raceFinished=false;raceDistance=0;raceElapsed=0;
  const event=raceEvents[selectedRaceIndex]||raceEvents[0];campaignStage=selectedRaceIndex+1;RACE_LENGTH=event.distance;
- rivals.forEach((r,i)=>{r.distance=0;r.mesh.position.set(r.lane,0,2.5);r.mesh.rotation.y=0;r.activeForRace=i<event.rivals;r.mesh.visible=r.activeForRace;});document.querySelector("#raceHud .race-top span").textContent=event.type+" · "+event.name;
+ rivals.forEach((r,i)=>{r.distance=-4.5;r.mesh.position.set(r.lane,0,5.74);r.mesh.rotation.y=0;r.activeForRace=i<event.rivals;r.mesh.visible=r.activeForRace;});document.querySelector("#raceHud .race-top span").textContent=event.type+" · "+event.name;
  const callout=document.getElementById("raceCallout"),label=document.getElementById("raceCalloutText");
  callout.classList.add("show");
  let count=3;label.textContent="3";
